@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="IELTS Academic practice: exam pattern, writing samples, reading samples and speaking mocks.">
+  <title>IELTS</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style/tokens.css">
+  <link rel="stylesheet" href="style/base.css">
+  <link rel="stylesheet" href="style/layout.css">
+  <link rel="stylesheet" href="style/content.css">
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="#top">IELTS</a>
+  <button id="themeToggle" type="button" aria-label="Switch colour mode" title="Switch colour mode">☾</button>
+</nav>
+
+<section id="hero">
+  <h1>IELTS</h1>
+  <p class="subtitle">Pattern, practice and model answers.</p>
+</section>
+
+<div class="top-area">
+  <div class="container">
+    <div class="level-pills" id="pills"></div>
+  </div>
+</div>
+
+<main class="main container">
+  <div class="shell">
+    <aside class="side" aria-label="Subtopics">
+      <div class="side-head">
+        <div class="side-label" id="sideLabel"></div>
+        <button class="side-toggle" id="sideToggle" type="button" aria-expanded="true"
+                aria-controls="sideBody" aria-label="Close menu">×</button>
+      </div>
+      <div class="side-body" id="sideBody">
+        <div class="side-levels" id="sideLevels"></div>
+        <div id="sideItems"></div>
+      </div>
+    </aside>
+    <section class="detail" id="detail" tabindex="-1" aria-live="polite"></section>
+  </div>
+</main>
+
+<footer>
+  IELTS · personal practice notes. Timings, scores and question types are a study summary, not an official IELTS document.
+</footer>
+
+<script src="logic/core.js"></script>
+<script src="logic/pattern.js"></script>
+<script src="logic/pattern-vocab.js"></script>
+<script src="logic/writing-task1.js"></script>
+<script src="logic/writing-task2.js"></script>
+<script src="logic/writing-task3.js"></script>
+<script src="logic/reading.js"></script>
+<script src="logic/speaking.js"></script>
+<script src="logic/app.js"></script>
+</body>
+</html>
