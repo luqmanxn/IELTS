@@ -1,0 +1,394 @@
+/* IELTS — Magazine: one editorial page per desk. */
+
+.mz {
+  position: relative;
+  margin-top: 24px;
+}
+
+/* The small circle in the corner opens the desk's settings. Until then the
+   bar stays out of the way and the desk reads as a page, not a dashboard. */
+.mz-gear {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--text-3);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: color .18s ease, border-color .18s ease, background .18s ease;
+}
+
+.mz-gear:hover,
+.mz.is-settings .mz-gear {
+  color: var(--text);
+  border-color: var(--fill-hover);
+  background: var(--fill);
+}
+
+/* ---------- control bar ---------- */
+
+.mz-bar {
+  display: none;
+}
+
+.mz.is-settings .mz-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+  padding: 12px 44px 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.mz-day {
+  font-size: 12.5px;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.mz-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mz-model,
+.mz-key {
+  max-width: 210px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.mz-model:disabled,
+.mz-key:disabled {
+  opacity: .6;
+  cursor: default;
+}
+
+.mz-key-line {
+  font-style: normal;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-2);
+}
+
+.mz-new {
+  padding: 9px 16px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--blue);
+  background: rgba(10, 132, 255, .1);
+  border: 1px solid rgba(10, 132, 255, .32);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background .18s ease, opacity .18s ease;
+}
+
+body.light .mz-new {
+  background: rgba(0, 113, 227, .07);
+}
+
+.mz-new:hover:not(:disabled) {
+  background: rgba(10, 132, 255, .18);
+}
+
+.mz-new:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+/* ---------- status ---------- */
+
+.mz-status {
+  display: none;
+}
+
+.mz-status.is-loading,
+.mz-status.is-error,
+.mz-status.is-setup {
+  display: block;
+  margin-top: 16px;
+  padding: 14px 16px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--text-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.mz-status.is-loading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.mz-status.is-queue {
+  border-style: dashed;
+  color: var(--text-3);
+}
+
+.mz-status.is-error {
+  color: #ff8a8a;
+  border-color: rgba(255, 90, 90, .28);
+  background: rgba(255, 60, 60, .06);
+}
+
+body.light .mz-status.is-error {
+  color: #b42318;
+}
+
+.mz-status code {
+  padding: 1px 6px;
+  font-size: 12.5px;
+  border-radius: 6px;
+  background: var(--fill);
+  color: var(--text);
+}
+
+.mz-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--blue);
+  animation: mz-pulse 1.15s ease-in-out infinite;
+}
+
+@keyframes mz-pulse {
+  0%, 100% { opacity: .25; transform: scale(.8); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+.mz-retry {
+  margin-left: 6px;
+  padding: 5px 12px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--fill);
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.mz-retry:hover {
+  background: var(--fill-hover);
+}
+
+.mz-body {
+  margin-top: 8px;
+  transition: opacity .2s ease;
+}
+
+.mz.is-busy .mz-body {
+  opacity: .35;
+}
+
+/* ---------- the piece ---------- */
+
+.mz-kicker {
+  margin: 26px 0 0;
+  font-size: 12px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+
+.mz-head {
+  max-width: 26ch;
+  margin: 10px 0 0;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -.015em;
+  color: var(--text);
+}
+
+.mz-dek {
+  margin: 14px 0 0;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: 19px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.mz-text {
+  margin-top: 26px;
+}
+
+.mz-para {
+  margin: 0 0 20px;
+  font-size: 17.5px;
+  line-height: 1.75;
+  color: var(--text);
+}
+
+.mz-para:first-child::first-letter {
+  float: left;
+  padding: 6px 8px 0 0;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: 54px;
+  line-height: .82;
+  color: var(--text);
+}
+
+.mz-pull {
+  margin: 26px 0 26px;
+  padding-left: 18px;
+  border-left: 2px solid var(--blue);
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: 21px;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+/* ---------- wires ---------- */
+
+.mz-src {
+  margin-top: 34px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.mz-src h4 {
+  margin: 0 0 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.mz-src ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mz-src li {
+  position: relative;
+  padding: 7px 0 7px 16px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  border-bottom: 1px solid var(--line);
+}
+
+.mz-src li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 14px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--text-3);
+}
+
+.mz-src li:last-child {
+  border-bottom: 0;
+}
+
+.mz-src a {
+  color: var(--text);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+}
+
+.mz-src a:hover {
+  color: var(--blue);
+  border-bottom-color: var(--blue);
+}
+
+.mz-meta {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  letter-spacing: .04em;
+  color: var(--text-3);
+}
+
+.mz-foot {
+  margin: 26px 0 0;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+/* ---------- desk dots in the sidebar ---------- */
+
+.side-item[data-mz]::after {
+  content: "";
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--fill-hover);
+}
+
+.side-item[data-mz="ready"]::after {
+  background: #30d158;
+}
+
+.side-item[data-mz="busy"]::after {
+  background: var(--blue);
+  animation: mz-pulse 1.1s ease-in-out infinite;
+}
+
+.side-item[data-mz="error"]::after {
+  background: #ff453a;
+}
+
+@media (max-width: 640px) {
+  .mz-bar {
+    padding: 12px;
+  }
+
+  .mz-tools {
+    width: 100%;
+  }
+
+  .mz-model,
+  .mz-key {
+    flex: 1 1 140px;
+    max-width: none;
+  }
+
+  .mz-para {
+    font-size: 16.5px;
+    line-height: 1.72;
+  }
+
+  .mz-para:first-child::first-letter {
+    font-size: 46px;
+  }
+
+  .mz-pull {
+    font-size: 19px;
+  }
+}

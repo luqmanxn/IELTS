@@ -6,18 +6,21 @@
     return paras.map(function(p){ return `<p>${p}</p>`; }).join("");
   }
 
+  let sampleNo = 0;
+
   function sample(n, title, prompt, paras, words){
+    sampleNo += 1;
     return `
   <section class="sample">
     <div class="sample-head">
-      <span class="sample-n">Sample ${n}</span>
+      <span class="sample-n">Sample ${sampleNo}</span>
       <span class="sample-t">${title}</span>
       <span class="sample-w">${words}</span>
     </div>
     <div class="prompt">
       <p>${prompt}</p>
     </div>
-    ${reveal("Model answer", essay(paras))}
+    ${reveal("Sample answer", essay(paras))}
   </section>`;
   }
 
@@ -25,20 +28,22 @@
     "any relevant examples from your own knowledge or experience. Write at least 250 words.";
 
   function page(head, lead, samples, tips){
-    return `
+    const out = `
   <h2>${head}</h2>
   <p class="lead">${lead}</p>
   <p class="instr-line">${RULE}</p>
   <div class="samples">${samples.join("")}</div>
   <div class="subhead">What earns the marks</div>
   ${check(tips)}`;
+    sampleNo = 0;
+    return out;
   }
 
   function t2Guide(){
     return `
   <h2>Task 2 · Guide</h2>
   <p class="lead">Forty minutes and at least 250 words. Task 2 is worth about twice Task 1, and it is marked on Task Response, Coherence and Cohesion, Lexical Resource and Grammatical Range. Every part of the question must be answered before your own view is added.</p>
-  ${chips(["40 minutes", "250+ words", "About two thirds of the band", "Formal register"])}
+  ${chips(["40 minutes", "250+ words", "About two thirds of Writing marks", "Formal register"])}
 
   ${tbl(["Step", "Time", "What to do"], [
     ["Read twice", "2 min", "Underline the instruction words: discuss both views, to what extent, causes and solutions"],
@@ -77,7 +82,7 @@
   ${check([
     "<strong>Answering half the question.</strong> If both views are required, both must be discussed before your opinion.",
     "<strong>Memorised essays.</strong> A prepared answer rarely fits the exact wording, and examiners notice.",
-    "<strong>No example.</strong> An abstract claim without an illustration rarely reaches band 7 for Task Response.",
+    "<strong>No example.</strong> An abstract claim without an illustration is rarely credited under Task Response.",
     "<strong>Informal language.</strong> Contractions, ‘a lot of’ and rhetorical questions belong in Speaking.",
     "<strong>Under 250 words.</strong> Short answers usually lose Task Response marks before they are even read closely."
   ])}
@@ -87,6 +92,17 @@
   /* ---------------- Opinion ---------------- */
 
   function opinionEssay(){
+
+    const e0 = sample(1, "Tablets in the classroom",
+      "Some people believe that digital technology in classrooms helps students learn better. To what extent do you agree or disagree?",
+      [
+        "Most schools now issue tablets or laptops, and in some lessons the screen has replaced the textbook altogether. I largely agree that this helps students learn, provided the teacher — not the device — decides when technology is used and when it is put away.",
+        "The clearest benefit is that a device lets each student work at their own speed. A class of thirty cannot move at thirty different rates, so the teacher aims at the middle: the child who has not understood fractions is lost, while the one who understood them a week ago is bored. A well-designed app gives both something to do, because the first can repeat the same exercise until it makes sense and the second can move on to harder questions. Marking is immediate, which matters more than it sounds: a mistake corrected while the question is still in mind is remembered, whereas one returned a week later is not.",
+        "Technology also makes abstract material visible. A biology class can turn a three-dimensional model of the heart around on the screen; a geography lesson can show a volcano erupting rather than describe it; a history class can walk through a reconstruction of a street that no longer exists. For schools in remote areas the gain is larger still, since a video lesson brings a specialist teacher into a classroom that could never recruit one.",
+        "The risks are real, and they are mostly about attention. A tablet is also a games console and a social network, and a bored child will find them. Long hours in front of a screen strain the eyes and take time away from handwriting, which is still the skill most examinations test. These problems, however, are questions of classroom management rather than of technology: schools can block sites, limit screen time and reserve devices for particular tasks, while keeping reading, discussion and written work on paper.",
+        "In conclusion, digital tools help students by matching the pace of work to the individual, by showing what cannot easily be described, and by widening access to good teaching. Under clear rules and in moderation, those benefits comfortably outweigh the drawbacks."
+      ], "322 words");
+
     const s1 = sample(1, "Free public transport",
       "Some people believe that the best way to reduce traffic in cities is to make public transport free.",
       [
@@ -132,9 +148,19 @@
         "On balance, I support free entry to public collections, funded by taxation and supported by donations. Culture that is paid for by everyone should be open to everyone."
       ], "275 words");
 
+
+    const n0 = sample(7, "Raising the driving age",
+      "Some people think that the best way to improve road safety is to increase the minimum legal age for driving cars and motorbikes. To what extent do you agree or disagree?",
+      [
+        "Every year, young drivers are involved in a share of accidents that is far larger than their share of the population, so it is understandable that governments look at the age at which people are allowed behind the wheel. I partly agree with raising it, but I doubt that age alone is the answer.",
+        "Lowering the number of young drivers would certainly remove some accidents. At seventeen or eighteen, the part of the brain that weighs risk against reward is still developing, and young drivers are more likely to speed, to drive at night with friends in the car, and to misjudge how long it takes to stop. Raising the limit to twenty-one would keep the least experienced drivers off the road for several years, and in countries where the age is higher, accident figures for that group are noticeably lower.",
+        "However, age is a crude measure. A careful twenty-four-year-old who has driven a tractor since childhood is not the same risk as a nervous eighteen-year-old in a city, and a blanket rule ignores that difference. What matters more is the amount and quality of training. Countries with a compulsory period of supervised driving, a hazard-perception test and a night-time restriction have cut young-driver deaths without raising the age at all. If a seventeen-year-old has spent a year learning with a parent and passed a demanding test, four extra years of waiting teach them nothing about driving.",
+        "In my view, the best policy combines both ideas. The age can stay where it is, but the test should be harder, the learning period longer, and new drivers restricted at night for the first year. Raising the age simply postpones inexperience; better training removes it."
+      ], "282 words");
+
     return page("Opinion essay",
       "A ‘to what extent do you agree or disagree’ question needs one position, held from the introduction to the conclusion. A partly-agree answer is fine, provided the essay says clearly which side it finally takes.",
-      [s1, s2, s3, s4, s5],
+      [e0, s1, s2, s3, s4, s5, n0],
       [
         "<strong>One position, stated in the introduction</strong> and repeated in the conclusion without new ideas.",
         "<strong>Concede before you argue</strong>, which makes the counter-argument look considered rather than ignored.",
@@ -145,6 +171,17 @@
   /* ---------------- Discuss both views ---------------- */
 
   function discussBothViews(){
+
+    const e0 = sample(1, "Growth or the environment",
+      "Some people think governments should focus on economic growth, while others believe protecting the environment is more important. Discuss both views and give your own opinion.",
+      [
+        "No government has unlimited money or time, so every budget is a statement about priorities. Some argue that growth must come first; others that the environment cannot wait. Having weighed both, I think the choice is largely false, and that a government which treats them as opposites usually ends up doing neither well.",
+        "The case for growth rests on what money buys. Expanding businesses create jobs and tax revenue, and that revenue pays for hospitals, schools and roads. The argument is strongest in poorer countries, where a family that cannot afford enough food is unlikely to be moved by warnings about the climate, and where closing a factory to cut emissions may remove the only wage in a town. From this perspective, protecting the environment is a luxury that only rich societies can afford — and the fastest way to become rich is to grow.",
+        "Those who put the environment first reply that the economy is a subset of nature, not the other way round. Pollution is expensive: a city with a contaminated river must pay to make its drinking water safe, and floods or droughts destroy the crops and homes that growth was meant to pay for. Some losses cannot be reversed at all, so a species driven to extinction is not a cost that a later generation can recover. Waiting until a country is rich enough to clean up assumes that the damage will still be repairable by then.",
+        "In my view, the two goals are compatible far more often than the debate suggests. Renewable energy is now cheaper than new coal in most markets, and it employs more people per unit of electricity than a gas plant does. Rules that make polluters pay the cost of their pollution push companies to invest in cleaner equipment without stopping them from trading. Richer countries can also share technology with poorer ones, which allows them to grow without repeating the mistakes of the industrial revolution.",
+        "Both sides therefore have a fair point, but they are arguing about a trade-off that better policy can largely avoid. A government that grows its economy while pricing environmental damage will serve its people better, and for longer, than one that sacrifices either."
+      ], "330 words");
+
     const s1 = sample(1, "Vocational or humanities degrees",
       "Some people believe that universities should only offer courses that lead directly to employment. Others argue that subjects such as history, philosophy and literature are equally valuable.",
       [
@@ -190,9 +227,19 @@
         "In my view, governments should keep existing roads in good repair but stop treating new capacity as the answer to congestion. Money is better spent on frequent services, protected cycle routes and park-and-ride schemes, supported by charges for driving into the busiest areas. Roads will always be needed; they should not always come first."
       ], "275 words");
 
+
+    const n0 = sample(7, "Choosing what to study",
+      "Some people think that all university students should study whatever they like. Others believe that they should only be allowed to study subjects that will be useful in the future, such as science and technology. Discuss both views and give your own opinion.",
+      [
+        "Universities cost money, and someone has to decide what that money is spent on. One view is that students should follow whatever subject interests them; the other is that only useful subjects deserve a place. I lean towards the first, with an important qualification about funding.",
+        "Those who defend free choice argue that nobody can predict where a good mind will be useful. A student of medieval history may end up running a museum, writing for television or teaching in a school where good teachers are scarce, and the skills involved — reading carefully, weighing evidence, writing clearly — are the ones employers say they cannot find. Motivation matters as well: someone who chose a subject because they love it works harder than someone who enrolled in computing to please a parent, and drop-out rates in disliked courses are high.",
+        "The opposing view has a practical logic. If the state pays for a degree, it can ask what the taxpayer receives. Engineering, nursing and computer science fill shortages, raise productivity and generate tax revenue, while a course with no clear labour-market outcome may look like a private pleasure paid for by the public. In countries with limited places, every student in a humanities course is a student not training as a doctor.",
+        "In my opinion, both sides are partly right, so the funding should reflect that. Universities should let students choose, but they should publish honest information about what graduates go on to do, and the state should weight its subsidies towards subjects where employers are short of people. A society needs engineers, but it also needs people who can explain the society the engineers are building. Free choice, with transparent costs attached, serves both."
+      ], "295 words");
+
     return page("Discuss both views",
       "The instruction has three parts: view A, view B, and your own opinion. All three must appear, and your opinion should be visible before the conclusion rather than saved for the last line.",
-      [s1, s2, s3, s4, s5],
+      [e0, s1, s2, s3, s4, s5, n0],
       [
         "<strong>Both views are developed</strong> with a reason and an example, not merely mentioned in one sentence each.",
         "<strong>Signpost your position early</strong>, then argue it in the second body paragraph.",
@@ -203,14 +250,25 @@
   /* ---------------- Advantages and disadvantages ---------------- */
 
   function advantagesDisadvantages(){
-    const s1 = sample(1, "Working from home",
-      "In many countries, more and more people are working from home rather than travelling to an office.",
+
+    const e0 = sample(1, "Working from home",
+      "More and more professionals now work from home instead of going to an office. What are the advantages and disadvantages of this trend?",
       [
-        "Working from home has become normal for many employees, and opinions about the change remain divided. In my view, the benefits clearly outweigh the drawbacks, although they depend on the type of work and on the home itself.",
-        "The main advantages concern time and autonomy. Commuters who no longer travel for an hour or more each day gain both time and money, and many report that they concentrate better without the interruptions of an open-plan office. Parents can arrange their day around school hours, and people with disabilities or caring responsibilities can stay in work. There is an environmental benefit too: fewer journeys mean lower emissions and less pressure on roads and public transport.",
-        "The disadvantages are real, however. Remote work can blur the boundary between work and rest, and some employees find themselves answering messages late into the evening. New staff learn far less when they are not beside experienced colleagues, and creativity often suffers when people never meet. Home conditions also vary, and a shared flat is not always a suitable office.",
-        "On balance, these problems can be managed through clear hours, regular office days and proper equipment. The freedom to work from home gives most people a better balance than the daily commute did, so the advantages outweigh the costs."
-      ], "230 words");
+        "For a growing number of professionals, the commute has been replaced by a walk to the spare room. The change brings clear gains in time and money, but it also removes something that offices provided without anyone noticing, and the costs are unevenly shared.",
+        "The most obvious advantage is the hours returned to the day. Someone who spent ninety minutes travelling now has ninety minutes for sleep, exercise or their children, and no longer pays for a season ticket or parking. Companies benefit too: they can rent less space, and they can hire the best applicant for a job even if that person lives in another region. Many employees also report concentrating better away from the interruptions of an open-plan floor, since a task can be finished before the next question arrives.",
+        "The disadvantages are social and structural. People who live alone may go days without a real conversation, and the informal contact that builds trust — the remark by the coffee machine, the question asked on the way out — disappears. New employees suffer most, because they cannot learn by overhearing. Work also spreads: a laptop left open on the kitchen table makes it easy to answer messages at ten in the evening, and over months that becomes exhaustion rather than enthusiasm. Home conditions vary as well, and a shared flat is not always a suitable office.",
+        "In my view, the balance depends on how the arrangement is set up. Clear hours, a separate workspace and regular days in the office keep most of the benefits while limiting the isolation, and employers who train managers to judge output rather than presence avoid the worst of the damage.",
+        "Working from home therefore saves time and money and widens the pool of people a company can hire, but it can leave employees lonely, overlooked and unable to switch off. A hybrid week, rather than a permanent one, is likely to give most professionals the best of both."
+      ], "311 words");
+
+    const s1 = sample(1, "Monitoring staff online",
+      "Some employers monitor their employees' emails and internet use at work. Do the advantages of this practice outweigh the disadvantages?",
+      [
+        "Many large companies now record the emails their staff send and the websites they visit, and they argue that this protects both the business and its customers. I think the practice has some value, but that it usually costs more in trust than it returns in security.",
+        "The case for monitoring is strongest where the risks are concrete. Banks and hospitals hold information that can be sold, and a single careless email can expose thousands of customers; in those settings, checking traffic for unusual activity is reasonable, in the same way that a shop installs cameras. Monitoring can also protect employees, since a record of messages makes it harder to accuse someone falsely of harassment or theft.",
+        "The costs, however, are less visible and harder to repair. People who know they are watched become cautious: they stop asking the questions that would help them learn, and they write emails for an audience of managers rather than for the colleague who needs the answer. That is expensive in exactly the jobs that depend on judgement. Trust is also difficult to rebuild once it has gone; staff who discover that a system was installed without consultation tend to leave, and replacing experienced people costs far more than the theft the software was meant to prevent.",
+        "On balance, monitoring should be limited to what is necessary and openly agreed. A company that watches everything gains little information it did not already have, while losing the goodwill that makes people work well. Clear policies aimed at specific risks give the same protection without treating adults as suspects."
+      ], "258 words");
 
     const s2 = sample(2, "Living alone",
       "In many cities, more people are choosing to live alone than in the past.",
@@ -248,9 +306,19 @@
         "On balance, the disadvantages are manageable and mostly affect students who drift through the year with no plan. A structured gap year, with a job, a volunteering placement or a course attached, produces more confident and better-informed graduates. On that basis, the benefits outweigh the costs."
       ], "265 words");
 
+
+    const n0 = sample(7, "Working for yourself",
+      "More and more people are choosing to be self-employed rather than work for a company. What are the advantages and disadvantages of being self-employed?",
+      [
+        "Self-employment has grown in most rich countries, helped by cheap software and the freedom to work from anywhere. It suits some people very well, but it transfers to the individual risks that a company used to carry.",
+        "The clearest advantage is control. A self-employed person decides which clients to accept, when to work and what to charge, and keeps the profit when a job goes well rather than seeing it absorbed by an employer. For a parent, a carer or someone in a rural area, that flexibility can be the difference between working and not working. Many also describe a satisfaction in building something of their own that a salaried job rarely provides.",
+        "The disadvantages are mostly financial and social. Income arrives irregularly: a good month may be followed by two empty ones, and there is no paid holiday, sick pay or pension unless the person funds it themselves. A plumber or a translator who falls ill loses that day's money, and the pressure to keep working through illness is real. Isolation is another cost, since the colleague who answers a quick question is gone. Finally, the self-employed must do their own administration and marketing, which can take as much time as the work itself.",
+        "On balance, self-employment offers freedom in exchange for security. It suits people with savings, a network of clients and a tolerance for uncertainty; for those without them, the same freedom can feel like exposure. Governments that want more of it should make tax and pension rules simpler rather than simply praising the trend."
+      ], "288 words");
+
     return page("Advantages and disadvantages",
       "Read the instruction carefully. ‘Do the advantages outweigh the disadvantages?’ asks for a judgement, while ‘discuss the advantages and disadvantages’ only asks for balance. Either way, the essay must cover both sides.",
-      [s1, s2, s3, s4, s5],
+      [e0, s1, s2, s3, s4, s5, n0],
       [
         "<strong>A verdict in the introduction</strong>, not left for the reader to infer.",
         "<strong>Both sides treated seriously</strong>, with two or three developed points rather than a token mention.",
@@ -261,6 +329,17 @@
   /* ---------------- Problem and solution ---------------- */
 
   function problemSolution(){
+
+    const e0 = sample(1, "Cities growing too fast",
+      "Many cities are growing quickly as people move there from rural areas. What problems does this cause, and what can be done to deal with them?",
+      [
+        "Large numbers of people leave villages and small towns for the chance of work or education in a big city. The movement can lift families out of poverty, but when arrivals outpace planning it produces problems that fall hardest on the newest residents.",
+        "The most immediate is housing. When the population grows faster than the number of homes, rents rise and families double up in single rooms or build in informal settlements without water, drainage or legal title. Transport fails next: roads and buses fill, and a journey that took twenty minutes takes an hour, which quietly removes the time a worker might have spent studying or with children. Both problems then feed a third — pollution and overloaded services. More cars and unregulated workshops mean dirtier air, while schools and clinics designed for a smaller city cannot absorb the new patients and pupils.",
+        "Some measures work directly on the symptoms. Cities can build or subsidise affordable housing and require developers to include low-cost units in large projects; they can invest in metro lines and bus corridors, which carry far more people per metre of road than cars; and they can extend water and sewerage into informal areas rather than demolishing them, which is cheaper and faster than relocation.",
+        "Treating symptoms is not enough, though. The better question is why people feel they must move. If smaller towns had reliable electricity, broadband, clinics and secondary schools, many would stay, and if governments offered tax relief or cheap loans to firms opening offices and factories outside the capital, jobs would follow the people rather than the other way round. Improving rural roads and transport links also allows farmers and small businesses to sell beyond their own district.",
+        "Rapid urban growth therefore brings expensive housing, congestion, pollution and strained services, but none of these is inevitable. Affordable homes, serious public transport and genuine investment in smaller towns would let cities grow at a speed they can absorb."
+      ], "317 words");
+
     const s1 = sample(1, "Household waste",
       "In many cities, the amount of waste produced by households is increasing. What are the causes of this problem and what measures could be taken to solve it?",
       [
@@ -306,9 +385,19 @@
         "None of these measures requires new technology or a large budget. What they need is a decision to treat loneliness as seriously as any other condition, and the willingness to fund the modest services that keep people in contact."
       ], "265 words");
 
+
+    const n0 = sample(7, "Plastic shopping bags",
+      "In many countries, plastic shopping bags are a major source of rubbish. Why is this the case, and what can be done to reduce the problem?",
+      [
+        "Plastic bags are cheap, strong and waterproof, which is exactly why they are everywhere and why they are so hard to get rid of. Understanding why they spread is the first step towards reducing them.",
+        "The main reason is cost. A shop pays a fraction of a penny for a bag, so it gives one away with every purchase, however small, and because the bag appears free, shoppers take more than they need and rarely bring their own. Convenience explains the rest: bags are handed over at the till, whereas a reusable one has to be remembered and carried. Finally, plastic does not rot. A bag buried in a landfill may last for centuries, and one that reaches the sea breaks into fragments that fish and birds mistake for food.",
+        "Several measures are known to work. The simplest is a small charge. When Ireland introduced a levy of a few cents, use fell by more than ninety per cent within months, not because the money mattered but because the charge made the bag visible. Bans on very thin single-use bags, as in Kenya and parts of India, have had a similar effect. Alongside these, shops can sell cheap cloth or paper bags at the till and reward customers who bring their own.",
+        "None of this works unless an alternative exists: a charge without a reusable option simply moves the cost onto poor families. A modest levy, a reliable alternative and a ban on the thinnest bags together are likely to do more than any one of them alone."
+      ], "272 words");
+
     return page("Problem and solution",
       "This question type asks for causes and measures, or problems and solutions. Keep the two halves matched: every problem named in the first body paragraph should have an answer in the second.",
-      [s1, s2, s3, s4, s5],
+      [e0, s1, s2, s3, s4, s5, n0],
       [
         "<strong>Pair every cause with a measure</strong> — packaging with producer responsibility, car use with road pricing.",
         "<strong>Name who acts</strong>: governments, manufacturers, employers or households.",
@@ -319,6 +408,16 @@
   /* ---------------- Two-part question ---------------- */
 
   function twoPartQuestion(){
+
+    const e0 = sample(1, "Technology at work",
+      "Digital technology has changed the way people work. In what ways has it affected workplaces? What further developments do you expect in the future?",
+      [
+        "In three decades, computers and the internet have altered almost every kind of job, from the factory floor to the solicitor's office. The changes so far have been mainly about speed and about which tasks survive; the changes ahead are likely to be about which decisions still need a person.",
+        "The first effect has been to compress time. A contract that once had to be printed, posted and signed now arrives by email and returns within minutes, and a meeting that required a flight happens on a screen. Colleagues in different countries can edit the same document at once, so a project that would have taken a week of exchanged drafts is finished in an afternoon. The second effect has been on the shape of employment. Machines now handle repetitive work — processing forms, assembling components, answering routine inquiries — while roles such as data analyst, app developer and social media manager did not exist a generation ago. The consequence is that most workers now expect to retrain several times, and the security of a single skill has gone.",
+        "Looking ahead, artificial intelligence seems likely to take over the drafting and checking that currently fill white-collar days: a first version of a report, a summary of a long case file, a standard reply to a customer. That will not necessarily remove the jobs, but it will move the value in them towards judgement, explanation and relationships with clients. Virtual reality may change training in the same way simulators changed aviation, allowing a trainee surgeon or firefighter to practise a dangerous procedure without risk. Remote and hybrid work will probably become smoother as well, with better tools for shared documents and informal conversation. Against these gains, some roles will disappear, and the burden of retraining will fall hardest on older workers with the least time to adapt.",
+        "Work has therefore already become faster and less predictable, and the next wave of tools will push it further towards tasks that machines cannot do alone. The workplaces that manage that shift well will be the ones that treat training as a permanent cost of doing business rather than a luxury for good years."
+      ], "330 words");
+
     const s1 = sample(1, "Social media as a news source",
       "Many people now use social media as their main source of news. Why is this happening? Is it a positive or negative development?",
       [
@@ -364,9 +463,19 @@
         "In short, fame without achievement is a product of how media are funded, and it is a negative development. It rewards visibility rather than contribution, and it teaches the wrong lesson about what deserves admiration."
       ], "265 words");
 
+
+    const n0 = sample(7, "Living longer",
+      "In many countries, people are now living longer than ever before. Why is this happening? Is it a positive or negative development?",
+      [
+        "Average life expectancy has risen by roughly twenty years in developed countries since 1950, and the increase is now visible across much of Asia and Latin America too. The reasons are mostly ordinary improvements in daily life, and I regard the change as positive, provided that the extra years are healthy ones.",
+        "The first cause is cleaner living conditions. Piped water, sewers and refrigeration ended the epidemics of cholera and typhoid that killed thousands of children each year, and vaccination removed most of the rest. Medical treatment matters less than people assume: antibiotics and better care in childbirth are important, but the largest gains came before modern hospitals existed. A second cause is income. Better food, warmer housing and less dangerous work mean that bodies wear out more slowly, and fewer people smoke than in 1970, which alone explains a large part of the gain for men.",
+        "The benefits are clear. People live to meet their grandchildren, and many work or volunteer for decades after the official retirement age, bringing skills a younger society would lack. In my own family, my grandmother ran a small shop until she was eighty.",
+        "There is a negative side, however, and it concerns how the extra years are distributed. If people live longer but spend the last decade in poor health, the cost falls on hospitals and on daughters who give up work to care. Pension systems designed for a shorter life become unaffordable. The question is therefore not whether longer life is good, but whether governments invest enough in prevention and care to make the extra years worth having."
+      ], "288 words");
+
     return page("Two-part question",
       "A direct question with two parts needs two answers of roughly equal weight. The first body paragraph answers part one, the second answers part two, and the introduction makes clear that both will be covered.",
-      [s1, s2, s3, s4, s5],
+      [e0, s1, s2, s3, s4, s5, n0],
       [
         "<strong>Answer both questions explicitly</strong>, one per body paragraph, in the order they were asked.",
         "<strong>State the verdict early</strong> and keep it consistent to the end.",

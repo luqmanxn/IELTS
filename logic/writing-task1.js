@@ -5,115 +5,70 @@
   const BLUE = "#0071e3", GREY = "#8e8e93", LIGHT = "#c7c7cc", DARK = "#48484a",
         GREEN = "#34c759", ORANGE = "#ff9f0a";
 
-  function cap(text){ return `<p class="viz-cap">${text}</p>`; }
+  function fig(src, alt, caption){
+    return `<figure class="fig"><img src="${src}" alt="${alt}" loading="lazy" decoding="async">` +
+      (caption ? `<figcaption>${caption}</figcaption>` : "") + `</figure>`;
+  }
+
+  const F = IELTS.fig;
+
+  function combo(caption, parts){
+    return F.viz(parts.join(""), caption);
+  }
 
   function barViz(caption, rows){
-    const top = Math.max.apply(null, rows.map(function(r){ return r[1]; }));
-    return `<div class="viz"><div class="chart">${rows.map(function(r){
-      return `<div class="bar-wrap"><div class="bar-val">${r[2]}</div>` +
-        `<div class="bar" style="height:${Math.round(r[1] / top * 100)}%"></div>` +
-        `<div class="bar-name">${r[0]}</div></div>`;
-    }).join("")}</div>${cap(caption)}</div>`;
+    return F.bars(caption, {
+      labels: rows.map(function(r){ return r[0]; }),
+      values: rows.map(function(r){ return r[1]; }),
+      displays: rows.map(function(r){ return r[2]; }),
+      color: BLUE
+    });
   }
 
   function pairBars(caption, names, rows){
-    const top = Math.max.apply(null, rows.map(function(r){ return Math.max(r[1], r[3]); }));
-    return `<div class="viz"><div class="chart chart-pair">${rows.map(function(r){
-      return `<div class="bar-wrap"><div class="bar-pair">` +
-        `<div class="bar-col"><div class="bar-val">${r[2]}</div>` +
-        `<div class="bar" style="height:${Math.round(r[1] / top * 100)}%"></div></div>` +
-        `<div class="bar-col alt"><div class="bar-val">${r[4]}</div>` +
-        `<div class="bar" style="height:${Math.round(r[3] / top * 100)}%"></div></div>` +
-        `</div><div class="bar-name">${r[0]}</div></div>`;
-    }).join("")}</div><div class="legend"><span><i></i>${names[0]}</span>` +
-      `<span class="alt"><i></i>${names[1]}</span></div>${cap(caption)}</div>`;
+    return F.grouped(caption, {
+      labels: rows.map(function(r){ return r[0]; }),
+      series: [
+        { name: names[0], values: rows.map(function(r){ return r[1]; }), color: GREY },
+        { name: names[1], values: rows.map(function(r){ return r[3]; }), color: BLUE }
+      ],
+      displays: [
+        rows.map(function(r){ return r[2]; }),
+        rows.map(function(r){ return r[4]; })
+      ]
+    });
   }
 
   function lineViz(caption, labels, series, max, min){
-    min = min || 0;
-    const W = 600, H = 200, L = 46, R = 14, T = 16, B = 34;
-    const iw = W - L - R, ih = H - T - B;
-    function px(i){ return labels.length === 1 ? L + iw / 2 : L + iw * i / (labels.length - 1); }
-    function py(v){ return T + ih * (max - v) / (max - min); }
-    let svg = `<svg class="linechart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${caption}">`;
-    [0, .25, .5, .75, 1].forEach(function(t){
-      const v = min + (max - min) * t;
-      svg += `<line class="grid-line" x1="${L}" y1="${py(v).toFixed(1)}" x2="${W - R}" y2="${py(v).toFixed(1)}"></line>`;
-      svg += `<text class="axis" x="10" y="${(py(v) + 3).toFixed(1)}">${v % 1 ? v.toFixed(1) : v}</text>`;
+    return F.line(caption, {
+      xLabels: labels,
+      series: series.map(function(s){ return { name: s.name, values: s.values, color: s.color, dash: s.dash }; }),
+      yMax: max,
+      yMin: min || 0,
+      legend: series.length > 1
     });
-    if (min < 0) svg += `<line class="zero-line" x1="${L}" y1="${py(0).toFixed(1)}" x2="${W - R}" y2="${py(0).toFixed(1)}"></line>`;
-    series.forEach(function(s){
-      const pts = s.values.map(function(v, i){ return px(i).toFixed(1) + "," + py(v).toFixed(1); }).join(" ");
-      svg += `<polyline class="series" points="${pts}" style="stroke:${s.color}"` +
-        (s.dash ? ` stroke-dasharray="5 5"` : "") + `></polyline>`;
-      svg += s.values.map(function(v, i){
-        return `<circle class="dot" cx="${px(i).toFixed(1)}" cy="${py(v).toFixed(1)}" r="2.4" style="fill:${s.color}"></circle>`;
-      }).join("");
-    });
-    labels.forEach(function(t, i){
-      svg += `<text class="axis" x="${px(i).toFixed(1)}" y="${H - 12}" text-anchor="middle">${t}</text>`;
-    });
-    svg += `</svg>`;
-    const legend = `<div class="legend">${series.map(function(s){
-      return `<span><i style="background:${s.color}"></i>${s.name}</span>`;
-    }).join("")}</div>`;
-    return `<div class="viz">${svg}${legend}${cap(caption)}</div>`;
-  }
-
-  function pieStyle(rows){
-    const total = rows.reduce(function(a, r){ return a + r[1]; }, 0);
-    let acc = 0;
-    const stops = rows.map(function(r){
-      const start = acc / total * 100;
-      acc += r[1];
-      return r[2] + " " + start.toFixed(1) + "% " + (acc / total * 100).toFixed(1) + "%";
-    });
-    return "background:conic-gradient(" + stops.join(",") + ")";
-  }
-
-  function pieLegend(rows){
-    return `<div class="pie-legend">${rows.map(function(r){
-      return `<span><i class="swatch" style="background:${r[2]}"></i>${r[0]} ${r[1]}%</span>`;
-    }).join("")}</div>`;
   }
 
   function pieViz(caption, rows){
-    return `<div class="viz"><div class="pie-wrap"><div class="pie" style="${pieStyle(rows)}"></div>` +
-      `${pieLegend(rows)}</div>${cap(caption)}</div>`;
+    return F.pie(caption, { slices: rows.map(function(r){ return [r[0], r[1], r[2]]; }) });
   }
 
   function piePair(caption, pies){
-    return `<div class="viz"><div class="pies">${pies.map(function(p){
-      return `<div class="pie-cell"><div class="pie" style="${pieStyle(p.rows)}"></div>` +
-        `<div class="pie-title">${p.title}</div>${pieLegend(p.rows)}</div>`;
-    }).join("")}</div>${cap(caption)}</div>`;
-  }
-
-  function flowViz(caption, list){
-    return `<div class="viz"><div class="flow">${list.map(function(s, i){
-      return `<div class="flow-step">${s}</div>` + (i < list.length - 1 ? `<span class="flow-arrow">→</span>` : "");
-    }).join("")}</div>${cap(caption)}</div>`;
-  }
-
-  function mapViz(caption, panels){
-    return `<div class="viz"><div class="maps">${panels.map(function(p){
-      return `<div class="map"><strong>${p.title}</strong><div class="map-canvas">` +
-        (p.road ? `<div class="map-road" style="left:0;top:${p.road}%;width:100%;height:5%"></div>` : "") +
-        p.blocks.map(function(b){
-          return `<div class="map-block" style="left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%">${b[4]}</div>`;
-        }).join("") + `</div></div>`;
-    }).join("")}</div>${cap(caption)}</div>`;
+    return F.piePair(caption, { pies: pies });
   }
 
   function tableViz(caption, head, rows){
-    return `<div class="viz">${tbl(head, rows)}${cap(caption)}</div>`;
+    return F.table(caption, { head: head, rows: rows });
   }
 
+  let sampleNo = 0;
+
   function sample(n, title, prompt, viz, paras, words){
+    sampleNo += 1;
     return `
   <section class="sample">
     <div class="sample-head">
-      <span class="sample-n">Sample ${n}</span>
+      <span class="sample-n">Sample ${sampleNo}</span>
       <span class="sample-t">${title}</span>
       <span class="sample-w">${words}</span>
     </div>
@@ -121,7 +76,7 @@
       <p>${prompt}</p>
       ${viz}
     </div>
-    ${reveal("Model answer", paras.map(function(p){ return `<p>${p}</p>`; }).join(""))}
+    ${reveal("Sample answer", paras.map(function(p){ return `<p>${p}</p>`; }).join(""))}
   </section>`;
   }
 
@@ -129,20 +84,22 @@
     "and reporting the main features, and make comparisons where relevant. Write at least 150 words.";
 
   function page(head, lead, samples, tips){
-    return `
+    const out = `
   <h2>${head}</h2>
   <p class="lead">${lead}</p>
   <p class="instr-line">${RULE}</p>
   <div class="samples">${samples.join("")}</div>
   <div class="subhead">What earns the marks</div>
   ${check(tips)}`;
+    sampleNo = 0;
+    return out;
   }
 
   function t1Guide(){
     return `
   <h2>Task 1 · Guide</h2>
   <p class="lead">Twenty minutes and at least 150 words. You describe what a visual shows — no reasons, no opinions, no conclusion beyond a summary. The report is marked on Task Achievement, Coherence and Cohesion, Lexical Resource and Grammatical Range.</p>
-  ${chips(["20 minutes", "150+ words", "Report only", "About one third of the Writing band"])}
+  ${chips(["20 minutes", "150+ words", "Report only", "About one third of Writing marks"])}
 
   ${tbl(["Step", "Time", "What to write"], [
     ["Plan", "2–3 min", "Read the axes and units, find the biggest change, choose three or four features"],
@@ -186,22 +143,36 @@
   /* ---------------- Line graph ---------------- */
 
   function lineGraph(){
+
+    const e0 = sample(1, "Three bakeries in Calgary, 2000–2010",
+      "The graph below shows the annual income of three bakeries in Calgary between 2000 and 2010.",
+      fig("assets/task1/calgary-line.svg",
+        "Line graph of the annual income of Amandine Bakery, Mari Bakeshop and Bolo Cakery in Calgary from 2000 to 2010",
+        "Annual income of three Calgary bakeries, 2000–2010"),
+      [
+        "The line graph compares what three bakeries in Calgary earned each year between 2000 and 2010.",
+        "Overall, Amandine and Bolo both ended the decade far richer than they began it, while Mari lost more than half of its income. Mari was the strongest performer for most of the period, but Amandine overtook it in 2006 and finished well ahead.",
+        "Mari's takings hovered between $80,000 and $92,000 until 2004, clearly the highest on the graph. The collapse was quick: income fell to about $63,000 in 2005 and to just over $40,000 by 2008, then stayed at that level for the last two years.",
+        "Amandine barely moved for the first six years, holding at around $55,000. Growth began in 2007 and was steep, with earnings almost doubling to $96,000 in 2008 before easing to roughly $105,000 in 2010.",
+        "Bolo started lowest, at $20,000, and climbed to just under $40,000 by 2003, where it remained until 2006. It then grew steadily and passed Mari in 2008, closing the period at about $65,000 — still only three fifths of Amandine's figure."
+      ], "192 words");
+
     const s1 = sample(1, "Three metals, 2014",
       "The graph below shows the average monthly change in the prices of three metals during 2014.",
       lineViz("Average monthly change in the price of copper, nickel and zinc, 2014 (%)",
-        ["Jan", "Mar", "May", "Jul", "Sep", "Nov"],
+        ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
         [
-          { name: "Nickel", values: [6, 2, 0, -1, 1, 1], color: BLUE },
-          { name: "Copper", values: [2, 1, -0.5, 1.5, 1, -1], color: GREY, dash: true },
-          { name: "Zinc", values: [1, 2.5, 0, -1, -1, 1], color: ORANGE }
-        ], 6, -3),
+          { name: "Nickel", values: [6, 4, 1, 1, 0.5, -3, -1, -1, -1, -2, 1, 1], color: BLUE },
+          { name: "Copper", values: [2, 1, 0.5, 0.5, -0.5, -0.5, 1, 1, 1, 0.5, 0.5, 1.5], color: GREY, dash: true },
+          { name: "Zinc", values: [1, 3, 2, 1.5, 1, -1, -0.5, -0.5, -0.5, -1, 1.5, 2], color: ORANGE }
+        ], 6, -3.5),
       [
-        "The line graph shows the average monthly change in the prices of copper, nickel and zinc during 2014.",
-        "Overall, nickel began the year with the sharpest rise but ended it among the weakest performers, while zinc moved in the opposite direction. All three metals recorded a fall in the middle of the year.",
-        "Nickel rose by 6% in January, the largest increase of any metal that year, before the figure declined steadily to zero by May and to -1% in July. It recovered slightly in September and finished the year 1% higher.",
-        "Copper followed a gentler path. Its price was 2% higher in January and stayed positive for most of the year, dipping just below zero in May before climbing to 1.5% in July. It then fell again to a 1% decrease in November.",
-        "Zinc started with the smallest change, at 1%, peaked at 2.5% in March and dropped to -1% by September. Unlike the other two, it ended the year with an increase, having recovered to 1% in November."
-      ], "175 words");
+        "The line graph shows the average monthly change in the prices of copper, nickel and zinc during 2014, compared with the previous month.",
+        "Overall, nickel was by far the most volatile of the three, rising fastest at the start of the year and falling furthest in June. Copper changed least. All three metals recorded a fall in the middle of the year and had recovered by December.",
+        "Nickel rose by 6% in January, the largest increase of any metal that year, and by 4% in February, before easing to 1% in March and April. It declined to 0.5% in May and then dropped sharply to -3% in June, the lowest point on the graph. From July to September it stayed at -1%, fell to -2% in October and finished the year 1% higher.",
+        "Copper followed a much gentler path. Its price change was 2% in January, 1% in February and 0.5% in March and April, then dipped to -0.5% in May and June. It returned to 1% for three months, eased to 0.5% in October and November, and ended at 1.5% in December.",
+        "Zinc began at 1%, peaked at 3% in February and declined gradually to 1% by May. It fell to -1% in June and hovered between 0% and -1% until October, after which it rose to 1.5% in November and 2% in December, the highest final figure of the three."
+      ], "195 words");
 
     const s2 = sample(2, "Museum visitors, 2000–2020",
       "The graph below shows the number of visits to three museums in one country between 2000 and 2020.",
@@ -270,9 +241,26 @@
         "The two lines together suggest that the countries had almost converged by 2020, though for opposite reasons."
       ], "165 words");
 
+
+    const n0 = sample(7, "An ageing population, 1940–2040",
+      "The graph below shows the proportion of the population aged 65 and over in Japan, Sweden and the USA between 1940 and 2040.",
+      lineViz("Percentage of the population aged 65 and over, 1940–2040",
+        ["1940", "1960", "1980", "2000", "2020", "2040"],
+        [
+          { name: "Japan", values: [5, 6, 9, 17, 29, 37], color: BLUE },
+          { name: "Sweden", values: [7, 11, 14, 18, 20, 23], color: GREEN },
+          { name: "USA", values: [9, 9, 11, 12, 16, 20], color: ORANGE, dash: true }
+        ], 40),
+      [
+        "The graph compares the share of people aged 65 and over in Japan, Sweden and the United States between 1940 and 2040, with the final two decades based on projections.",
+        "Overall, all three countries are ageing, but Japan changed most dramatically: it had the youngest population in 1940 and is expected to have by far the oldest in 2040. The USA began with the highest proportion but is projected to end with the lowest.",
+        "In 1940, only 5% of Japan's population was 65 or older, against 7% in Sweden and 9% in the USA. The American figure crept up slowly for sixty years, reaching 12% in 2000, while Sweden climbed more steadily to 18% over the same period.",
+        "Japan's rise came late and was steep. Its share stayed below 10% until 1980, then almost doubled to 17% by 2000 and reached 29% in 2020, by which point it had passed both other countries. It is expected to be 37% in 2040, roughly one person in three.",
+        "Sweden and the USA are projected to age more gently, reaching 23% and 20% respectively — a gap of at least fourteen percentage points below Japan."
+      ], "196 words");
     return page("Line graph",
       "A line graph tracks values over time, so the report is built around direction: what rose, what fell, when the trend changed, and how the lines compare with each other.",
-      [s1, s2, s3, s4, s5],
+      [e0, s1, s2, s3, s4, s5, n0],
       [
         "<strong>Name the movement before the numbers</strong> — the overview should describe the shape of the lines, not their values.",
         "<strong>Group by line, not by month</strong>, so each paragraph tells one story instead of listing points.",
@@ -283,6 +271,20 @@
   /* ---------------- Bar chart ---------------- */
 
   function barChart(){
+
+    const e0 = sample(1, "Tourists in Greece, August 2019",
+      "The chart shows the average number of hours each day that Chinese, American, Turkish and Brazilian tourists spent doing leisure activities while on holiday in Greece in August 2019.",
+      fig("assets/task1/greece-bar.svg",
+        "Grouped bar chart of hours per day spent reading, at the beach and visiting places by tourists from China, the USA, Turkey and Brazil in Greece in August 2019",
+        "Hours per day spent on three activities, by nationality"),
+      [
+        "The bar chart compares how four groups of holidaymakers in Greece in August 2019 divided their day between reading, going to the beach and visiting places.",
+        "Overall, reading and beach time filled most of the day for every nationality, while sightseeing took up the least. Chinese tourists read far more than anyone else, and Brazilians spent the longest at the beach.",
+        "Reading was overwhelmingly the main activity for the Chinese group, at eight hours a day — double the four hours recorded for Turkish and Brazilian visitors, and three hours more than the Americans managed. Their beach time was correspondingly short, at three hours, the lowest of the four.",
+        "Time at the beach rose steadily from four hours for the Americans, through five for the Turkish group, to six for the Brazilians, who were the only nationality to spend longer by the sea than with a book.",
+        "Sightseeing was squeezed into a small part of every day. Americans and Turks each gave it three hours, Brazilians two and the Chinese just one."
+      ], "178 words");
+
     const s1 = sample(1, "Internet access, 2000–2020",
       "The chart below shows the percentage of households with internet access in one European country in 2000, 2010 and 2020.",
       barViz("Households with internet access, 2000–2020", [
@@ -356,9 +358,27 @@
         "Although Manchester had more bus journeys than any city except Amsterdam, it also had the highest car use, which suggests that total travel was simply greater there rather than that buses had gained a larger share."
       ], "170 words");
 
+
+    const n0 = sample(7, "Spending on six consumer goods",
+      "The chart below shows the amount of money spent on six consumer goods in four European countries.",
+      pairBars("Expenditure on six consumer goods (thousand pounds sterling)", ["France", "Britain"], [
+        ["Photographic film", 175, "175", 160, "160"],
+        ["Toys", 165, "165", 180, "180"],
+        ["CDs", 155, "155", 170, "170"],
+        ["Tennis racquets", 150, "150", 145, "145"],
+        ["Perfumes", 160, "160", 175, "175"],
+        ["Personal stereos", 165, "165", 185, "185"]
+      ]),
+      [
+        "The bar chart compares how much four European countries spent on six consumer goods, measured in thousands of pounds sterling.",
+        "Overall, Britain and France spent the most across the six categories, and Germany the least. Spending was fairly even between the products, with no single item dominating in any country.",
+        "Britain's highest outlay was on personal stereos, at £185,000, followed by toys at £180,000 and perfumes at £175,000. France spent most on photographic film, £175,000, and matched Britain on toys, while its smallest figure was for tennis racquets at £150,000.",
+        "Italy's spending sat between the two extremes in every category, ranging from £145,000 for CDs to £160,000 for toys. Germany bought fewer personal stereos and tennis racquets than its neighbours, at £150,000 and £140,000 respectively, which were the two lowest figures in the chart.",
+        "The totals therefore differ by only about £115,000 between the biggest and smallest spenders, which suggests that all four markets were of a similar size."
+      ], "178 words");
     return page("Bar chart",
       "Bars invite comparison rather than movement. The report should rank the categories, give the exact figures for the leaders and the outliers, and say what the gap between them is.",
-      [s1, s2, s3, s4, s5],
+      [e0, s1, s2, s3, s4, s5, n0],
       [
         "<strong>Rank first, then quote</strong> — say who is highest and lowest before giving figures.",
         "<strong>Convert percentages where useful</strong> (62% access means 38% without) to show understanding.",
@@ -369,6 +389,20 @@
   /* ---------------- Pie chart ---------------- */
 
   function pieChart(){
+
+    const e0 = sample(1, "Energy capacity, 2015 and 2040",
+      "The pie charts below compare the proportion of energy capacity in gigawatts (GW) held by five sources in 2015 with predictions for 2040.",
+      fig("assets/task1/energy-pies.svg",
+        "Two pie charts comparing the share of energy capacity held by fossil fuels, other renewables, solar, wind and nuclear in 2015 and in the 2040 forecast",
+        "Share of installed capacity by source, 2015 and 2040"),
+      [
+        "The two pie charts compare how installed energy capacity was divided between five sources in 2015 and how it is expected to be divided in 2040.",
+        "Overall, fossil fuels will remain the largest source but will lose a substantial share, most of which solar and wind are forecast to take. Total capacity is also predicted to grow, from 6,688 GW to 11,678 GW.",
+        "In 2015 fossil fuels supplied 64% of capacity, nearly two thirds and far more than any other source. By 2040 this is expected to fall to 44% — still the biggest share, but twenty percentage points lower. Other renewables, the second largest source, slip slightly from 23% to 21%.",
+        "The sharpest change is solar, which rises from just 2% to 18%, nine times its original share, while wind grows from 5% to 12%. Nuclear is the only source expected to shrink, edging down from 6% to 5%.",
+        "Because total capacity is rising at the same time, these percentages understate the growth in real terms: 18% of a much larger total would leave solar capacity roughly fifteen times its 2015 level."
+      ], "186 words");
+
     const s1 = sample(1, "Household spending, 2024",
       "The pie chart below shows how an average household in one country divided its monthly spending in 2024.",
       pieViz("Average monthly household spending, 2024", [
@@ -438,9 +472,23 @@
         "The charts therefore show a shift from notes and coins to the phone, with cards holding their ground but no longer dominating."
       ], "165 words");
 
+
+    const n0 = sample(7, "Electricity in Germany and France",
+      "The pie charts below show the electricity generated in Germany and France from all sources in 2009.",
+      piePair("Sources of electricity generation in Germany and France, 2009", [
+        { title: "Germany", rows: [["Thermal", 60, BLUE], ["Nuclear", 23, GREY], ["Renewables", 17, GREEN]] },
+        { title: "France", rows: [["Nuclear", 75, GREY], ["Thermal", 10, BLUE], ["Renewables", 10, GREEN], ["Hydro", 5, LIGHT]] }
+      ]),
+      [
+        "The two pie charts compare the sources used to generate electricity in Germany and France in 2009.",
+        "Overall, the two countries relied on very different fuels. France produced three quarters of its electricity from nuclear power, while Germany depended mainly on thermal stations, with nuclear and renewables sharing the rest.",
+        "In Germany, thermal power such as coal and gas supplied 60% of all electricity, far more than any other source, and nuclear contributed a further 23%. Renewables made up the remaining 17%.",
+        "France's pattern was almost the reverse. Nuclear accounted for 75% of generation, so thermal stations provided only 10%, the same share as renewables. Hydro added a further 5%, giving France a small but measurable source that Germany did not report.",
+        "Taken together, the charts show two wealthy economies that had solved the same problem in opposite ways: one through nuclear capacity built in the 1970s and 1980s, the other through fossil fuel stations it was only beginning to replace."
+      ], "172 words");
     return page("Pie chart",
       "A pie shows shares of a whole. The language is about proportions — a fifth, just under a quarter, the largest share — and every category can be described relative to the others.",
-      [s1, s2, s3, s4, s5],
+      [e0, s1, s2, s3, s4, s5, n0],
       [
         "<strong>Use fractions alongside percentages</strong> — a quarter, just over half — for lexical range without inventing data.",
         "<strong>Combine slices</strong> to make a point: 84% on essentials, or 80% from two sources.",
@@ -451,21 +499,37 @@
   /* ---------------- Table ---------------- */
 
   function tableChart(){
-    const s1 = sample(1, "Four underground systems",
-      "The table below gives information about four underground railway systems.",
-      tableViz("Four underground railway systems", ["City", "Opened", "Route length", "Passengers per year"], [
-        ["London", "1863", "402 km", "1,350 million"],
-        ["Paris", "1900", "226 km", "1,520 million"],
-        ["Tokyo", "1927", "304 km", "3,600 million"],
-        ["Delhi", "2002", "391 km", "2,030 million"]
+
+    const e0 = sample(1, "Literacy by region, 2000–2004",
+      "The table below shows estimated literacy rates for men and women in five world regions between 2000 and 2004, together with the world average.",
+      fig("assets/task1/literacy-table.svg",
+        "Table of literacy rates for men and women in Europe, the Americas, Oceania, Asia and Africa, and the world average, 2000 to 2004",
+        "Estimated adult literacy rates by region, 2000–2004"),
+      [
+        "The table gives estimated literacy rates for men and women in five regions, together with the world average, for the years 2000 to 2004.",
+        "Overall, Europe had the highest literacy and Africa the lowest, and in every region a larger proportion of men than women could read and write. The gender gap was widest in Africa and Asia and almost negligible elsewhere.",
+        "Europe's rate was 98.8%, with men at 99.2% and women at 98.5% — a difference of less than one point. The Americas (93.6%) and Oceania (93.4%) were close behind and almost equally balanced, men being ahead by fewer than two points in both.",
+        "Africa stood at 62.5%, less than two thirds of Europe's figure. Only 53.9% of African women were literate, against 71.6% of men, a gap of nearly eighteen points. Asia's overall rate of 79.3% concealed a similar divide: 85.9% of men could read and write, but only 72.5% of women, more than thirteen points apart.",
+        "Worldwide, 82.2% of adults were literate — 87.2% of men and 77.3% of women — which places the global average between the Asian and American figures."
+      ], "188 words");
+
+    const s1 = sample(1, "Six underground railway systems",
+      "The table below gives information about the underground railway systems in six cities.",
+      tableViz("Underground railway systems", ["City", "Date opened", "Kilometres of route", "Passengers per year (millions)"], [
+        ["London", "1863", "394", "775"],
+        ["Paris", "1900", "199", "1,191"],
+        ["Tokyo", "1927", "155", "1,927"],
+        ["Washington DC", "1976", "126", "144"],
+        ["Kyoto", "1981", "11", "45"],
+        ["Los Angeles", "2001", "28", "50"]
       ]),
       [
-        "The table compares four underground railway systems in terms of when they opened, how extensive their networks are and how many passengers they carry each year.",
-        "Overall, Tokyo carries by far the most passengers despite not having the longest route, while London is the oldest system and Delhi the newest.",
-        "London opened in 1863 and now has 402 km of track, carrying 1,350 million passengers a year. Paris, which opened in 1900, operates a shorter network of 226 km but carries slightly more people, at 1,520 million.",
-        "Tokyo's system dates from 1927 and covers 304 km, yet it serves 3,600 million passengers annually, more than twice the figure for any other city. Delhi, opened in 2002, has 391 km of route — almost as much as London — and carries 2,030 million passengers.",
-        "The figures show that route length and passenger numbers are not closely related: Tokyo's network is shorter than London's but carries almost three times as many people."
-      ], "165 words");
+        "The table compares six underground railway systems in terms of the year they opened, the length of their route and the number of passengers carried each year.",
+        "Overall, the three oldest systems, in London, Paris and Tokyo, are far longer and much busier than the three opened after 1975. Tokyo carries the most passengers, London has the longest network, and Kyoto has the smallest of both.",
+        "London's system, opened in 1863, was the first of the six. It covers 394 km and carries 775 million passengers a year. Paris followed in 1900 with a route of only 199 km, yet it serves 1,191 million people annually, more than 400 million more than London.",
+        "Tokyo, opened in 1927, has just 155 km of track — less than half London's — but it is used 1,927 million times a year, the highest figure in the table and more than twelve times the number in Washington DC.",
+        "The three newer systems operate on a different scale. Washington DC (1976) has 126 km of route and 144 million passengers, while Kyoto (1981) has only 11 km and 45 million. Los Angeles, opened in 2001, covers 28 km and carries 50 million."
+      ], "186 words");
 
     const s2 = sample(2, "Household budgets in five countries",
       "The table below shows the percentage of household income spent on four categories in five countries in 2024.",
@@ -543,9 +607,29 @@
         "The data therefore suggests that the size of the audience is driven by population and cinema density rather than by ticket price alone."
       ], "170 words");
 
+
+    const n0 = sample(7, "Poverty by family type",
+      "The table below shows the proportion of different categories of families living in poverty in Australia in 1999.",
+      tableViz("Families living in poverty in Australia, 1999",
+        ["Family type", "People in poverty (%)", "Number in poverty ('000)"],
+        [
+          ["Sole parent", "21", "232"],
+          ["Single aged person", "6", "54"],
+          ["Aged couple", "4", "48"],
+          ["Couple, no children", "7", "211"],
+          ["Couple with children", "12", "933"],
+          ["All households", "11", "1,837"]
+        ]),
+      [
+        "The table shows how many people in different types of family were living in poverty in Australia in 1999, both as a percentage and in thousands.",
+        "Overall, sole-parent families had the highest poverty rate, but couples with children accounted for the largest number of poor people. Aged couples were the least likely to be poor.",
+        "One in five people in a sole-parent family — 21% — lived in poverty, more than five times the rate for aged couples, at 4%. Single aged people and couples without children sat in between, at 6% and 7% respectively.",
+        "The picture changes when numbers rather than rates are compared. Couples with children made up 933,000 of the 1,837,000 people in poverty, slightly more than half the total, although their rate was only 12%. Sole-parent families, despite the highest rate, contained 232,000 people, an eighth of the total.",
+        "Across all households the poverty rate was 11%, which means roughly one person in nine was living below the poverty line at the time of the survey."
+      ], "176 words");
     return page("Table",
       "A table gives several categories and several measures at once. The skill is selection: find the highest, the lowest and the one exception, then group the rest so the report reads as prose rather than a list of cells.",
-      [s1, s2, s3, s4, s5],
+      [e0, s1, s2, s3, s4, s5, n0],
       [
         "<strong>Read down each column</strong> before writing, so the overview names the real extremes rather than the first row.",
         "<strong>Group by idea</strong> — age and length in one paragraph, passengers in the next — not city by city.",
@@ -558,10 +642,9 @@
   function processDiagram(){
     const s1 = sample(1, "Bottled water",
       "The diagram below shows the stages by which bottled drinking water is produced.",
-      flowViz("Bottled water production", [
-        "Water extracted from source", "Sand filtration", "Minerals adjusted and checked",
-        "UV sterilisation", "Bottling and sealing", "Packing and distribution"
-      ]),
+      fig("assets/task1/process-bottled-water.svg",
+        "Process diagram of the six stages of bottled water production, from extraction to distribution",
+        "Bottled water production: six stages"),
       [
         "The diagram illustrates the stages by which bottled drinking water is produced.",
         "Overall, the process consists of six main stages, beginning with the extraction of water from a natural source and ending with delivery to shops.",
@@ -572,11 +655,9 @@
 
     const s2 = sample(2, "How bees make honey",
       "The diagram below illustrates how bees produce honey.",
-      flowViz("The production of honey by bees", [
-        "Bees build a hive of cells", "Bees leave the hive", "Nectar collected from flowers",
-        "Nectar carried back", "Nectar placed in cells", "Cells fanned with wings",
-        "Water evaporates and honey forms"
-      ]),
+      fig("assets/task1/process-honey.svg",
+        "Process diagram of the seven stages by which bees produce honey",
+        "How bees produce honey: seven stages"),
       [
         "The diagram shows the stages by which bees produce honey.",
         "Overall, the process involves seven stages, beginning with the construction of a hive and ending when the water in the nectar has evaporated and honey is ready to be collected.",
@@ -587,10 +668,9 @@
 
     const s3 = sample(3, "Recycling glass bottles",
       "The diagram below shows the process by which glass bottles are recycled.",
-      flowViz("Glass bottle recycling", [
-        "Bottles collected from homes", "Sorted by colour", "Washed and crushed into cullet",
-        "Melted in furnace at 1,500°C", "Moulded into new bottles", "Filled and distributed"
-      ]),
+      fig("assets/task1/process-glass.svg",
+        "Process diagram of the six stages of glass bottle recycling",
+        "Glass bottle recycling: six stages"),
       [
         "The diagram illustrates the process by which used glass bottles are recycled.",
         "Overall, the process has six stages, from collection at people's homes to the production of new bottles that are filled and sent to shops.",
@@ -601,10 +681,9 @@
 
     const s4 = sample(4, "Olive oil",
       "The diagram below shows the stages by which olive oil is produced.",
-      flowViz("Olive oil production", [
-        "Olives harvested", "Leaves and twigs removed", "Olives washed",
-        "Crushed into a paste", "Paste pressed to release the oil", "Oil filtered and bottled"
-      ]),
+      fig("assets/task1/process-olive-oil.svg",
+        "Process diagram of the six stages of olive oil production",
+        "Olive oil production: six stages"),
       [
         "The diagram illustrates the stages by which olive oil is produced.",
         "Overall, the process has six stages, from harvesting the fruit to bottling the finished oil. Most of the work is mechanical, and no chemicals are added at any point.",
@@ -615,10 +694,9 @@
 
     const s5 = sample(5, "Hydroelectric power",
       "The diagram below shows how a hydroelectric power station generates electricity.",
-      flowViz("How a hydroelectric power station works", [
-        "Water stored in a reservoir", "Water released through a tunnel", "Turbine turned by the flow",
-        "Generator driven by the turbine", "Transformer raises the voltage", "Electricity sent to the grid"
-      ]),
+      fig("assets/task1/process-hydro.svg",
+        "Process diagram of how a hydroelectric power station generates electricity in six stages",
+        "Hydroelectric power: six stages"),
       [
         "The diagram shows how a hydroelectric power station generates electricity.",
         "Overall, the process converts the movement of stored water into electrical power in six stages, with no fuel burned at any point.",
@@ -627,9 +705,35 @@
         "The current then passes through a transformer, which raises the voltage so that it can travel long distances, and from there it is sent into the national grid. The water continues into a river below the station and returns to the natural water cycle, which means the same water can be stored and used again."
       ], "160 words");
 
+
+    const n1 = sample(6, "How chocolate is made",
+      "The diagram below shows the stages by which chocolate is produced.",
+      fig("assets/task1/process-chocolate.svg",
+        "Process diagram of the seven stages of chocolate production, from harvesting cocoa pods to wrapping the finished bar",
+        "Chocolate production: seven stages"),
+      [
+        "The diagram shows the seven stages by which chocolate is made, from the cocoa harvest to the finished bar.",
+        "Overall, the process begins in the field and ends in a factory, and about half of the work is done before any sugar or milk is added to the cocoa.",
+        "First, cocoa pods are cut from the trees by hand. The beans inside are removed and left in heaps to ferment, which develops their flavour, and are then spread out to dry in the sun.",
+        "After drying, the beans go to a factory, where they are roasted. The shells are removed and the beans are ground into a thick paste. This paste is pressed until the fat, known as cocoa butter, separates from the solid cocoa powder.",
+        "In the final stage the butter and powder are mixed with sugar and milk, and the mixture is moulded into bars and wrapped. Apart from harvesting, every stage is done by machine, and the whole process from pod to bar takes several weeks, most of which is spent fermenting and drying."
+      ], "178 words");
+
+    const n2 = sample(7, "Milk and dairy products",
+      "The diagram below shows the stages by which milk is produced and processed for sale.",
+      fig("assets/task1/process-milk.svg",
+        "Process diagram of the seven stages of milk production, from milking the cows to making butter and cheese from the cream",
+        "Milk production: seven stages"),
+      [
+        "The diagram shows how milk is produced on a farm and then processed for shops, together with the dairy products made from it.",
+        "Overall, there are seven stages. The first three take place on the farm, the next three in a processing plant, and the final stage produces butter and cheese from the cream that has been removed.",
+        "The process starts when the cows are milked twice a day. The milk is cooled immediately and stored in refrigerated tanks until a tanker collects it and takes it to the plant, where samples are tested.",
+        "At the plant the milk is pasteurised by being heated to about 72°C, which kills bacteria without spoiling the taste. It is then separated into cream and skimmed milk. The milk that remains is homogenised, so that the fat does not settle, and bottled for delivery to shops.",
+        "The cream, meanwhile, is not wasted: it is churned into butter or used to make cheese, which is sold alongside the milk. Temperature control matters at every point after milking, and the whole cycle from farm to shelf takes about two days."
+      ], "180 words");
     return page("Process",
       "A process diagram is described in the passive voice and in sequence: first, then, after that, finally. There is no trend language here — what matters is every stage, in order, with the right verbs.",
-      [s1, s2, s3, s4, s5],
+      [s1, s2, s3, s4, s5, n1, n2],
       [
         "<strong>Passive voice throughout</strong>, because the person doing the action is irrelevant.",
         "<strong>Sequence the whole diagram</strong>; every stage must appear, even the boring middle ones.",
@@ -640,20 +744,24 @@
   /* ---------------- Map ---------------- */
 
   function mapChart(){
+
+    const e0 = sample(1, "Nelson, 2000 and today",
+      "The maps below show the city of Nelson in 2000 and the present day.",
+      fig("assets/task1/nelson-maps.svg",
+        "Two maps of the city of Nelson, in 2000 and today, showing a new hall of residence, a shopping centre, a relocated station with a tram line, a covered market and a pedestrianised road to the port",
+        "Nelson in 2000 and today"),
+      [
+        "The two maps show how the city of Nelson has changed between 2000 and the present day.",
+        "Overall, Nelson has become a busier and more developed city. The centre has stayed in the same place, but land that was open or wooded in 2000 has been built on, and the city now has a tram line, student housing and a pedestrianised route to the port.",
+        "In the north, the university remains on the same site. A hall of residence has been added to the west of it, and the trees to the east have made way for a shopping centre. The old station on the western edge of the city has gone; a new one now stands just south of the university, with a tram line running from it into the city centre.",
+        "Around the centre, the market on the west side has been replaced by a shop, while a covered market has been built to the east, and a bicycle hire scheme now operates in the centre itself. South of this, the road down to the port, once open to cars, is for pedestrians only, and the port area has gained a restaurant in the south-west and bars and clubs in the south-east."
+      ], "203 words");
+
     const s1 = sample(1, "A coastal village, 1995 and today",
       "The maps below show a coastal village in 1995 and the present day.",
-      mapViz("The village in 1995 and today", [
-        { title: "1995", road: 58, blocks: [
-          [6, 8, 34, 26, "harbour"], [48, 16, 28, 30, "village"],
-          [8, 74, 46, 20, "farmland"], [66, 74, 28, 20, "beach"]
-        ]},
-        { title: "Today", road: 60, blocks: [
-          [5, 7, 42, 26, "harbour and marina"], [52, 7, 30, 26, "new housing"],
-          [5, 38, 24, 18, "hotel"], [34, 40, 34, 16, "car park"],
-          [72, 38, 23, 18, "promenade"], [5, 74, 56, 20, "housing estate"],
-          [68, 74, 27, 20, "beach"]
-        ]}
-      ]),
+      fig("assets/task1/map-coastal-village.svg",
+        "Two maps of a coastal village in 1995 and today, showing new housing, a marina, a hotel and a promenade",
+        "The village in 1995 and today"),
       [
         "The two maps show how a coastal village has changed between 1995 and the present day.",
         "Overall, the village has grown considerably, with land that was once farmland now occupied by housing, tourism facilities and a new road.",
@@ -664,19 +772,9 @@
 
     const s2 = sample(2, "Pacific Railway Station",
       "The maps below show Pacific Railway Station in 1998 and now.",
-      mapViz("Pacific Railway Station, 1998 and today", [
-        { title: "1998", road: 86, blocks: [
-          [5, 8, 26, 20, "ticket office"], [36, 6, 36, 40, "4 platforms"],
-          [5, 36, 24, 18, "café"], [34, 52, 18, 16, "shop"],
-          [56, 52, 18, 16, "toilets"], [78, 52, 16, 16, "entrance"]
-        ]},
-        { title: "Now", road: 86, blocks: [
-          [4, 6, 32, 22, "extended ticket office"], [42, 4, 34, 44, "7 platforms"],
-          [4, 34, 24, 16, "café"], [42, 52, 20, 16, "restaurant"],
-          [64, 52, 14, 16, "shop"], [80, 52, 14, 16, "shop"],
-          [4, 54, 32, 18, "supermarket"]
-        ]}
-      ]),
+      fig("assets/task1/map-pacific-station.svg",
+        "Two maps of Pacific Railway Station in 1998 and today, showing more platforms and new retail space",
+        "Pacific Railway Station: 1998 and today"),
       [
         "The maps show Pacific Railway Station in 1998 and in the present day.",
         "Overall, the station has been substantially expanded: it now has more platforms and a wider range of shops and food outlets, while the toilets have disappeared.",
@@ -687,17 +785,9 @@
 
     const s3 = sample(3, "An island, 1990 and today",
       "The maps below show an island in 1990 and the present day.",
-      mapViz("The island in 1990 and today", [
-        { title: "1990", blocks: [
-          [2, 58, 20, 12, "pier"], [24, 50, 30, 20, "fishing village"],
-          [60, 58, 34, 14, "beach"], [24, 8, 50, 34, "forest"]
-        ]},
-        { title: "Today", blocks: [
-          [2, 6, 26, 12, "airport"], [32, 6, 40, 16, "hotels"],
-          [2, 58, 26, 12, "marina"], [34, 28, 26, 14, "resort"],
-          [34, 44, 32, 14, "golf course"], [70, 58, 26, 12, "beach"]
-        ]}
-      ]),
+      fig("assets/task1/map-island.svg",
+        "Two maps of an island in 1990 and today, showing an airport, hotels, a marina and a golf course replacing forest and a fishing village",
+        "The island in 1990 and today"),
       [
         "The two maps show how an island has changed between 1990 and the present day.",
         "Overall, the island has been transformed from a quiet fishing community into a tourist destination, with most of its forest replaced by hotels, a resort and leisure facilities.",
@@ -708,18 +798,9 @@
 
     const s4 = sample(4, "A town centre, 1980 and today",
       "The maps below show the centre of a town in 1980 and in the present day.",
-      mapViz("The town centre in 1980 and today", [
-        { title: "1980", road: 52, blocks: [
-          [4, 6, 30, 26, "market hall"], [40, 6, 24, 26, "town hall"],
-          [70, 6, 26, 26, "car park"], [4, 66, 30, 24, "library"],
-          [40, 66, 24, 24, "houses"], [70, 66, 26, 24, "church"]
-        ]},
-        { title: "Today", road: 52, blocks: [
-          [4, 6, 30, 26, "shopping centre"], [40, 6, 24, 26, "town hall"],
-          [70, 6, 26, 26, "offices"], [4, 66, 30, 24, "library"],
-          [40, 66, 24, 24, "cafés and flats"], [70, 66, 26, 24, "church"]
-        ]}
-      ]),
+      fig("assets/task1/map-town-centre.svg",
+        "Two maps of a town centre in 1980 and today, showing a shopping centre and offices replacing a market hall and car park",
+        "The town centre in 1980 and today"),
       [
         "The two maps show the centre of a town in 1980 and in the present day.",
         "Overall, the town centre has become a commercial and office district. The market hall, the car park and the terraced houses have all disappeared, while the town hall, the library and the church remain in the same positions.",
@@ -730,18 +811,9 @@
 
     const s5 = sample(5, "A university campus",
       "The maps below show a university campus in 2000 and in the present day.",
-      mapViz("The university campus in 2000 and today", [
-        { title: "2000", blocks: [
-          [4, 8, 26, 24, "main hall"], [36, 8, 28, 24, "library"],
-          [70, 8, 26, 24, "sports field"], [4, 54, 26, 26, "car park"],
-          [36, 54, 28, 26, "lecture rooms"]
-        ]},
-        { title: "Today", blocks: [
-          [4, 8, 26, 24, "main hall"], [36, 8, 28, 24, "extended library"],
-          [70, 8, 26, 24, "sports centre"], [4, 54, 26, 26, "student housing"],
-          [36, 54, 28, 26, "science labs"], [70, 50, 26, 32, "car park"]
-        ]}
-      ]),
+      fig("assets/task1/map-university-campus.svg",
+        "Two maps of a university campus in 2000 and today, showing a sports centre, science labs and student housing",
+        "The university campus in 2000 and today"),
       [
         "The two maps show a university campus in 2000 and in the present day.",
         "Overall, the campus has been enlarged and rebuilt: the sports field has become an indoor centre, the car park has moved, and new teaching and residential buildings now fill the southern side.",
@@ -750,9 +822,22 @@
         "Only the main hall is unchanged. The campus has therefore grown from a small teaching site into a self-contained one with laboratories, halls of residence and indoor sport."
       ], "175 words");
 
+
+    const n0 = sample(7, "Felixstone, 1967 and 2001",
+      "The maps below show the town of Felixstone in 1967 and in 2001.",
+      fig("assets/task1/map-felixstone.svg",
+        "Two maps of Felixstone in 1967 and 2001, showing a golf course replacing farmland, a marina replacing the harbour, new apartments and a car park",
+        "Felixstone in 1967 and 2001"),
+      [
+        "The maps show how the coastal town of Felixstone developed between 1967 and 2001.",
+        "Overall, the town changed from a small fishing and farming settlement into a resort. Farmland in the north was replaced by a golf course, the harbour became a marina, and new flats and car parks appeared along the seafront.",
+        "In 1967, most of the land north of the main road was farmland, with a hotel on the coast to the south-west and a row of shops along the seafront. A pier stood at the eastern end of the beach, and a small harbour lay just beyond it.",
+        "By 2001 the farmland had gone and a golf course occupied the whole northern side, reached by a new road from the town centre. The shops remained, but several had become restaurants and cafés. The pier was still in place, yet the harbour had been enlarged into a marina with moorings for pleasure boats.",
+        "The most striking addition was a group of apartment blocks and a large car park on the land behind the beach, built to serve the visitors the marina and golf course were expected to attract."
+      ], "185 words");
     return page("Map",
       "Map tasks compare two points in time. The report describes what has been added, removed, replaced or extended, using the passive voice and clear location language: to the north, along the coast, behind the harbour.",
-      [s1, s2, s3, s4, s5],
+      [e0, s1, s2, s3, s4, s5, n0],
       [
         "<strong>Fix the compass once</strong> and keep the same directions for the whole report.",
         "<strong>Sort changes into added, removed and replaced</strong> before you start writing.",
@@ -763,21 +848,27 @@
   /* ---------------- Two charts ---------------- */
 
   function twoCharts(){
+
+    const e0 = sample(1, "Transport in Edmonton",
+      "The pie chart shows the type of transport people in Edmonton prefer to use, and the table shows the reasons why people use their cars in the city.",
+      fig("assets/task1/edmonton-combination.svg",
+        "Pie chart of preferred transport in Edmonton (car 45%, LRT 35%, bus 10%, taxi 10%) and a table of reasons for car use",
+        "Preferred transport and reasons for car use in Edmonton"),
+      [
+        "The pie chart shows which form of transport people in Edmonton prefer, and the table gives the reasons why they use a car in the city.",
+        "Overall, the car is the most popular choice by some margin and is used mainly for getting to work, although more than a third of people would rather take the light rail.",
+        "Private cars account for 45% of preferences and the light rail transit (LRT) for 35%, so the two together make up four fifths of those surveyed. Buses and taxis are far behind, with 10% each.",
+        "The table suggests that a car is used for more than one purpose, since the percentages total well over 100. Commuting is the most common reason, named by 55% of drivers, followed by business travel at 45% and taking children to school at 40%. Shopping and leisure are mentioned by only 15% each.",
+        "Read together, the two visuals point the same way: the car is valued above all as a way of getting to work, which is also the journey that public transport is best placed to replace."
+      ], "171 words");
+
     const s1 = sample(1, "Four towns and their age profile",
       "The bar chart shows the population of four towns in 2010 and 2024, and the pie chart shows the age profile of residents in 2024.",
-      `<div class="viz">
-        <div class="chart" style="height:150px">
-          <div class="bar-wrap"><div class="bar-val">62k</div><div class="bar" style="height:88%"></div><div class="bar-name">Riverside</div></div>
-          <div class="bar-wrap"><div class="bar-val">41k</div><div class="bar" style="height:58%"></div><div class="bar-name">Hillcrest</div></div>
-          <div class="bar-wrap"><div class="bar-val">34k</div><div class="bar" style="height:48%"></div><div class="bar-name">Laketon</div></div>
-          <div class="bar-wrap"><div class="bar-val">19k</div><div class="bar" style="height:27%"></div><div class="bar-name">Meadowbank</div></div>
-        </div>
-        <div class="pie-wrap" style="margin-top:18px">
-          <div class="pie" style="width:120px;height:120px;${pieStyle([["20–64", 54, BLUE], ["Under 20", 24, GREY], ["65+", 22, LIGHT]])}"></div>
-          ${pieLegend([["20–64", 54, BLUE], ["Under 20", 24, GREY], ["65+", 22, LIGHT]])}
-        </div>
-        ${cap("Population in 2024 (bars) and age profile in 2024 (pie)")}
-      </div>`,
+            combo("Population in 2024 (bars) and age profile in 2024 (pie)", [
+        F.barsSvg({ labels: ["Riverside", "Hillcrest", "Laketon", "Meadowbank"], values: [62, 41, 34, 19],
+          displays: ["62k", "41k", "34k", "19k"], yMax: 70, yStep: 20, h: 200, color: BLUE }),
+        F.pieSvg({ slices: [["20–64", 54, BLUE], ["Under 20", 24, GREY], ["65+", 22, LIGHT]], r: 74 })
+      ]),
       [
         "The bar chart shows the population of four towns in 2010 and 2024, and the pie chart shows the age profile of their residents in 2024.",
         "Overall, all four towns grew over the period, and in each one the largest age group was people of working age.",
@@ -788,19 +879,11 @@
 
     const s2 = sample(2, "Income and spending",
       "The bar chart shows average annual household income in four regions in 2023, and the pie chart shows how an average household in the highest-income region spent that income.",
-      `<div class="viz">
-        <div class="chart" style="height:150px">
-          <div class="bar-wrap"><div class="bar-val">38k</div><div class="bar" style="height:70%"></div><div class="bar-name">North</div></div>
-          <div class="bar-wrap"><div class="bar-val">44k</div><div class="bar" style="height:81%"></div><div class="bar-name">Central</div></div>
-          <div class="bar-wrap"><div class="bar-val">46k</div><div class="bar" style="height:85%"></div><div class="bar-name">Coast</div></div>
-          <div class="bar-wrap"><div class="bar-val">51k</div><div class="bar" style="height:94%"></div><div class="bar-name">South</div></div>
-        </div>
-        <div class="pie-wrap" style="margin-top:18px">
-          <div class="pie" style="width:120px;height:120px;${pieStyle([["Housing", 34, BLUE], ["Food", 18, GREY], ["Transport", 14, LIGHT], ["Leisure", 16, GREEN], ["Other", 18, DARK]])}"></div>
-          ${pieLegend([["Housing", 34, BLUE], ["Food", 18, GREY], ["Transport", 14, LIGHT], ["Leisure", 16, GREEN], ["Other", 18, DARK]])}
-        </div>
-        ${cap("Average household income by region (bars) and spending in the South (pie)")}
-      </div>`,
+            combo("Average household income by region (bars) and spending in the South (pie)", [
+        F.barsSvg({ labels: ["North", "Central", "Coast", "South"], values: [38, 44, 46, 51],
+          displays: ["$38k", "$44k", "$46k", "$51k"], yMax: 60, yStep: 20, h: 200, color: BLUE }),
+        F.pieSvg({ slices: [["Housing", 34, BLUE], ["Food", 18, GREY], ["Transport", 14, LIGHT], ["Leisure", 16, GREEN], ["Other", 18, DARK]], r: 70 })
+      ]),
       [
         "The bar chart compares average annual household income in four regions in 2023, and the pie chart shows how an average household in the South, the richest region, allocated that income.",
         "Overall, income was highest in the South and lowest in the North, and housing absorbed the largest single share of spending in the South.",
@@ -811,22 +894,17 @@
 
     const s3 = sample(3, "Car ownership and commuting",
       "The line graph shows car ownership per 1,000 people in two countries between 2000 and 2020, and the bar chart shows how people in Country A travel to work today.",
-      `<div class="viz">
-        ${lineViz("Cars per 1,000 people, 2000–2020",
-          ["2000", "2005", "2010", "2015", "2020"],
-          [
+            combo("Car ownership in two countries (line) and commuting in Country A today (bars)", [
+        F.lineSvg({ h: 230, legend: true, yMax: 600, yStep: 150,
+          xLabels: ["2000", "2005", "2010", "2015", "2020"],
+          series: [
             { name: "Country A", values: [350, 400, 450, 495, 520], color: BLUE },
             { name: "Country B", values: [120, 170, 220, 270, 310], color: GREY, dash: true }
-          ], 600)}
-        <div class="chart" style="height:140px;margin-top:12px">
-          <div class="bar-wrap"><div class="bar-val">58%</div><div class="bar" style="height:58%"></div><div class="bar-name">Car</div></div>
-          <div class="bar-wrap"><div class="bar-val">19%</div><div class="bar" style="height:19%"></div><div class="bar-name">Bus</div></div>
-          <div class="bar-wrap"><div class="bar-val">12%</div><div class="bar" style="height:12%"></div><div class="bar-name">Train</div></div>
-          <div class="bar-wrap"><div class="bar-val">7%</div><div class="bar" style="height:7%"></div><div class="bar-name">Bike</div></div>
-          <div class="bar-wrap"><div class="bar-val">4%</div><div class="bar" style="height:4%"></div><div class="bar-name">Walk</div></div>
-        </div>
-        ${cap("Car ownership in two countries (line) and commuting in Country A today (bars)")}
-      </div>`,
+          ] }),
+        F.barsSvg({ h: 200, yMax: 60, yStep: 20, color: BLUE,
+          labels: ["Car", "Bus", "Train", "Bike", "Walk"], values: [58, 19, 12, 7, 4],
+          displays: ["58%", "19%", "12%", "7%", "4%"] })
+      ]),
       [
         "The line graph shows the number of cars per 1,000 people in two countries between 2000 and 2020, and the bar chart shows how people in Country A travel to work today.",
         "Overall, car ownership rose in both countries, with Country A consistently far ahead, and the car remains the dominant way of getting to work in Country A.",
@@ -837,19 +915,11 @@
 
     const s4 = sample(4, "Library visits and reasons",
       "The bar chart shows the number of visits to one public library in four years, and the pie chart shows why people visited in 2024.",
-      `<div class="viz">
-        <div class="chart" style="height:150px">
-          <div class="bar-wrap"><div class="bar-val">1.2m</div><div class="bar" style="height:63%"></div><div class="bar-name">2010</div></div>
-          <div class="bar-wrap"><div class="bar-val">1.6m</div><div class="bar" style="height:84%"></div><div class="bar-name">2015</div></div>
-          <div class="bar-wrap"><div class="bar-val">1.1m</div><div class="bar" style="height:58%"></div><div class="bar-name">2020</div></div>
-          <div class="bar-wrap"><div class="bar-val">1.9m</div><div class="bar" style="height:100%"></div><div class="bar-name">2024</div></div>
-        </div>
-        <div class="pie-wrap" style="margin-top:18px">
-          <div class="pie" style="width:120px;height:120px;${pieStyle([["Borrowing books", 46, BLUE], ["Study space", 28, GREY], ["Events", 14, LIGHT], ["Internet", 12, GREEN]])}"></div>
-          ${pieLegend([["Borrowing books", 46, BLUE], ["Study space", 28, GREY], ["Events", 14, LIGHT], ["Internet", 12, GREEN]])}
-        </div>
-        ${cap("Library visits (bars) and reasons for visiting in 2024 (pie)")}
-      </div>`,
+            combo("Library visits (bars) and reasons for visiting in 2024 (pie)", [
+        F.barsSvg({ labels: ["2010", "2015", "2020", "2024"], values: [1.2, 1.6, 1.1, 1.9],
+          displays: ["1.2m", "1.6m", "1.1m", "1.9m"], yMax: 2, yStep: 0.5, h: 200, color: BLUE }),
+        F.pieSvg({ slices: [["Borrowing books", 46, BLUE], ["Study space", 28, GREY], ["Events", 14, LIGHT], ["Internet", 12, GREEN]], r: 74 })
+      ]),
       [
         "The bar chart shows the number of visits to one public library in 2010, 2015, 2020 and 2024, and the pie chart shows the reasons people gave for visiting in 2024.",
         "Overall, visits rose over the period apart from a fall in 2020, and most people came to borrow books or to use the library as a place to study.",
@@ -860,19 +930,15 @@
 
     const s5 = sample(5, "Unemployment and work patterns",
       "The line graph shows the unemployment rate in two countries between 2005 and 2025, and the pie chart shows how workers in Country A were employed in 2025.",
-      `<div class="viz">
-        ${lineViz("Unemployment rate, 2005–2025 (%)",
-          ["2005", "2010", "2015", "2020", "2025"],
-          [
+            combo("Unemployment in two countries (line) and types of employment in Country A in 2025 (pie)", [
+        F.lineSvg({ h: 230, legend: true, yMax: 12, yStep: 3,
+          xLabels: ["2005", "2010", "2015", "2020", "2025"],
+          series: [
             { name: "Country A", values: [5.2, 8.4, 6.1, 4.3, 4.0], color: BLUE },
             { name: "Country B", values: [9.1, 11.6, 10.2, 7.9, 6.4], color: GREY, dash: true }
-          ], 12)}
-        <div class="pie-wrap" style="margin-top:14px">
-          <div class="pie" style="width:120px;height:120px;${pieStyle([["Full-time", 62, BLUE], ["Part-time", 24, GREY], ["Self-employed", 14, GREEN]])}"></div>
-          ${pieLegend([["Full-time", 62, BLUE], ["Part-time", 24, GREY], ["Self-employed", 14, GREEN]])}
-        </div>
-        ${cap("Unemployment in two countries (line) and types of employment in Country A in 2025 (pie)")}
-      </div>`,
+          ] }),
+        F.pieSvg({ slices: [["Full-time", 62, BLUE], ["Part-time", 24, GREY], ["Self-employed", 14, GREEN]], r: 70 })
+      ]),
       [
         "The line graph shows the unemployment rate in two countries between 2005 and 2025, and the pie chart shows how workers in Country A were employed in 2025.",
         "Overall, unemployment in Country B was higher than in Country A at every point, although both countries followed a similar pattern, rising after 2005 and falling steadily after 2010. In Country A, most workers had full-time jobs.",
@@ -881,9 +947,30 @@
         "Taken together, the charts indicate that the fall in unemployment in Country A coincided with a labour market in which secure full-time work remained the norm, though a substantial minority worked in other ways."
       ], "180 words");
 
+
+    const n0 = sample(7, "Adult education survey",
+      "The bar chart shows the main reasons adults gave for taking a course, by age group, and the pie chart shows who paid for it.",
+      combo("Reasons for taking a course, by age group (bars) and who paid (pie)", [
+        F.groupedBarsSvg({ h: 240, yMax: 60, yStep: 20,
+          labels: ["Under 30", "30–49", "50 and over"],
+          series: [
+            { name: "Interest in the subject", values: [30, 40, 60], color: BLUE },
+            { name: "To gain qualifications", values: [45, 35, 15], color: GREEN },
+            { name: "Helpful for current job", values: [25, 25, 25], color: GREY }
+          ],
+          displays: [["30", "40", "60"], ["45", "35", "15"], ["25", "25", "25"]] }),
+        F.pieSvg({ slices: [["The student", 55, BLUE], ["The employer", 30, GREEN], ["The government", 15, GREY]], r: 70 })
+      ]),
+      [
+        "The bar chart shows why adults in three age groups took a course, and the pie chart shows who met the cost.",
+        "Overall, personal interest mattered more with age, while qualifications mattered less, and the majority of learners paid for their own courses.",
+        "Among people under 30, gaining a qualification was the most common reason, given by 45%, with 30% naming interest in the subject and 25% saying the course helped in their current job. For the 30–49 group the balance shifted: interest led at 40%, qualifications fell to 35%, and job relevance stayed at 25%.",
+        "The oldest group was the clearest. Interest in the subject was chosen by 60%, four times the share who mentioned qualifications (15%), while 25% again cited their job.",
+        "The pie chart shows that students paid 55% of the cost themselves. Employers covered 30% and the government only 15%, which suggests that adults largely regarded the courses as a personal investment rather than a right."
+      ], "172 words");
     return page("Two charts",
       "Some tasks pair two visuals that must be read together. Decide what each one contributes, link the key figures, and avoid describing the first chart completely before starting the second.",
-      [s1, s2, s3, s4, s5],
+      [e0, s1, s2, s3, s4, s5, n0],
       [
         "<strong>One overview for both visuals</strong>, naming the main pattern in each.",
         "<strong>One paragraph per visual</strong>, with a closing sentence that connects them.",

@@ -1,0 +1,34 @@
+Refactor the Magazine feature so it uses rich, full-context source gathering, enforces a strict 500–550 word article length, and runs reliably on our 3 separate-account OpenRouter keys (`nvidia/nemotron-3-ultra:free`). Implement every requirement below strictly:
+
+### 1. Deep Context Gathering (No Thin 2–3 Line Snippets)
+- Do **not** feed just RSS titles or 2–3 line descriptions into the LLM, and never scrape or copy raw website UI/interface chrome.
+- Build a proper multi-stage context pipeline per topic:
+  1. **Fetch RSS/Feed URLs** to discover today's top stories and market reports.
+  2. **Extract Full Article Body Text:** For the top 4–6 relevant stories per desk, fetch the actual web pages and extract clean main-body paragraphs (strip HTML tags, navbars, cookie banners, ads, and sidebars using `trafilatura`, `beautifulsoup4`, or `readability-lxml`), keeping ~600–900 words of clean prose per source so the LLM has deep factual context (around 2,500–4,000 words of raw source material per desk).
+  3. **Finance Live Market Data:** In addition to financial news body text, fetch real numerical market snapshots (major indices across the US, Europe, Asia—e.g., S&P 500, Nasdaq, FTSE 100, DAX, Nikkei 225, Hang Seng—plus USD index, Brent crude, and gold) via Yahoo Finance / public market endpoints so the model knows exact directional moves and percentages.
+
+### 2. Strict Word Count Lock: 500 to 550 Words (`500 <= words <= 550`)
+- Every published article **must be between 500 and 550 words**—never shorter than 500 words, and never exceeding 550 words.
+- **Prompt Enforcement:** Explicitly instruct the LLM to write a rich, substantive essay of **520–540 words** across 5–6 cohesive paragraphs.
+- **Backend Word-Count Validator & Auto-Adjuster:**
+  - Count words on the server before caching/returning (`len(text.split())`).
+  - If the draft is **< 495 words** or **> 555 words**, automatically run one fast revision pass (or trim cleanly at a paragraph boundary if slightly over) so the final delivered article reliably lands inside **500–550 words**.
+  - Display the exact word count in a subtle footer badge (e.g., `528 words • Economist Edition`).
+
+### 3. On-Demand Generation + 24-Hour Disk Cache
+- Remove any background worker pool or auto-warming that fires all 7 desks on page load. Opening the Magazine must trigger **0 LLM calls**.
+- Only gather sources and generate an article when the user clicks a specific topic tab.
+- Save generated articles to `cache/{YYYY-MM-DD}_{topic}.json`. Serve from cache in `0ms` on repeat visits today, and provide a manual **"Regenerate"** button for fresh runs.
+
+### 4. Rotate the 3 Separate OpenRouter Keys (`nvidia/nemotron-3-ultra:free`)
+- Read all 3 keys from `.env` (`OPENROUTER_KEY_1`, `OPENROUTER_KEY_2`, `OPENROUTER_KEY_3` — or any `OPENROUTER_KEY*` variables).
+- Primary model: `nvidia/nemotron-3-ultra:free` (set timeout to `75s` for reasoning, `max_tokens: 1400` so reasoning tokens never truncate the 500–550 word output).
+- Fallback model (only if all 3 keys fail): `openrouter/free`.
+- **Smart Quota Tracking:** Track keys that return a daily-limit `429` in memory for the current UTC day and immediately skip them on subsequent requests instead of wasting retries.
+
+### 5. Editorial & Topic Rules (*The Economist* House Style)
+- **Tone:** Write like a senior editor at *The Economist*—lucid, analytical, witty, human-sounding prose. Use plain, everyday words and sharp active verbs. Ban academic jargon, complex filler words, and AI clichés ("delve", "tapestry", "testament", "in an era of", "moreover").
+- **Geopolitics:** Synthesize the major global events happening right now across regions and explain *how they connect* (trade, energy, security, alliances).
+- **Finance:** Give a complete overview of global stock markets across major countries/regions (US, Europe, Asia) plus key currencies and commodities, explaining *how and why* they are moving together.
+- **Philosophy, Psychology, & Stoicism:** Pick **only ONE** compelling topic, study, or principle per article and explore it thoroughly in 500–550 words—do not skim multiple unrelated items.
+- **Tech & Cyber:** Synthesize the single most important technological shift or cybersecurity threat right now and explain its real-world consequences.

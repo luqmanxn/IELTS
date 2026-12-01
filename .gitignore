@@ -1,4 +1,7 @@
 .cloud-attachments/
 .freebuff/
 .DS_Store
+.env
+__pycache__/
+.cache/
 Thumbs.db

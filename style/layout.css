@@ -30,6 +30,7 @@ body:not(.light) .side{background:#1c1c1e;box-shadow:none}
 }
 .side-levels{
   display:flex;
+  flex-wrap:wrap;
   gap:8px;
   padding:0 8px 20px;
 }

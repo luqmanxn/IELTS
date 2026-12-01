@@ -140,6 +140,133 @@
     out.textContent = words === 1 ? "1 word" : words + " words";
   });
 
+  /* ---------- interactive reading ---------- */
+
+  function qNorm(value) {
+    return String(value == null ? "" : value)
+      .toLowerCase()
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201c\u201d]/g, '"')
+      .replace(/[^a-z0-9' ]+/g, " ")
+      .replace(/\b(?:the|a|an)\b/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function qAnswers(q) {
+    try { return JSON.parse(q.getAttribute("data-acc") || "[]"); }
+    catch (error) { return []; }
+  }
+
+  function qRight(given, answers) {
+    const value = qNorm(given);
+    if (!value) return false;
+    return answers.some(function (answer) { return qNorm(answer) === value; });
+  }
+
+  function qWhy(q) {
+    return q.getAttribute("data-why") || "";
+  }
+
+  function qFeedback(q, right, answers) {
+    const fb = q.querySelector(".q-fb");
+    q.classList.toggle("is-right", right);
+    q.classList.toggle("is-wrong", !right);
+    q.setAttribute("data-state", right ? "right" : (q.getAttribute("data-state") === "right" ? "right" : "wrong"));
+    if (!fb) return;
+    fb.innerHTML = right
+      ? '<b>Correct.</b> ' + (qWhy(q) || "Well read.")
+      : '<b>Not quite.</b> Try again, or open “Show answer”.';
+  }
+
+  function qRefreshScore(scope) {
+    const root = scope || el.detail;
+    const total = root.querySelectorAll(".q").length;
+    const right = root.querySelectorAll('.q[data-state="right"]').length;
+    root.querySelectorAll(".quiz").forEach(function (bar) {
+      const out = bar.querySelector(".quiz-score");
+      const fill = bar.querySelector(".quiz-fill");
+      if (out) out.textContent = right + " / " + total;
+      if (fill) fill.style.width = total ? Math.round(right / total * 100) + "%" : "0%";
+      bar.classList.toggle("is-done", total > 0 && right === total);
+    });
+  }
+
+  el.detail.addEventListener("click", function (event) {
+    const page = event.target.closest(".detail") || el.detail;
+
+    const option = event.target.closest(".opt");
+    if (option) {
+      const q = option.closest(".q");
+      if (!q || q.getAttribute("data-state") === "right") return;
+      const answers = qAnswers(q);
+      const right = qRight(option.getAttribute("data-val"), answers);
+      q.querySelectorAll(".opt").forEach(function (o) {
+        o.classList.toggle("is-picked", o === option);
+        o.classList.toggle("is-answer", right && o === option);
+      });
+      qFeedback(q, right, answers);
+      qRefreshScore(page);
+      return;
+    }
+
+    const check = event.target.closest(".q-check");
+    if (check) {
+      const q = check.closest(".q");
+      if (!q || q.getAttribute("data-state") === "right") return;
+      const input = q.querySelector(".q-input");
+      qFeedback(q, qRight(input ? input.value : "", qAnswers(q)), qAnswers(q));
+      if (input) input.classList.add("is-touched");
+      qRefreshScore(page);
+      return;
+    }
+
+    const show = event.target.closest(".q-show");
+    if (show) {
+      const q = show.closest(".q");
+      if (!q) return;
+      const answers = qAnswers(q);
+      const fb = q.querySelector(".q-fb");
+      if (fb) {
+        fb.innerHTML = '<b>Answer:</b> ' + answers.map(function (a, i) {
+          return i ? ' <span class="q-alt">/ ' + a + '</span>' : a;
+        }).join("") + (answers.length > 1 ? ' <span class="q-alt">(any one)</span>' : "") +
+          (qWhy(q) ? '<span class="q-why">' + qWhy(q) + '</span>' : "");
+      }
+      q.classList.add("is-shown");
+      return;
+    }
+
+    const reset = event.target.closest(".quiz-reset");
+    if (reset) {
+      page.querySelectorAll(".q").forEach(function (q) {
+        q.removeAttribute("data-state");
+        q.classList.remove("is-right", "is-wrong", "is-shown");
+        const fb = q.querySelector(".q-fb");
+        if (fb) fb.innerHTML = "";
+        const input = q.querySelector(".q-input");
+        if (input) { input.value = ""; input.classList.remove("is-touched"); }
+        q.querySelectorAll(".opt").forEach(function (o) {
+          o.classList.remove("is-picked", "is-answer");
+        });
+      });
+      qRefreshScore(page);
+      return;
+    }
+  });
+
+  el.detail.addEventListener("keydown", function (event) {
+    if (event.key !== "Enter") return;
+    const input = event.target;
+    if (!input.classList || !input.classList.contains("q-input")) return;
+    event.preventDefault();
+    const q = input.closest(".q");
+    if (!q) return;
+    qFeedback(q, qRight(input.value, qAnswers(q)), qAnswers(q));
+    input.classList.add("is-touched");
+    qRefreshScore(el.detail);
+  });
+
   el.detail.addEventListener("click", function (event) {
     const button = event.target.closest(".v-btn");
     if (!button) return;
@@ -159,6 +286,39 @@
     speech.onend = function () { button.classList.remove("is-speaking"); };
     speech.onerror = function () { button.classList.remove("is-speaking"); };
     window.speechSynthesis.speak(speech);
+  });
+
+  el.detail.addEventListener("click", function (event) {
+    const more = event.target.closest(".vw-more");
+    if (more) {
+      const open = more.getAttribute("aria-expanded") !== "true";
+      const panel = document.getElementById(more.getAttribute("aria-controls"));
+      more.setAttribute("aria-expanded", String(open));
+      if (panel) panel.hidden = !open;
+      const item = more.closest(".vw-item");
+      if (item) item.classList.toggle("is-open", open);
+      const all = el.detail.querySelector(".vw-all");
+      if (all) {
+        const buttons = el.detail.querySelectorAll(".vw-more");
+        const opened = el.detail.querySelectorAll('.vw-more[aria-expanded="true"]').length;
+        const full = opened === buttons.length;
+        all.setAttribute("aria-expanded", String(full));
+        all.textContent = full ? "Hide all" : "Show all";
+      }
+      return;
+    }
+    const all = event.target.closest(".vw-all");
+    if (!all) return;
+    const open = all.getAttribute("aria-expanded") !== "true";
+    el.detail.querySelectorAll(".vw-more").forEach(function (button) {
+      const panel = document.getElementById(button.getAttribute("aria-controls"));
+      button.setAttribute("aria-expanded", String(open));
+      if (panel) panel.hidden = !open;
+      const item = button.closest(".vw-item");
+      if (item) item.classList.toggle("is-open", open);
+    });
+    all.setAttribute("aria-expanded", String(open));
+    all.textContent = open ? "Hide all" : "Show all";
   });
 
   const sideToggle = document.getElementById("sideToggle");

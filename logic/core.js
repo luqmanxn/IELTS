@@ -38,17 +38,41 @@ function reveal(label, body){
 }
 
 function qa(q, a){
-  return `<details><summary>${q}</summary><div class="details-body"><span class="answer-tag">Model answer</span><p>${a}</p></div></details>`;
+  return `<details><summary>${q}</summary><div class="details-body"><p>${a}</p></div></details>`;
 }
 
 function slot(title, text){
   return `<div class="slot"><strong>${title}</strong>${text}</div>`;
 }
 
-function question(n, text, opts){
-  return `<div class="q"><div class="q-n">${n}</div><p>${text}</p>${
-    opts ? `<div class="opts">${opts.map(o => `<span class="opt">${o}</span>`).join("")}</div>` : ""
-  }</div>`;
+function escAttr(value){
+  return String(value).replace(/&/g, "&amp;").replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;").replace(/'/g, "&#39;");
+}
+
+function question(n, text, opts, acc, type, why){
+  const accepted = Array.isArray(acc) ? acc : (acc ? [acc] : (opts || []));
+  const data = escAttr(JSON.stringify(accepted));
+  const controls = opts
+    ? '<div class="opts">' + opts.map(function (o) {
+        return '<button class="opt" type="button" data-val="' + escAttr(o) + '">' + o + '</button>';
+      }).join("") + '</div>'
+    : '<div class="q-in"><input class="q-input" type="text" autocomplete="off" spellcheck="false" ' +
+      'placeholder="Type your answer" aria-label="Your answer"><button class="q-check" type="button">Check</button></div>';
+  return '<div class="q" data-acc="' + data + '"' + (why ? ' data-why="' + escAttr(why) + '"' : '') + '>' +
+    '<div class="q-n"><span class="q-num">' + n + '</span>' +
+    (type ? '<span class="q-type">' + type + '</span>' : '') + '</div>' +
+    '<p>' + text + '</p>' + controls +
+    '<div class="q-fb" role="status" aria-live="polite"></div>' +
+    '<button class="q-show" type="button">Show answer</button></div>';
+}
+
+function quizBar(total){
+  return '<div class="quiz" data-total="' + total + '">' +
+    '<div class="quiz-row"><span class="quiz-score">0 / ' + total + '</span>' +
+    '<span class="quiz-note">Pick an option or type an answer, then check it.</span>' +
+    '<button class="quiz-reset" type="button">Reset</button></div>' +
+    '<div class="quiz-track"><i class="quiz-fill"></i></div></div>';
 }
 
   function reservedPage(heading, hint) {
@@ -56,6 +80,6 @@ function question(n, text, opts){
       slot("Add the next sample here", hint);
   }
 
-  IELTS.h = { tbl, chips, card, grid, note, steps, check, reveal, qa, slot, question, reservedPage };
+  IELTS.h = { tbl, chips, card, grid, note, steps, check, reveal, qa, slot, question, quizBar, reservedPage };
   IELTS.register = function (section) { IELTS.sections.push(section); };
 })(window.IELTS);
