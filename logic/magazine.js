@@ -3,17 +3,20 @@
   const STORE = "mz-v3";
   const TIMEOUT_MS = 300000;
 
-  /* Where the Magazine's server lives. Served by that server, this stays "" and
-     the requests are same-origin. Served by a static host — GitHub Pages cannot
-     run Python — index.html names the server in <meta name="magazine-api">. */
+  /* A GitHub Pages copy cannot run Python, so index.html names the Magazine's
+     server in <meta name="magazine-api"> and that address is used from there.
+     Anywhere the page is served with its own /api — a local run of server.py, the
+     Vercel deployment — the requests stay same-origin, so the committed address
+     never sends localhost or a preview deploy to production. */
+  const STATIC_HOST = /(^|\.)github\.io$/i.test(location.hostname);
+
   const API = (function () {
+    if (!STATIC_HOST) return "";
     const meta = document.querySelector('meta[name="magazine-api"]');
     const base = meta ? String(meta.getAttribute("content") || "").trim() : "";
     if (!base) return "";
     return (/^https?:\/\//i.test(base) ? base : "https://" + base).replace(/\/+$/, "");
   })();
-
-  const STATIC_HOST = /(^|\.)github\.io$/i.test(location.hostname);
 
   const TOPICS = [
     { id: "philosophy", name: "Philosophy", icon: "🏛", blurb: "One idea from the day, thought all the way through." },
