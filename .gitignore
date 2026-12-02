@@ -4,4 +4,11 @@
 .env
 __pycache__/
 .cache/
+cache/
+.vscode/
+Versions/
+v 0.1/
+v 0.2/
+*.log
+issue.txt
 Thumbs.db

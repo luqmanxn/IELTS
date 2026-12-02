@@ -4,15 +4,31 @@
     python server.py                # http://127.0.0.1:5173
     python server.py --port 5174
 
-Keys live in .env next to this file, in up to ten slots:
+How a piece gets written
+------------------------
+1. Wires.  RSS feeds and news queries are read to find today's stories.
+2. Bodies. The top four to six stories per desk are fetched and their main
+   prose is extracted with trafilatura (BeautifulSoup as a fallback), keeping
+   600–900 clean words each: about 2,500–4,000 words of context per desk.
+3. Numbers. On the finance desk a Yahoo Finance snapshot adds exact index,
+   currency and commodity moves.
+4. Writing. The model gets that dossier, not a list of headlines, and must
+   return 520–540 words. The server counts them and trims or revises until the
+   delivered piece sits inside the hard 500–550 window.
+5. Cache.  cache/{YYYY-MM-DD}_{topic}.json, served without a model call.
 
-    OPENROUTER_API_KEY=sk-or-v1-...
+Keys live in .env next to this file, in any of these shapes:
+
+    OPENROUTER_KEY_1=sk-or-v1-...      # three separate accounts
+    OPENROUTER_KEY_2=sk-or-v1-...
+    OPENROUTER_KEY_3=sk-or-v1-...
+
+    OPENROUTER_API_KEY=sk-or-v1-...    # the older naming, still read
     OPENROUTER_API_KEY_2=sk-or-v1-...
-    ...
-    OPENROUTER_API_KEY_10=sk-or-v1-...
 
-The page picks a slot; the server tries it first and falls back through the
-others when one is refused or rate-limited. Keys never reach the browser.
+Each distinct key is used in turn. A key whose account has spent its free daily
+allowance is parked until 00:00 UTC and skipped, never retried. Keys never
+reach the browser.
 """
 
 from __future__ import annotations
@@ -27,25 +43,46 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
-from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) IELTS-Magazine/1.0"
+CACHE_DIR = ROOT / "cache"
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/124.0 Safari/537.36 IELTS-Magazine/2.0")
 OPENROUTER = "https://openrouter.ai/api/v1"
-# Ultra writes a whole column in about half a minute. Lightning was slower than
-# that here: it spends thousands of tokens reasoning before the first word.
-DEFAULT_MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free"
-FALLBACK_MODELS = [
-    "particle-ai/particle-1:free",
-    "baidu/ernie-5.5-flash-preview:free",
-    "nvidia/nemotron-3.5-super-vl:free",
-]
+
+PRIMARY_MODEL = "nvidia/nemotron-3-ultra:free"
+FALLBACK_MODEL = "openrouter/free"
+REQUEST_TIMEOUT = 75          # seconds per model call
+MAX_TOKENS = 1400             # the 500–550 word budget, with room to think
+RETRY_TOKENS = 4096           # only if reasoning swallowed the whole budget
+
+MIN_WORDS = 500
 MAX_WORDS = 550
-KEY_SLOTS = ["OPENROUTER_API_KEY"] + ["OPENROUTER_API_KEY_%d" % n for n in range(2, 11)]
+TARGET_MIN = 520
+TARGET_MAX = 540
+SOFT_LOW = 495                # below this the draft is revised, not trimmed
+SOFT_HIGH = 555               # above this it is trimmed at a sentence boundary
+
+SOURCE_COUNT = 6              # top stories read in full per desk
+SOURCE_WORDS = 900            # keep up to this much prose per source
+SOURCE_FLOOR = 600            # aim for at least this much
+DOSSIER_WORDS = 4000          # hard cap on the raw material sent to the model
+MAX_REVISIONS = 2
+
+try:
+    import trafilatura
+except Exception:  # noqa: BLE001 - the BeautifulSoup path still works
+    trafilatura = None
+
+try:
+    from bs4 import BeautifulSoup
+except Exception:  # noqa: BLE001
+    BeautifulSoup = None
 
 
 # --------------------------------------------------------------------------
@@ -55,80 +92,89 @@ KEY_SLOTS = ["OPENROUTER_API_KEY"] + ["OPENROUTER_API_KEY_%d" % n for n in range
 TOPICS = {
     "philosophy": {
         "name": "Philosophy",
-        "feeds": [("https://aeon.co/feed.rss", "Aeon"), ("https://psyche.co/feed.rss", "Psyche")],
+        "feeds": [
+            ("https://aeon.co/feed.rss", "Aeon"),
+            ("https://psyche.co/feed.rss", "Psyche"),
+            ("https://philosophynow.org/rss", "Philosophy Now"),
+        ],
         "queries": ["philosophy", "ethics debate", "moral philosophy"],
         "must": r"philosoph|ethic|moral|metaphys|epistem|consciousness|existential|nihilism|virtue|kant|aristotle|plato|nietzsche|schopenhauer|sartre|wittgenstein|buddhis|stoic",
         "skip": r"football|soccer|nba|nfl|cricket|olympic|head coach|broncos|transfer window",
         "limit": 16,
         "brief": (
-            "Pick the single most interesting idea in these headlines and think it through. "
-            "One idea, not a survey. Open with something concrete, test the idea against a "
-            "counter-argument, and end somewhere the reader did not expect to arrive."
+            "Choose ONE idea, argument or principle from the material and think it through to the "
+            "end. Not a survey, not a round-up: one idea, examined. Open with something concrete, "
+            "test it against the strongest objection you can find, and finish somewhere the reader "
+            "did not expect to arrive."
         ),
     },
     "psychology": {
         "name": "Psychology",
         "feeds": [
-            ("https://digest.bps.org.uk/feed/", "BPS Research Digest"),
             ("https://www.psychologicalscience.org/feed", "Association for Psychological Science"),
+            ("https://www.sciencedaily.com/rss/mind_brain.xml", "ScienceDaily"),
         ],
         "queries": ["psychology research", "human behaviour study", "cognitive science"],
         "must": r"psycholog|behavio|cognitive|brain|memory|emotion|mental|decision|personality|mind",
         "limit": 16,
         "brief": (
-            "Choose one finding or one piece of human behaviour in these headlines and explain "
-            "what it shows about how people actually decide, remember or deceive themselves. "
-            "Use one small example early, then widen out."
+            "Pick ONE study or one pattern of behaviour and explain what it shows about how people "
+            "actually decide, remember or deceive themselves. Use one small concrete example early, "
+            "then widen out to what it changes about how we should think. Do not skim several findings."
         ),
     },
     "stoicism": {
         "name": "Stoicism",
-        "feeds": [("https://dailystoic.com/feed/", "The Daily Stoic")],
+        "feeds": [
+            ("https://dailystoic.com/feed/", "The Daily Stoic"),
+            ("https://modernstoicism.com/feed/", "Modern Stoicism"),
+        ],
         "queries": ["stoicism", "marcus aurelius", "practical philosophy"],
-        "must": r"stoic|aurelius|seneca|epictetus|virtue",
+        "must": r"stoic|aurelius|seneca|epictetus|virtue|equanimity",
         "skip": r"entertainment|steam|esports|album|studio launch|game launch",
         "limit": 16,
         "brief": (
-            "Take one situation from these headlines and read it through a Stoic lens: what is "
-            "in our control, what is not, and how a clear-eyed person would meet it. No "
-            "preaching, no self-help tone, no list of habits. Stay sceptical of the doctrine "
-            "too, and say where it runs out."
+            "Take ONE Stoic principle and read a situation from the material through it: what is in "
+            "our control, what is not, and how a clear-eyed person would meet it. No preaching, no "
+            "self-help tone, no list of habits. Stay sceptical of the doctrine too, and say where it "
+            "runs out."
         ),
     },
     "finance": {
         "name": "Finance",
+        "feeds": [
+            ("https://www.cnbc.com/id/100003114/device/rss/rss.html", "CNBC"),
+            ("https://www.cnbc.com/id/20910258/device/rss/rss.html", "CNBC Economy"),
+            ("https://www.theguardian.com/uk/business/rss", "The Guardian"),
+        ],
         "queries": [
-            "stock market today",
-            "global markets",
-            "bond yields",
-            "oil price",
-            "emerging markets currency",
-            "asia shares",
+            "stock market today", "global markets", "bond yields",
+            "oil price", "emerging markets currency", "asia shares",
         ],
         "limit": 28,
         "brief": (
-            "Write a sweep of the world's markets, region by region: America, Europe, China, "
-            "India, Japan and the emerging economies, then currencies, government bonds, oil "
-            "and gold. Say what moved, what it is telling you, and where the money looks like "
-            "it is going next. Group the regions; do not write a ticker list."
+            "Write a complete sweep of the world's markets and explain how and why they are moving "
+            "together: America, Europe, Japan and Asia, then the emerging economies, currencies, "
+            "government bonds, oil and gold. Use the exact numbers in the snapshot. Group the regions "
+            "and follow the chain of cause and effect; do not write a ticker list."
         ),
     },
     "geopolitics": {
         "name": "Geopolitics",
+        "feeds": [
+            ("https://feeds.bbci.co.uk/news/world/rss.xml", "BBC World"),
+            ("https://www.theguardian.com/world/rss", "The Guardian"),
+        ],
         "queries": [
-            "geopolitics",
-            "diplomacy",
-            "sanctions",
-            "conflict talks",
-            "trade war",
-            "election foreign policy",
+            "geopolitics", "diplomacy", "sanctions",
+            "conflict talks", "trade war", "election foreign policy",
         ],
         "limit": 28,
         "brief": (
-            "Write one connected overview of what is happening in the world and how the pieces "
-            "fit together. Chain at least three of these stories into cause and effect: who is "
-            "gaining, who is exposed, what the next flashpoint is. Connections matter more than "
-            "coverage."
+            "Synthesise the major events now unfolding across regions and explain how they connect: "
+            "trade, energy, security, alliances. Chain at least three stories into cause and effect — "
+            "who is gaining, who is exposed, where the next flashpoint sits. Connections matter more "
+            "than coverage."
         ),
     },
     "tech": {
@@ -136,13 +182,14 @@ TOPICS = {
         "feeds": [
             ("https://feeds.arstechnica.com/arstechnica/index", "Ars Technica"),
             ("https://techcrunch.com/feed/", "TechCrunch"),
+            ("https://www.theregister.com/headlines.atom", "The Register"),
         ],
         "queries": ["technology news", "artificial intelligence", "chips semiconductors", "startups"],
         "limit": 20,
         "brief": (
-            "Say what actually changed this week, why it matters beyond the press release, and "
-            "who pays for it. Be sceptical of the announcement and specific about the "
-            "consequence."
+            "Identify the single most important technological shift in this material and explain its "
+            "real-world consequences: what actually changed, why it matters beyond the press release, "
+            "and who pays for it. Be sceptical of the announcement and specific about the consequence."
         ),
     },
     "cyber": {
@@ -150,36 +197,43 @@ TOPICS = {
         "feeds": [
             ("https://thehackernews.com/feeds/posts/default?alt=rss", "The Hacker News"),
             ("https://www.bleepingcomputer.com/feed/", "BleepingComputer"),
+            ("https://krebsonsecurity.com/feed/", "Krebs on Security"),
+            ("https://www.theguardian.com/technology/rss", "The Guardian"),
         ],
         "queries": ["cyber attack", "data breach", "ransomware", "cybersecurity policy"],
         "limit": 20,
         "brief": (
-            "Take the incident or policy that matters most here, explain what it exposes, who "
-            "is really affected, and what an ordinary person or a small firm should take from "
-            "it. Plain language: no acronym soup."
+            "Take the single most important cybersecurity threat or shift in this material, explain "
+            "what it exposes, who is really affected and what an ordinary person or a small firm "
+            "should take from it. Plain language: no acronym soup, no list of vulnerabilities."
         ),
     },
 }
 
 
-SYSTEM = """You write a one-page column for a small weekly magazine.
+SYSTEM = """You write a one-page column for a small weekly magazine in the register of The Economist's leaders.
 
-Voice: the plain, dry, confident register of The Economist's leaders.
-- Short sentences. Concrete nouns. Ordinary words. If a shorter word exists, use it.
-- Make one argument and carry it. No fact-dumping, no bullet points, no headings.
-- Dry understatement instead of hype. No exclamation marks.
-- Banned openings and phrases: "in today's fast-paced world", "in an era of", "it is
-  important to note", "delve", "landscape", "tapestry", "game-changer", "in conclusion".
-- No rhetorical questions unless one is doing real work.
-- British spelling. Never mention being an AI, a model or a summary of headlines.
+Voice
+- Lucid, analytical, dryly witty, and human. It should sound written, not generated.
+- Plain everyday words and sharp active verbs. If a shorter word exists, use it.
+- Short sentences. Concrete nouns. One argument, carried to the end.
+- Dry understatement instead of hype. No exclamation marks, no bullet points, no headings.
 
-Facts:
-- The supplied headlines are your only source for what happened. Never invent figures,
-  quotes, names, dates or events. If a headline gives a number, you may use it; if it does
-  not, describe direction rather than making up a level.
-- General background knowledge is fine for context.
+Banned words and phrases: delve, tapestry, testament, "in an era of", moreover, furthermore,
+"it is important to note", landscape, game-changer, "in today's fast-paced world", "in conclusion",
+navigate (figurative), realm, journey (figurative), "not only ... but also", "at the end of the day".
+No rhetorical questions unless one is doing real work. British spelling.
 
-Length: 430 to 540 words of body. The hard ceiling is 550 words."""
+Facts
+- The source material below is your only record of what happened. Never invent figures, quotes,
+  names, dates or events. Any number you use must appear in the material or the market snapshot.
+- You may use general background knowledge to explain, never to assert new facts about today.
+- Never mention that you were given sources, an AI, a model, or a summary.
+
+Shape
+- Five or six paragraphs of continuous prose, 520 to 540 words in total.
+- Hard limits: never below 500 words, never above 550. Count as you go.
+- No sign-off, no byline, no editorial note."""
 
 
 class MagazineError(Exception):
@@ -192,20 +246,29 @@ class MagazineError(Exception):
 
 def daily_limit_message():
     now = datetime.now(timezone.utc)
-    reset = now.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=1)
-    hours = max(1, int((reset - now).total_seconds() // 3600))
+    hours = max(1, 24 - now.hour)
     return (
-        "OpenRouter's free-model daily quota for this account is used up: 50 free "
-        "requests a day, shared by every key on the account, so spare keys do not "
-        "add any. It resets at 00:00 UTC, in about %d hour%s. Adding $10 of credit "
-        "once raises the allowance to 1000 free requests a day, and paid models "
-        "work straight away." % (hours, "" if hours == 1 else "s")
+        "Every key in .env has spent its account's free daily allowance. OpenRouter gives 50 free "
+        "requests a day per account and the meter resets at 00:00 UTC, in about %d hour%s. Adding "
+        "$10 of credit once raises it to 1000 a day." % (hours, "" if hours == 1 else "s")
+    )
+
+
+def privacy_message():
+    return (
+        "OpenRouter is refusing every free NVIDIA endpoint for these accounts: “No endpoints found "
+        "matching your data policy (Free model training)”. This is an account setting, not a code "
+        "fault. Open https://openrouter.ai/settings/privacy on each account, turn on “Free model "
+        "training” (allow free endpoints that may train on prompts), then try again."
     )
 
 
 # --------------------------------------------------------------------------
 # keys
 # --------------------------------------------------------------------------
+
+KEY_NAME = re.compile(r"^OPENROUTER_(?:API_)?KEY(?:_(\d+))?$")
+
 
 def load_env():
     values = {}
@@ -229,86 +292,105 @@ def load_env():
 
 
 def key_entries():
-    env = load_env()
-    entries = []
-    for index, name in enumerate(KEY_SLOTS, 1):
-        value = (os.environ.get(name) or env.get(name) or "").strip()
-        entries.append({"id": str(index), "value": value})
+    """Every distinct OpenRouter key, whatever it is called, in slot order."""
+    merged = dict(load_env())
+    for name, value in os.environ.items():
+        merged.setdefault(name, value)
+
+    found = []
+    for name, value in merged.items():
+        match = KEY_NAME.match(name.strip())
+        if not match:
+            continue
+        value = (value or "").strip()
+        if not value:
+            continue
+        slot = int(match.group(1) or 1)
+        found.append((slot, name, value))
+
+    found.sort(key=lambda row: (row[0], row[1]))
+    entries, seen = [], set()
+    for slot, name, value in found:
+        if value in seen:
+            continue          # the same key under two names is still one account
+        seen.add(value)
+        entries.append({"id": str(len(entries) + 1), "name": name, "value": value})
     return entries
 
 
 def key_shape(value):
     if not value:
         return "missing"
-    # OpenRouter keys look like sk-or-v1-<64 hex>. Accept the loose shape only.
     if not re.match(r"^sk-or-[A-Za-z0-9_\-]{8,}$", value):
         return "wrong-shape"
     return "ok"
 
 
 def public_keys():
-    return [{"id": entry["id"], "state": key_shape(entry["value"])} for entry in key_entries()]
-
-
-def key_candidates(preferred=None):
-    entries = [entry for entry in key_entries() if entry["value"]]
-    if preferred:
-        entries.sort(key=lambda entry: 0 if entry["id"] == str(preferred) else 1)
-    return entries
+    return [{"id": entry["id"], "state": key_shape(entry["value"])}
+            for entry in key_entries()]
 
 
 def no_key_error():
     states = [entry["state"] for entry in public_keys()]
-    if all(state == "missing" for state in states):
+    if not states or all(state == "missing" for state in states):
         return MagazineError(
-            "No key is set. Open .env beside server.py and paste one after "
-            "OPENROUTER_API_KEY= (slots 1 to 10 are supported), then reload.",
-            503, "no-key",
-        )
+            "No key is set. Put OPENROUTER_KEY_1=..., OPENROUTER_KEY_2=..., OPENROUTER_KEY_3=... "
+            "in .env beside server.py, then restart it.", 503, "no-key")
     return MagazineError(
-        "The key in .env is the wrong shape. OpenRouter keys start with sk-or-v1- "
-        "and run about 73 characters; what is saved there does not.",
-        503, "key-shape",
-    )
+        "The key in .env is the wrong shape. OpenRouter keys start with sk-or-v1- and run about "
+        "73 characters; what is saved there does not.", 503, "key-shape")
 
 
-KEY_CHECKS = {}
-KEY_LOCK = threading.Lock()
-KEY_QUOTA = {}          # key value -> epoch when its account's quota resets
+QUOTA = {}            # key value -> UTC date (YYYY-MM-DD) whose free allowance is spent
+COOLDOWN = {}         # key value -> epoch until which the key is rate-limited
+ROTATION = {"next": 0}
+STATE_LOCK = threading.Lock()
 
 
-def quota_reset_at():
-    """Epoch seconds of the next 00:00 UTC, when free requests come back."""
-    now = datetime.now(timezone.utc)
-    return (now + timedelta(days=1)).replace(
-        hour=0, minute=0, second=0, microsecond=0).timestamp()
+def utc_day():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
 
-def check_key(entry):
-    """Ask OpenRouter whether this key is valid. Never returns the key itself."""
-    state = key_shape(entry["value"])
-    if state != "ok":
-        return state
-    with KEY_LOCK:
-        cached = KEY_CHECKS.get(entry["value"])
-    if cached and time.time() - cached[0] < 120:
-        return cached[1]
+def park_key(value):
+    """Spent for the rest of this UTC day: skip it, never retry it."""
+    with STATE_LOCK:
+        QUOTA[value] = utc_day()
 
-    request = urllib.request.Request(OPENROUTER + "/key", headers={
-        "Authorization": "Bearer " + entry["value"],
-        "User-Agent": UA,
-    })
-    try:
-        with urllib.request.urlopen(request, timeout=15) as response:
-            json.loads(response.read().decode("utf-8", "replace"))
-        result = "ok"
-    except urllib.error.HTTPError as error:
-        result = "refused" if error.code in (401, 403) else "unreachable"
-    except Exception:
-        result = "unreachable"
-    with KEY_LOCK:
-        KEY_CHECKS[entry["value"]] = (time.time(), result)
-    return result
+
+def parked(value):
+    with STATE_LOCK:
+        return QUOTA.get(value) == utc_day()
+
+
+def cool_key(value, seconds=45):
+    with STATE_LOCK:
+        COOLDOWN[value] = time.time() + seconds
+
+
+def ready_keys():
+    keys = [entry for entry in key_entries() if key_shape(entry["value"]) == "ok"]
+    now = time.time()
+    live = [entry for entry in keys
+            if not parked(entry["value"]) and COOLDOWN.get(entry["value"], 0) <= now]
+    if not live and keys:
+        if all(parked(entry["value"]) for entry in keys):
+            raise MagazineError(daily_limit_message(), 429, "daily-limit")
+        if all(COOLDOWN.get(entry["value"], 0) > now for entry in keys):
+            raise MagazineError(
+                "Every key is rate limited for a few more seconds. Try again shortly.",
+                429, "rate-limit")
+    return live
+
+
+def rotated(entries):
+    """Start at a different key each request so the accounts share the load."""
+    if not entries:
+        return entries
+    with STATE_LOCK:
+        start = ROTATION["next"] % len(entries)
+        ROTATION["next"] = (ROTATION["next"] + 1) % max(1, len(entries))
+    return entries[start:] + entries[:start]
 
 
 # --------------------------------------------------------------------------
@@ -319,7 +401,11 @@ def clean_text(value):
     text = str(value or "")
     text = re.sub(r"<[^>]+>", " ", text)
     text = (text.replace("&amp;", "&").replace("&quot;", '"').replace("&#39;", "'")
-                .replace("&nbsp;", " ").replace("&lt;", "<").replace("&gt;", ">"))
+                .replace("&apos;", "'").replace("&nbsp;", " ").replace("&lt;", "<")
+                .replace("&gt;", ">").replace("&rsquo;", "’").replace("&lsquo;", "‘")
+                .replace("&ldquo;", "“").replace("&rdquo;", "”")
+                .replace("&mdash;", "—").replace("&ndash;", "–"))
+    text = text.replace("\u2019", "’").replace("\xa0", " ")
     return re.sub(r"\s+", " ", text).strip()
 
 
@@ -327,27 +413,38 @@ def words(text):
     return len([word for word in str(text or "").split() if word.strip()])
 
 
-def http_get(url, timeout=15):
+def http_get(url, timeout=15, accept="*/*"):
     request = urllib.request.Request(url, headers={
         "User-Agent": UA,
-        "Accept": "application/rss+xml, application/xml, text/xml, */*",
+        "Accept": accept,
+        "Accept-Language": "en-GB,en;q=0.9",
     })
     with urllib.request.urlopen(request, timeout=timeout) as response:
         return response.read()
 
 
+def decode(raw):
+    for encoding in ("utf-8", "latin-1"):
+        try:
+            return raw.decode(encoding)
+        except UnicodeDecodeError:
+            continue
+    return raw.decode("utf-8", "replace")
+
+
 # --------------------------------------------------------------------------
-# headlines
+# stage 1 — wires
 # --------------------------------------------------------------------------
 
 STRONG = (
     "reuters", "bbc", "financial times", "ft.com", "economist", "guardian",
     "associated press", "ap news", "bloomberg", "wall street journal", "wsj",
-    "new york times", "al jazeera", "nikkei", "cnbc", "verge", "ars technica",
-    "wired", "mit technology review", "nature", "science", "foreign affairs",
-    "council on foreign relations", "aeon", "psyche", "bps", "psychological science",
-    "daily stoic", "hacker news", "bleepingcomputer", "techcrunch", "politico",
-    "foreign policy", "asahi", "straits times",
+    "new york times", "al jazeera", "nikkei", "cnbc", "marketwatch", "verge",
+    "ars technica", "wired", "mit technology review", "nature", "science",
+    "foreign affairs", "council on foreign relations", "aeon", "psyche", "bps",
+    "psychological science", "sciencedaily", "daily stoic", "modern stoicism",
+    "hacker news", "bleepingcomputer", "krebs", "techcrunch", "register",
+    "politico", "foreign policy", "asahi", "straits times",
 )
 
 JUNK = re.compile(
@@ -373,39 +470,64 @@ def parse_rss(raw, limit):
     except ET.ParseError:
         return items
 
-    for node in root.iter("item"):
-        title = clean_text(node.findtext("title"))
+    atom = "{http://www.w3.org/2005/Atom}"
+    for node in list(root.iter("item")) + list(root.iter(atom + "entry")):
+        title = clean_text(node.findtext("title") or node.findtext(atom + "title"))
         if not title:
             continue
-        source = clean_text(node.findtext("{*}source")) if node.find("{*}source") is not None else ""
+        raw_source = (node.findtext("{*}source") or node.findtext("source")
+                      or node.findtext(atom + "author") or "")
+        source = clean_text(raw_source)
         if " - " in title:
             head, _, tail = title.rpartition(" - ")
             if source and tail.strip().lower() == source.lower():
                 title = head.strip()
             elif not source and looks_like_outlet(tail):
                 title, source = head.strip(), tail.strip()
+
         link = (node.findtext("link") or "").strip()
-        published = ""
+        if not link:
+            for candidate in node.findall(atom + "link"):
+                if candidate.get("rel") in (None, "alternate") and candidate.get("href"):
+                    link = candidate.get("href").strip()
+                    break
+
+        summary = clean_text(
+            node.findtext("description")
+            or node.findtext("{http://purl.org/rss/1.0/modules/content/}encoded")
+            or node.findtext(atom + "summary")
+            or node.findtext("{*}description")
+            or "")
+
         stamp = None
-        for tag in ("pubDate", "published", "updated"):
+        for tag in ("pubDate", "published", "updated", atom + "updated", atom + "published"):
             value = node.findtext(tag)
-            if value:
+            if not value:
+                continue
+            try:
+                stamp = parsedate_to_datetime(value.strip())
+            except (TypeError, ValueError):
                 try:
-                    stamp = parsedate_to_datetime(value.strip())
-                    if stamp.tzinfo is None:
-                        stamp = stamp.replace(tzinfo=timezone.utc)
-                except (TypeError, ValueError):
+                    stamp = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+                except ValueError:
                     stamp = None
+            if stamp is not None:
+                if stamp.tzinfo is None:
+                    stamp = stamp.replace(tzinfo=timezone.utc)
                 break
+
+        published = ""
         if stamp:
             hours = max(0, int((datetime.now(timezone.utc) - stamp).total_seconds() // 3600))
             published = ("just now" if hours < 1
                          else "%d hours ago" % hours if hours < 24
                          else "%d days ago" % (hours // 24))
+
         items.append({
             "title": title,
             "source": source or "wire",
             "url": link,
+            "summary": summary,
             "published": published,
             "stamp": stamp.timestamp() if stamp else 0,
         })
@@ -416,67 +538,69 @@ def parse_rss(raw, limit):
 
 def google_news(query, limit=8):
     params = urllib.parse.urlencode({
-        "q": query + " when:3d",
-        "hl": "en-US",
-        "gl": "US",
-        "ceid": "US:en",
+        "q": query + " when:3d", "hl": "en-GB", "gl": "GB", "ceid": "GB:en",
     })
-    return parse_rss(http_get("https://news.google.com/rss/search?" + params), limit)
+    return parse_rss(http_get("https://news.google.com/rss/search?" + params,
+                              accept="application/rss+xml"), limit)
 
 
 def bing_news(query, limit=8):
     params = urllib.parse.urlencode({"q": query, "format": "RSS"})
-    return parse_rss(http_get("https://www.bing.com/news/search?" + params), limit)
+    return parse_rss(http_get("https://www.bing.com/news/search?" + params,
+                              accept="application/rss+xml"), limit)
 
 
 def fetch_job(kind, value):
     if kind == "feed":
         url, label = value
-        items = parse_rss(http_get(url, timeout=12), 8)
+        items = parse_rss(http_get(url, timeout=15, accept="application/rss+xml, */*"), 10)
         for item in items:
             if item["source"] in ("", "wire"):
                 item["source"] = label
         return items
-    try:
-        items = google_news(value, 8)
-    except Exception:
-        items = []
-    if not items:
+    for source in (google_news, bing_news):
         try:
-            items = bing_news(value, 8)
-        except Exception:
+            items = source(value, 8)
+        except Exception:  # noqa: BLE001
             items = []
-    return items
+        if items:
+            return items
+    return []
 
 
 def collect(topic_key):
+    """Stage 1: today's stories from feeds and queries."""
     topic = TOPICS[topic_key]
     jobs = [("feed", feed) for feed in topic.get("feeds", [])]
     jobs += [("query", query) for query in topic.get("queries", [])]
     must = re.compile(topic["must"], re.I) if topic.get("must") else None
     skip = re.compile(topic["skip"], re.I) if topic.get("skip") else None
 
-    found = []
-    seen = set()
+    found, seen = [], set()
     with ThreadPoolExecutor(max_workers=8) as pool:
-        futures = [(kind, pool.submit(fetch_job, kind, value)) for kind, value in jobs]
-        for kind, future in futures:
-            try:
-                items = future.result(timeout=25)
-            except Exception:
-                continue
-            for item in items:
-                if JUNK.search(item["title"]):
+        futures = {pool.submit(fetch_job, kind, value): kind for kind, value in jobs}
+        iterator = as_completed(futures, timeout=45)
+        try:
+            for future in iterator:
+                kind = futures[future]
+                try:
+                    items = future.result()
+                except Exception:  # noqa: BLE001
                     continue
-                if skip and skip.search(item["title"]):
-                    continue
-                if kind == "query" and must and not must.search(item["title"]):
-                    continue
-                mark = re.sub(r"[^a-z0-9]+", " ", item["title"].lower()).strip()
-                if not mark or mark in seen:
-                    continue
-                seen.add(mark)
-                found.append(item)
+                for item in items:
+                    if JUNK.search(item["title"]):
+                        continue
+                    if skip and skip.search(item["title"]):
+                        continue
+                    if kind == "query" and must and not must.search(item["title"]):
+                        continue
+                    mark = re.sub(r"[^a-z0-9]+", " ", item["title"].lower()).strip()
+                    if not mark or mark in seen:
+                        continue
+                    seen.add(mark)
+                    found.append(item)
+        except TimeoutError:
+            pass
 
     def rank(item):
         source = item["source"].lower()
@@ -487,18 +611,400 @@ def collect(topic_key):
 
 
 # --------------------------------------------------------------------------
-# writing
+# stage 2 — full article bodies
 # --------------------------------------------------------------------------
 
-def openrouter_chat(model, messages, key, timeout=170, budget=8192):
-    # Free models think before they answer; a small budget leaves content empty.
-    payload = json.dumps({
+JUNK_TAGS = ("script", "style", "noscript", "nav", "header", "footer", "aside",
+             "form", "iframe", "svg", "button", "select", "input")
+JUNK_ATTR = re.compile(
+    r"cookie|consent|gdpr|banner|advert|\bads?\b|sidebar|promo|subscribe|newsletter|"
+    r"related|share|social|comment|menu|navbar|nav-|paywall|signup|sign-up|popup|modal|"
+    r"breadcrumb|masthead|toolbar|widget|footer|recommend|most-read|trending",
+    re.I)
+BOILERPLATE = re.compile(
+    r"^(sign up|subscribe|advertisement|read more|follow us|share (this|on)|"
+    r"click here|all rights reserved|photo(graph)?[: ]|image[: ]|getty|"
+    r"listen to this article|download the app|support our journalism|"
+    r"this article (was|is) (first )?(published|appeared)|©)",
+    re.I)
+
+
+def paragraph_filter(text):
+    if len(text.split()) < 8:
+        return False
+    if BOILERPLATE.search(text):
+        return False
+    # Chrome arrives as short fragments full of dividers. Real prose can carry a
+    # slash or two, so the test only applies to fragments.
+    if len(text.split()) < 60 and (text.count("|") > 2 or text.count("/") > 4):
+        return False
+    if len(re.findall(r"[.!?]", text)) == 0 and len(text.split()) < 30:
+        return False
+    return True
+
+
+def split_paragraphs(text):
+    """trafilatura separates paragraphs with a single newline; feeds with two."""
+    chunks = [clean_text(piece) for piece in re.split(r"\n+", str(text or ""))]
+    merged, current = [], ""
+    for chunk in chunks:
+        if not chunk:
+            continue
+        if words(chunk) < 12 and current:
+            current = (current + " " + chunk).strip()   # a line break inside a paragraph
+            continue
+        if current:
+            merged.append(current)
+        current = chunk
+    if current:
+        merged.append(current)
+    return merged
+
+
+def soup_extract(html):
+    if BeautifulSoup is None:
+        return ""
+    soup = BeautifulSoup(html, "html.parser")
+    for tag in soup(JUNK_TAGS):
+        tag.decompose()
+    for node in soup.find_all(["div", "section", "span", "ul", "table", "figure"]):
+        if getattr(node, "decomposed", False):
+            continue
+        classes = node.get("class") or []
+        marker = " ".join(classes) + " " + (node.get("id") or "")
+        if marker.strip() and JUNK_ATTR.search(marker):
+            node.decompose()
+
+    paragraphs = []
+    for node in soup.find_all(["p", "h2", "blockquote"]):
+        if getattr(node, "decomposed", False) or node.find_parent(["nav", "footer", "aside"]):
+            continue
+        text = clean_text(node.get_text(" "))
+        if paragraph_filter(text):
+            paragraphs.append(text)
+    return "\n\n".join(paragraphs)
+
+
+def trim_prose(text, limit=SOURCE_WORDS):
+    """Keep full paragraphs up to `limit` words, so the cut never lands mid-thought."""
+    kept, count = [], 0
+    for paragraph in split_paragraphs(text):
+        if not paragraph_filter(paragraph):
+            continue
+        size = words(paragraph)
+        if count + size > limit + 60:
+            break
+        kept.append(paragraph)
+        count += size
+        if count >= limit:
+            break
+    return "\n\n".join(kept), count
+
+
+def read_article(item):
+    """Fetch one story and return its clean body prose, or None."""
+    url = item.get("url") or ""
+    if not url.lower().startswith("http"):
+        return None
+    try:
+        raw = http_get(url, timeout=20, accept="text/html,application/xhtml+xml")
+    except Exception:  # noqa: BLE001
+        return None
+    html = decode(raw)
+    if len(html) < 800:
+        return None
+
+    body = ""
+    if trafilatura is not None:
+        for recall in (False, True):
+            try:
+                attempt = trafilatura.extract(
+                    html, url=url, include_comments=False, include_tables=False,
+                    include_images=False, favor_recall=recall,
+                    favor_precision=not recall, deduplicate=True) or ""
+            except Exception:  # noqa: BLE001
+                attempt = ""
+            if words(attempt) > words(body):
+                body = attempt
+
+    if words(body) < 140:
+        fallback = soup_extract(html)
+        if words(fallback) > words(body):
+            body = fallback
+
+    body, count = trim_prose(body, SOURCE_WORDS)
+    if count < 120:
+        return None
+    return {
+        "title": item["title"],
+        "source": item["source"],
+        "url": url,
+        "published": item.get("published", ""),
+        "text": body,
+        "words": count,
+    }
+
+
+def gather_sources(items):
+    """Stage 2: read the top stories in full, in parallel."""
+    picked, total = [], 0
+    # Google News links are javascript shells, never the article itself.
+    readable = [item for item in items
+                if "news.google.com" not in (item.get("url") or "")]
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        futures = {pool.submit(read_article, item): item
+                   for item in readable[: SOURCE_COUNT * 3]}
+        try:
+            for future in as_completed(futures, timeout=80):
+                try:
+                    page = future.result()
+                except Exception:  # noqa: BLE001
+                    continue
+                if not page:
+                    continue
+                if page["words"] < SOURCE_FLOOR // 2:
+                    continue
+                if total + page["words"] > DOSSIER_WORDS:
+                    page["text"], page["words"] = trim_prose(
+                        page["text"], max(120, DOSSIER_WORDS - total))
+                    if page["words"] < 120:
+                        continue
+                picked.append(page)
+                total += page["words"]
+                if len(picked) >= SOURCE_COUNT or total >= DOSSIER_WORDS:
+                    break
+        except TimeoutError:
+            pass
+    picked.sort(key=lambda page: page["words"], reverse=True)
+    return picked
+
+
+# --------------------------------------------------------------------------
+# stage 3 — live markets
+# --------------------------------------------------------------------------
+
+MARKETS = [
+    ("S&P 500", "^GSPC", "United States"),
+    ("Nasdaq Composite", "^IXIC", "United States"),
+    ("Dow Jones Industrial Average", "^DJI", "United States"),
+    ("FTSE 100", "^FTSE", "Britain"),
+    ("DAX", "^GDAXI", "Germany"),
+    ("CAC 40", "^FCHI", "France"),
+    ("Euro Stoxx 50", "^STOXX50E", "Europe"),
+    ("Nikkei 225", "^N225", "Japan"),
+    ("Hang Seng", "^HSI", "Hong Kong"),
+    ("Shanghai Composite", "000001.SS", "China"),
+    ("BSE Sensex", "^BSESN", "India"),
+    ("Dollar index (DXY)", "DX-Y.NYB", "Currencies"),
+    ("EUR/USD", "EURUSD=X", "Currencies"),
+    ("USD/JPY", "USDJPY=X", "Currencies"),
+    ("US 10-year Treasury yield", "^TNX", "Rates"),
+    ("Brent crude", "BZ=F", "Commodities"),
+    ("Gold", "GC=F", "Commodities"),
+]
+
+
+def quote(symbol):
+    url = ("https://query1.finance.yahoo.com/v8/finance/chart/%s?range=5d&interval=1d"
+           % urllib.parse.quote(symbol))
+    raw = http_get(url, timeout=12, accept="application/json")
+    data = json.loads(decode(raw))
+    result = (data.get("chart") or {}).get("result") or []
+    if not result:
+        return None
+    block = result[0]
+    meta = block.get("meta") or {}
+    closes = [value for value in
+              (((block.get("indicators") or {}).get("quote") or [{}])[0].get("close") or [])
+              if value]
+    last = meta.get("regularMarketPrice")
+    if last is None and closes:
+        last = closes[-1]
+    previous = meta.get("chartPreviousClose")
+    if previous is None and len(closes) >= 2:
+        previous = closes[-2]
+    if last is None or previous in (None, 0):
+        return None
+    open_five = closes[0] if closes else previous
+    return {
+        "last": float(last),
+        "day_pct": (float(last) - float(previous)) / float(previous) * 100,
+        "week_pct": ((float(last) - float(open_five)) / float(open_five) * 100
+                     if open_five else 0.0),
+    }
+
+
+def market_snapshot():
+    """Stage 3: the numbers behind the finance desk."""
+    lines, missing = [], []
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futures = {pool.submit(quote, symbol): (name, region, symbol)
+                   for name, symbol, region in MARKETS}
+        results = {}
+        try:
+            for future in as_completed(futures, timeout=45):
+                name, region, symbol = futures[future]
+                try:
+                    results[symbol] = future.result()
+                except Exception:  # noqa: BLE001
+                    results[symbol] = None
+        except TimeoutError:
+            pass
+
+    for name, symbol, region in MARKETS:
+        data = results.get(symbol)
+        if not data:
+            missing.append(name)
+            continue
+        if symbol == "^TNX":
+            level = "%.2f%%" % data["last"]
+        elif data["last"] >= 100:
+            level = "{:,.2f}".format(data["last"])
+        else:
+            level = "%.4f" % data["last"]
+        lines.append("%s (%s): %s, %s %.2f%% today, %s %.2f%% over five sessions" % (
+            name, region, level,
+            "up" if data["day_pct"] >= 0 else "down", abs(data["day_pct"]),
+            "up" if data["week_pct"] >= 0 else "down", abs(data["week_pct"])))
+
+    if not lines:
+        return ""
+    stamp = datetime.now(timezone.utc).strftime("%d %B %Y, %H:%M UTC")
+    block = ("Yahoo Finance close, %s:\n%s" % (stamp, "\n".join(lines)))
+    if missing:
+        block += "\n(No quote came back for: %s. Do not guess their levels.)" % ", ".join(missing)
+    return block
+
+
+# --------------------------------------------------------------------------
+# context
+# --------------------------------------------------------------------------
+
+def build_context(topic_key):
+    items = collect(topic_key)
+    if not items:
+        raise MagazineError(
+            "None of this desk's wires answered just now. Try again in a minute.",
+            504, "no-headlines")
+
+    sources = gather_sources(items)
+    total = sum(page["words"] for page in sources)
+    if len(sources) < 2 or total < 700:
+        # Last resort: the feed summaries, so a slow network is not a dead magazine.
+        summaries = [item for item in items if words(item.get("summary")) >= 25][:8]
+        if not summaries:
+            raise MagazineError(
+                "The source articles could not be read: the pages did not load. Check the "
+                "connection and try again.", 504, "no-sources")
+        sources = [{
+            "title": item["title"], "source": item["source"], "url": item["url"],
+            "published": item["published"], "text": item["summary"],
+            "words": words(item["summary"]), "summary_only": True,
+        } for item in summaries]
+        total = sum(page["words"] for page in sources)
+
+    return {
+        "topic": topic_key,
+        "sources": sources,
+        "words": total,
+        "markets": market_snapshot() if topic_key == "finance" else "",
+        "headlines": items[:8],
+    }
+
+
+def dossier(context):
+    blocks = []
+    for index, page in enumerate(context["sources"], 1):
+        blocks.append("[%d] %s — %s\n%s\n%s" % (
+            index, page["source"], page["title"], page["url"], page["text"]))
+    return "\n\n".join(blocks)
+
+
+def build_messages(context):
+    topic = TOPICS[context["topic"]]
+    now = datetime.now()
+    stamp = "%s, %d %s %d" % (now.strftime("%A"), now.day, now.strftime("%B"), now.year)
+
+    market = ""
+    if context["markets"]:
+        market = "\nLive market snapshot\n%s\n" % context["markets"]
+
+    headlines = "\n".join(
+        "- [%s] %s" % (item["source"], item["title"]) for item in context["headlines"])
+
+    prompt = """Today is %s.
+
+Desk: %s
+
+What to write
+%s
+%s
+Stories the wires carried today
+%s
+
+Source material: %d articles, %d words of prose, quoted from the publications themselves.
+This is your evidence. Work from its facts and its numbers, not from memory.
+
+%s
+
+Length: 520 to 540 words across five or six paragraphs. Count as you write. The piece is
+rejected if it is under 500 words or over 550.
+
+Return JSON only, in this shape:
+{
+  "headline": "at most nine words, no puns, no question mark",
+  "dek": "one sentence of at most 22 words that earns the next paragraph",
+  "pull": "one short sentence from the piece that could stand alone",
+  "body": ["paragraph one", "paragraph two"]
+}""" % (
+        stamp,
+        topic["name"],
+        topic["brief"],
+        market,
+        headlines,
+        len(context["sources"]),
+        context["words"],
+        dossier(context),
+    )
+
+    return [
+        {"role": "system", "content": SYSTEM},
+        {"role": "user", "content": prompt},
+    ]
+
+
+# --------------------------------------------------------------------------
+# openrouter
+# --------------------------------------------------------------------------
+
+def strip_reasoning(text):
+    text = str(text or "")
+    text = re.sub(r"<\s*(think|thinking|reasoning)\s*>.*?<\s*/\s*\1\s*>", " ",
+                  text, flags=re.S | re.I)
+    text = re.sub(r"^\s*(thinking|reasoning)\s*:.*?(?=\n\n)", "", text,
+                  flags=re.S | re.I)
+    return re.sub(r"```[a-z]*", "", text).strip()
+
+
+def openrouter_chat(messages, key, model, max_tokens=MAX_TOKENS, timeout=REQUEST_TIMEOUT,
+                    deadline=None, allow_reasoning=False):
+    if deadline is not None:
+        # Never let one call overrun the whole budget.
+        timeout = max(30, min(timeout, int(deadline - time.time())))
+
+    body = {
         "model": model,
         "messages": messages,
-        "temperature": 0.75,
+        "temperature": 0.72,
         "top_p": 0.9,
-        "max_tokens": budget,
-    }).encode("utf-8")
+        "max_tokens": max_tokens,
+    }
+    if not allow_reasoning:
+        # Free endpoints are reasoning models: left alone they spend the whole
+        # 1,400-token budget thinking and return content: null. Switching
+        # reasoning off leaves the budget for the article itself.
+        body["reasoning"] = {"enabled": False}
+    payload = json.dumps(body).encode("utf-8")
     request = urllib.request.Request(OPENROUTER + "/chat/completions", data=payload, headers={
         "Authorization": "Bearer " + key,
         "Content-Type": "application/json",
@@ -510,80 +1016,90 @@ def openrouter_chat(model, messages, key, timeout=170, budget=8192):
         with urllib.request.urlopen(request, timeout=timeout) as response:
             data = json.loads(response.read().decode("utf-8", "replace"))
     except urllib.error.HTTPError as error:
-        if error.code in (401, 403):
-            raise MagazineError(
-                "OpenRouter refused this key (401). The shape is right, but the key is "
-                "revoked, mistyped or not an OpenRouter key.", 401, "key-refused")
-        if error.code == 402:
-            raise MagazineError("OpenRouter says this key has no credit left.", 402, "no-credit")
-        if error.code == 404:
-            raise MagazineError(
-                "This model is blocked for your account. OpenRouter's privacy settings are "
-                "refusing its free endpoint; pick another model, or allow free endpoints in "
-                "OpenRouter, Settings, Privacy.", 404, "blocked")
-        if error.code == 429:
-            detail = ""
-            try:
-                detail = error.read().decode("utf-8", "replace")
-            except Exception:
-                pass
-            if "free-models-per-day" in detail:
-                raise MagazineError(daily_limit_message(), 429, "daily-limit")
-            raise MagazineError(
-                "Rate limited for a moment: free models allow 20 requests a minute. "
-                "It clears by itself, so try again in a minute.",
-                429, "rate-limit")
-        if error.code in (502, 503):
-            raise MagazineError("OpenRouter is having trouble. Try again.", 502, "upstream")
         detail = ""
         try:
-            detail = error.read().decode("utf-8", "replace")[:200]
-        except Exception:
+            detail = error.read().decode("utf-8", "replace")
+        except Exception:  # noqa: BLE001
             pass
-        raise MagazineError("OpenRouter returned %s. %s" % (error.code, detail), 502, "upstream")
+        low = detail.lower()
+        if error.code == 400 and "reasoning" in low and not allow_reasoning:
+            return openrouter_chat(messages, key, model, max_tokens, timeout,
+                                   deadline, allow_reasoning=True)
+        if error.code in (401, 403):
+            raise MagazineError(
+                "OpenRouter refused this key. It is the right shape, so it has been revoked, "
+                "mistyped, or is not an OpenRouter key.", 401, "key-refused")
+        if error.code == 402:
+            raise MagazineError("This key's account has no credit left.", 402, "no-credit")
+        if error.code == 404 and ("data policy" in low or "guardrail" in low or "privacy" in low):
+            raise MagazineError(privacy_message(), 403, "privacy-block")
+        if error.code == 404 and "not a valid model" in low:
+            raise MagazineError("OpenRouter has no model called %s." % model, 502, "model-missing")
+        if error.code == 404:
+            raise MagazineError("The model %s has no available endpoint." % model,
+                                502, "model-blocked")
+        if error.code == 429:
+            if "free-models-per-day" in low or "per-day" in low or "daily" in low:
+                raise MagazineError(daily_limit_message(), 429, "daily-limit")
+            raise MagazineError(
+                "Rate limited for a moment: free models allow about 20 requests a minute.",
+                429, "rate-limit")
+        if error.code in (500, 502, 503, 504, 520, 529):
+            raise MagazineError("OpenRouter is having trouble. Try again.", 502, "upstream")
+        if error.code == 400:
+            raise MagazineError("OpenRouter rejected the request: %s" % detail[:200],
+                                502, "upstream")
+        raise MagazineError("OpenRouter returned %s. %s" % (error.code, detail[:200]),
+                            502, "upstream")
     except urllib.error.URLError as error:
         raise MagazineError("Could not reach OpenRouter: %s" % error.reason, 502, "network")
     except TimeoutError:
-        raise MagazineError("OpenRouter took too long to answer.", 504, "timeout")
+        raise MagazineError("OpenRouter took longer than %ds to answer." % timeout,
+                            504, "timeout")
+    except json.JSONDecodeError:
+        raise MagazineError("OpenRouter sent something that was not JSON.", 502, "upstream")
 
     choices = data.get("choices") or []
     if not choices:
         raise MagazineError("OpenRouter sent no text back. Try again.", 502, "upstream")
-    content = (choices[0].get("message") or {}).get("content") or ""
+    choice = choices[0]
+    content = (choice.get("message") or {}).get("content") or ""
     if isinstance(content, list):
-        content = " ".join(part.get("text", "") for part in content if isinstance(part, dict))
-    if not str(content).strip() and choices[0].get("finish_reason") == "length" and budget < 16384:
-        return openrouter_chat(model, messages, key, timeout, budget * 2)
-    return strip_reasoning(content)
+        content = " ".join(part.get("text", "") for part in content
+                           if isinstance(part, dict))
+    content = strip_reasoning(content)
+
+    # Belt and braces: a model that cannot switch reasoning off may still spend
+    # the budget thinking, so give it a bigger one rather than shipping nothing.
+    if not content.strip() and choice.get("finish_reason") == "length" \
+            and max_tokens < RETRY_TOKENS:
+        return openrouter_chat(messages, key, model, RETRY_TOKENS, REQUEST_TIMEOUT,
+                               deadline, allow_reasoning=True)
+    return content
 
 
-def strip_reasoning(text):
-    text = str(text or "")
-    text = re.sub(r"<\s*(think|thinking|reasoning)\s*>.*?<\s*/\s*\1\s*>", " ", text, flags=re.S | re.I)
-    return re.sub(r"```[a-z]*", "", text).strip()
+# --------------------------------------------------------------------------
+# the piece
+# --------------------------------------------------------------------------
 
-
-def clamp(paragraphs, limit):
-    kept, count = [], 0
-    for paragraph in paragraphs:
-        piece, used = [], 0
-        for sentence in re.split(r"(?<=[.!?])\s+", paragraph):
-            size = words(sentence)
-            if count + used + size > limit:
-                break
-            piece.append(sentence)
-            used += size
-        if piece:
-            kept.append(" ".join(piece).strip())
-            count += used
-        if count >= limit:
-            break
-    return kept, count
+def merge_stubs(paragraphs, floor=5):
+    """A one- or two-line paragraph is usually the mark a trim left behind, so
+    fold it into the paragraph before it. Word-neutral: only the breaks move.
+    Left alone if folding would take the piece below `floor` paragraphs."""
+    merged = []
+    for part in paragraphs:
+        if merged and words(part) < 35:
+            merged[-1] = (merged[-1] + " " + part).strip()
+        else:
+            merged.append(part)
+    if floor and len(merged) < floor:
+        return list(paragraphs)
+    return merged
 
 
 def parse_piece(text):
     blob = None
-    match = re.search(r"\{.*\}", text, re.S)
+    match = re.search(r"\{.*\}", text or "", re.S)
     if match:
         candidate = match.group(0)
         for attempt in (candidate, candidate.replace("\u201c", '"').replace("\u201d", '"')):
@@ -603,19 +1119,22 @@ def parse_piece(text):
         else:
             paragraphs = [clean_text(part) for part in str(raw_body or "").split("\n\n")]
     else:
-        blocks = [clean_text(block) for block in re.split(r"\n\s*\n", text) if clean_text(block)]
-        headline = re.sub(r"^[#*\s]+|[#*\s]+$", "", blocks[0]) if blocks else ""
+        blocks = [clean_text(block) for block in re.split(r"\n\s*\n", text or "")
+                  if clean_text(block)]
+        if not blocks:
+            return None
+        headline = re.sub(r"^[#*\s]+|[#*\s]+$", "", blocks[0])
         paragraphs = blocks[1:]
 
-    paragraphs = [part for part in paragraphs if part]
+    paragraphs = [part for part in paragraphs if words(part) > 3]
     if not paragraphs:
         return None
 
     if len(paragraphs) == 1 and words(paragraphs[0]) > 120:
-        sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", paragraphs[0])]
+        sentences = re.split(r"(?<=[.!?])\s+", paragraphs[0])
         chunks, current = [], ""
         for sentence in sentences:
-            if words(current + " " + sentence) > 65:
+            if words(current + " " + sentence) > 90 and current:
                 chunks.append(current.strip())
                 current = sentence
             else:
@@ -624,45 +1143,74 @@ def parse_piece(text):
             chunks.append(current)
         paragraphs = chunks
 
-    paragraphs, total = clamp(paragraphs, MAX_WORDS)
+    paragraphs = merge_stubs(paragraphs, floor=5)
+
     return {
         "headline": headline[:120] or "Today's edition",
         "dek": dek[:220],
-        "pull": pull[:200],
+        "pull": pull[:220],
         "body": paragraphs,
-        "words": total,
+        "words": words(" ".join(paragraphs)),
     }
 
 
-def build_messages(topic_key, items):
-    topic = TOPICS[topic_key]
-    now = datetime.now()
-    stamp = "%s, %d %s %d" % (now.strftime("%A"), now.day, now.strftime("%B"), now.year)
-    lines = []
-    for index, item in enumerate(items, 1):
-        when = " (%s)" % item["published"] if item["published"] else ""
-        lines.append("%d. [%s%s] %s" % (index, item["source"], when, item["title"]))
+def trim_to_window(paragraphs, high=MAX_WORDS, low=MIN_WORDS):
+    """Cut whole sentences from the end until the piece fits under `high`.
 
-    prompt = """Today is %s.
+    Returns None when no clean cut lands inside the window, so the caller can
+    ask for a rewrite instead of shipping a piece of the wrong length.
+    """
+    body = [part for part in paragraphs if words(part)]
+    total = words(" ".join(body))
+    while total > high and body:
+        sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", body[-1]) if s.strip()]
+        if len(sentences) > 1:
+            dropped = sentences[-1]
+            candidate = " ".join(sentences[:-1])
+            if total - words(dropped) >= low:
+                body[-1] = candidate
+                total -= words(dropped)
+                continue
+        if len(body) > 1 and total - words(body[-1]) >= low:
+            total -= words(body[-1])
+            body.pop()
+            continue
+        return None
+    if total > high:
+        return None
+    return merge_stubs(body, floor=5), total
 
-Topic: %s
 
-What to write:
+def revision_messages(context, piece, direction):
+    topic = TOPICS[context["topic"]]
+    body = "\n\n".join(piece["body"])
+    if direction == "extend":
+        instruction = (
+            "This draft is %d words and is too short. Rewrite it to 520–540 words: keep the same "
+            "argument and the same opening, add one or two concrete details or consequences that "
+            "come from the source material, and let the last paragraph do more work. Do not pad, "
+            "do not repeat yourself, do not add a summary paragraph." % piece["words"])
+    else:
+        instruction = (
+            "This draft is %d words and is too long. Tighten it to 520–540 words: cut adjectives, "
+            "redundant clauses and any repeated point, keep every fact and number, and keep five "
+            "or six paragraphs. Do not simply delete the ending." % piece["words"])
+
+    prompt = """Desk: %s
+
 %s
 
-Headlines from the past three days. These are your only source for what happened:
+Here is the draft:
+
+%s
+
+Source material for any detail you add (do not invent anything not supported here):
+
 %s
 
 Return JSON only, in this shape:
-{
-  "headline": "at most nine words, no puns, no question mark",
-  "dek": "one sentence of at most 22 words that earns the next paragraph",
-  "pull": "one short sentence from the piece that could stand alone",
-  "body": ["paragraph", "paragraph", "paragraph"]
-}
-
-The body must be five or six paragraphs of 80 to 100 words each, and between 470 and 540 words in total. Count the words as you write: a piece that stops at 380 words is too short for this desk. Never exceed %d words.""" % (
-        stamp, topic["name"], topic["brief"], "\n".join(lines), MAX_WORDS)
+{"headline": "...", "dek": "...", "pull": "...", "body": ["paragraph", "paragraph"]}""" % (
+        topic["name"], instruction, body, dossier(context)[:9000])
 
     return [
         {"role": "system", "content": SYSTEM},
@@ -670,67 +1218,186 @@ The body must be five or six paragraphs of 80 to 100 words each, and between 470
     ]
 
 
-def write_edition(topic_key, model, preferred_key=None):
-    items = collect(topic_key)
-    if not items:
-        raise MagazineError(
-            "No headlines came back for this desk just now. Try again in a minute.",
-            504, "no-headlines")
+def fit_length(piece, context, key, model, spend, deadline):
+    """Enforce 500 <= words <= 550, revising at most twice."""
+    if not piece:
+        return None
 
-    keys = [entry for entry in key_candidates(preferred_key) if key_shape(entry["value"]) == "ok"]
+    # Slightly over: cut whole sentences. Clearly over or under: revise.
+    if MAX_WORDS < piece["words"] <= SOFT_HIGH:
+        trimmed = trim_to_window(piece["body"])
+        if trimmed:
+            piece["body"], piece["words"] = trimmed
+        if MIN_WORDS <= piece["words"] <= MAX_WORDS:
+            return piece
+
+    for _ in range(MAX_REVISIONS):
+        if MIN_WORDS <= piece["words"] <= MAX_WORDS:
+            return piece
+        if not spend():
+            break
+        direction = "extend" if piece["words"] < MIN_WORDS else "compress"
+        try:
+            text = openrouter_chat(revision_messages(context, piece, direction), key, model,
+                                   deadline=deadline)
+        except MagazineError:
+            return piece if MIN_WORDS <= piece["words"] <= MAX_WORDS else None
+        revised = parse_piece(text)
+        if not revised:
+            continue
+        if revised["words"] > MAX_WORDS:
+            trimmed = trim_to_window(revised["body"])
+            if trimmed:
+                revised["body"], revised["words"] = trimmed
+        if MIN_WORDS <= revised["words"] <= MAX_WORDS:
+            return revised
+        piece = revised
+
+    return piece if MIN_WORDS <= piece["words"] <= MAX_WORDS else None
+
+
+# --------------------------------------------------------------------------
+# model resolution
+# --------------------------------------------------------------------------
+
+MODEL_CACHE = {"at": 0.0, "ids": []}
+
+
+def model_ids():
+    if MODEL_CACHE["ids"] and time.time() - MODEL_CACHE["at"] < 3600:
+        return MODEL_CACHE["ids"]
+    try:
+        raw = http_get(OPENROUTER + "/models", timeout=15, accept="application/json")
+        catalogue = json.loads(decode(raw)).get("data") or []
+        ids = [model.get("id") or "" for model in catalogue]
+    except Exception:  # noqa: BLE001
+        return MODEL_CACHE["ids"]
+    if ids:
+        MODEL_CACHE.update({"at": time.time(), "ids": ids})
+    return ids
+
+
+def resolve_model(preferred=PRIMARY_MODEL):
+    """`nvidia/nemotron-3-ultra:free` is not a slug OpenRouter publishes. If the
+    alias is unknown, find the free Ultra endpoint that does exist."""
+    ids = model_ids()
+    if not ids or preferred in ids:
+        return preferred
+    base = preferred.split(":")[0]
+    candidates = [slug for slug in ids
+                  if slug.endswith(":free") and slug.split(":")[0].startswith(base)]
+    if candidates:
+        candidates.sort(key=len)
+        return candidates[0]
+    return preferred
+
+
+# --------------------------------------------------------------------------
+# writing an edition
+# --------------------------------------------------------------------------
+
+WRITE_BUDGET = 240          # seconds of model work, under the browser's 300s abort
+
+
+def write_edition(topic_key):
+    started = time.time()
+    context = build_context(topic_key)
+    keys = ready_keys()
     if not keys:
         raise no_key_error()
 
-    # An account whose daily free requests are gone stays out of the way until
-    # the quota resets, so a later desk does not spend a minute on dead keys.
-    now = time.time()
-    fresh = [entry for entry in keys if KEY_QUOTA.get(entry["value"], 0) <= now]
-    if not fresh:
-        raise MagazineError(daily_limit_message(), 429, "daily-limit")
-    keys = fresh
+    def time_left():
+        return WRITE_BUDGET - (time.time() - started)
+
+    primary = resolve_model(PRIMARY_MODEL)
+    models = [primary] + ([FALLBACK_MODEL] if FALLBACK_MODEL != primary else [])
+
+    # One key pass per model is the hard bound; a 404 about the model or the
+    # account's data policy costs no tokens. Revision passes are the only extra
+    # calls, and only a draft that came back in one piece earns one.
+    revisions = {"left": MAX_REVISIONS}
+
+    def spend_revision():
+        if revisions["left"] <= 0 or time_left() < 45:
+            return False
+        revisions["left"] -= 1
+        return True
 
     failures = []
-    for candidate_model in [model] + [m for m in FALLBACK_MODELS if m != model]:
-        day_blocked = 0
-        for entry in keys:
+    for model in models:
+        dead_model = False
+        drafts_failed = 0          # per model: two bad drafts must not bar the fallback
+        for entry in rotated(keys):
+            if dead_model or drafts_failed >= 2 or time_left() < 25:
+                break
+            value = entry["value"]
             try:
-                text = openrouter_chat(candidate_model, build_messages(topic_key, items), entry["value"])
+                text = openrouter_chat(build_messages(context), value, model,
+                                       deadline=started + WRITE_BUDGET)
             except MagazineError as error:
                 failures.append(error)
                 if error.code == "daily-limit":
-                    # The quota is per account, not per key. Keys from other
-                    # accounts still have theirs, so try the next key, and keep
-                    # this one out of the way until the quota resets.
-                    day_blocked += 1
-                    KEY_QUOTA[entry["value"]] = quota_reset_at()
-                    continue
-                if error.code in ("key-refused", "rate-limit", "no-credit", "blocked"):
-                    continue          # next key, then next model
-                break                 # network or upstream trouble: next model
+                    park_key(value)
+                elif error.code == "rate-limit":
+                    cool_key(value)
+                elif error.code in ("model-missing", "model-blocked"):
+                    dead_model = True
+                continue
+
             piece = parse_piece(text)
-            if piece and words(" ".join(piece["body"])) >= 120:
-                piece["sources"] = [{
-                    "title": item["title"],
-                    "source": item["source"],
-                    "url": item["url"],
-                    "published": item["published"],
-                } for item in items[:8]]
-                piece["model"] = candidate_model
-                piece["key"] = entry["id"]
-                piece["topic"] = topic_key
-                piece["at"] = int(time.time())
-                return piece
-            failures.append(MagazineError(
-                "The model sent back something unusable. Try again.", 502, "unusable"))
+            if not piece:
+                failures.append(MagazineError(
+                    "The model returned something unusable.", 502, "unusable"))
+                drafts_failed += 1
+                continue
+            piece = fit_length(piece, context, value, model, spend_revision,
+                               started + WRITE_BUDGET)
+            if not piece:
+                failures.append(MagazineError(
+                    "The draft would not settle at 500–550 words.", 502, "length"))
+                drafts_failed += 1
+                continue
 
-        if day_blocked == len(keys):
-            break                     # every account is out of free requests
+            piece.update({
+                "topic": topic_key,
+                "model": model,
+                "key": entry["id"],
+                "keys": len(keys),
+                "at": int(time.time()),
+                "date": utc_day(),
+                "sources": [{
+                    "title": page["title"],
+                    "source": page["source"],
+                    "url": page["url"],
+                    "published": page.get("published", ""),
+                    "words": page["words"],
+                } for page in context["sources"]],
+                "source_words": context["words"],
+                "markets": bool(context["markets"]),
+            })
+            if model == FALLBACK_MODEL and primary != FALLBACK_MODEL:
+                piece["note"] = (
+                    "Free Nemotron endpoints are switched off for these accounts, so this ran "
+                    "on free routing. Turn on “Free model training” at "
+                    "openrouter.ai/settings/privacy to use Ultra.")
+            return piece
 
+    # Only blame the accounts when every attempt was a data-policy refusal; a
+    # mixed run means some keys can write and the real fault is elsewhere.
+    if failures and all(error.code == "privacy-block" for error in failures):
+        raise MagazineError(privacy_message(), 403, "privacy-block")
+    if failures and all(error.code == "timeout" for error in failures):
+        raise MagazineError(
+            "The free models did not answer in time. Try again, or switch on “Free model "
+            "training” at openrouter.ai/settings/privacy so Ultra can write.", 504, "timeout")
     if not failures:
-        raise MagazineError("Could not write the piece right now.", 502)
-    priority = ["no-key", "key-shape", "key-refused", "no-credit", "daily-limit",
-                "rate-limit", "unusable", "upstream", "network", "timeout", "blocked"]
-    failures.sort(key=lambda item: priority.index(item.code) if item.code in priority else 99)
+        raise MagazineError("Could not write the piece right now.", 502, "upstream")
+
+    priority = ["no-key", "key-shape", "key-refused", "no-credit",
+                "daily-limit", "rate-limit", "length", "unusable", "privacy-block",
+                "upstream", "network", "timeout", "model-blocked"]
+    failures.sort(key=lambda item: priority.index(item.code)
+                  if item.code in priority else 99)
     raise failures[0]
 
 
@@ -738,92 +1405,54 @@ def write_edition(topic_key, model, preferred_key=None):
 # cache
 # --------------------------------------------------------------------------
 
-CACHE = {}
+MEMORY = {}
 CACHE_LOCK = threading.Lock()
-CACHE_DIR = ROOT / ".cache"
 
 
-def cache_key(topic_key, model):
-    return (topic_key, model, datetime.now().strftime("%Y-%m-%d"))
+def cache_path(topic_key):
+    return CACHE_DIR / ("%s_%s.json" % (utc_day(), topic_key))
 
 
-def cache_file():
-    return CACHE_DIR / ("magazine-%s.json" % datetime.now().strftime("%Y-%m-%d"))
-
-
-def cache_file_read():
-    try:
-        data = json.loads(cache_file().read_text(encoding="utf-8"))
-        return data if isinstance(data, dict) else {}
-    except Exception:
-        return {}
-
-
-def cached_edition(topic_key, model):
-    """Today's edition, priced at zero requests. Kept on disk so a restart or a
-    fresh browser still gets it in 0ms."""
-    stamp = "|".join(cache_key(topic_key, model))
+def read_cache(topic_key):
+    """Today's piece from disk, or None. Costs no model call."""
     with CACHE_LOCK:
-        ready = CACHE.get(stamp)
-    if ready:
-        return ready
-    piece = cache_file_read().get(stamp)
-    if piece and piece.get("body"):
-        with CACHE_LOCK:
-            CACHE[stamp] = piece
-        return piece
-    return None
-
-
-def store_edition(topic_key, model, piece):
-    stamp = "|".join(cache_key(topic_key, model))
-    with CACHE_LOCK:
-        CACHE[stamp] = piece
+        ready = MEMORY.get(topic_key)
+    if ready and ready.get("date") == utc_day():
+        return dict(ready, cached=True)
     try:
-        CACHE_DIR.mkdir(exist_ok=True)
-        today = datetime.now().strftime("%Y-%m-%d")
-        data = {name: value for name, value in cache_file_read().items() if name.endswith(today)}
-        data[stamp] = piece
-        temp = cache_file().with_suffix(".tmp")
-        temp.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-        temp.replace(cache_file())
+        data = json.loads(cache_path(topic_key).read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return None
+    if not isinstance(data, dict) or not data.get("body"):
+        return None
+    if not (MIN_WORDS <= int(data.get("words") or 0) <= MAX_WORDS):
+        return None          # an earlier build wrote it; regenerate rather than trust it
+    with CACHE_LOCK:
+        MEMORY[topic_key] = data
+    return dict(data, cached=True)
+
+
+def write_cache(topic_key, piece):
+    with CACHE_LOCK:
+        MEMORY[topic_key] = piece
+    try:
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        target = cache_path(topic_key)
+        temp = target.with_suffix(".tmp")
+        temp.write_text(json.dumps(piece, ensure_ascii=False, indent=2), encoding="utf-8")
+        temp.replace(target)
     except OSError:
-        pass  # the in-memory copy still serves this session
+        pass
 
 
-# --------------------------------------------------------------------------
-# models
-# --------------------------------------------------------------------------
-
-MODELS = {"at": 0.0, "items": []}
-
-
-def free_models():
-    if MODELS["items"] and time.time() - MODELS["at"] < 3600:
-        return MODELS["items"]
+def prune_cache(days=7):
     try:
-        data = json.loads(http_get(OPENROUTER + "/models", timeout=20).decode("utf-8", "replace"))
-        catalogue = data.get("data") or []
-    except Exception:
-        return MODELS["items"] or [{"id": DEFAULT_MODEL, "name": "Nemotron 3 Ultra (free)"}]
-
-    items = []
-    for model in catalogue:
-        slug = model.get("id") or ""
-        if not slug.endswith(":free"):
-            continue
-        output = (model.get("architecture") or {}).get("output_modalities") or ["text"]
-        if "text" not in output:
-            continue
-        items.append({
-            "id": slug,
-            "name": model.get("name") or slug,
-            "context": model.get("context_length") or 0,
-        })
-    items.sort(key=lambda item: (0 if item["id"] == DEFAULT_MODEL else 1, -item["context"]))
-    if items:
-        MODELS.update({"at": time.time(), "items": items})
-    return items
+        cutoff = time.time() - days * 86400
+        for path in CACHE_DIR.glob("*.json"):
+            if path.stat().st_mtime < cutoff:
+                path.unlink()
+    except OSError:
+        pass
 
 
 # --------------------------------------------------------------------------
@@ -866,20 +1495,24 @@ class Handler(SimpleHTTPRequestHandler):
         path = parsed.path
 
         if path == "/api/config":
+            states = public_keys()
             self.send_json({
-                "keys": public_keys(),
-                "default": DEFAULT_MODEL,
-                "models": free_models(),
+                "keys": states,
+                "usable": sum(1 for entry in states if entry["state"] == "ok"),
+                "model": PRIMARY_MODEL,
+                "fallback": FALLBACK_MODEL,
+                "min": MIN_WORDS,
+                "max": MAX_WORDS,
             })
             return
 
-        if path == "/api/keycheck":
-            wanted = (urllib.parse.parse_qs(parsed.query).get("key") or [""])[0]
-            entry = next(
-                (item for item in key_entries() if item["id"] == wanted),
-                key_entries()[0],
-            )
-            self.send_json({"id": entry["id"], "state": check_key(entry)})
+        if path == "/api/magazine":
+            topic_key = (urllib.parse.parse_qs(parsed.query).get("topic") or [""])[0]
+            if topic_key not in TOPICS:
+                self.send_json({"error": "Unknown desk.", "code": "bad-request"}, 400)
+                return
+            piece = read_cache(topic_key)
+            self.send_json({"topic": topic_key, "date": utc_day(), "piece": piece})
             return
 
         if path.startswith("/api/"):
@@ -900,7 +1533,7 @@ class Handler(SimpleHTTPRequestHandler):
         try:
             length = int(self.headers.get("Content-Length") or 0)
             body = json.loads(self.rfile.read(length).decode("utf-8", "replace") or "{}")
-        except Exception:
+        except Exception:  # noqa: BLE001
             self.send_json({"error": "Bad request.", "code": "bad-request"}, 400)
             return
 
@@ -909,19 +1542,16 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_json({"error": "Unknown desk.", "code": "bad-request"}, 400)
             return
 
-        model = str(body.get("model") or DEFAULT_MODEL)
-        if not model.endswith(":free"):
-            model = DEFAULT_MODEL
-        selected_key = str(body.get("key") or "")
-
-        if not body.get("force"):
-            ready = cached_edition(topic_key, model)
+        force = bool(body.get("force"))
+        if not force:
+            ready = read_cache(topic_key)
             if ready:
-                self.send_json(dict(ready, cached=True))
+                self.send_json(ready)
                 return
 
+        started = time.time()
         try:
-            piece = write_edition(topic_key, model, selected_key)
+            piece = write_edition(topic_key)
         except MagazineError as error:
             self.send_json({"error": error.message, "code": error.code}, error.status)
             return
@@ -929,7 +1559,8 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_json({"error": "Unexpected error: %s" % error, "code": "server"}, 500)
             return
 
-        store_edition(topic_key, model, piece)
+        piece["seconds"] = round(time.time() - started, 1)
+        write_cache(topic_key, piece)
         self.send_json(piece)
 
 
@@ -944,10 +1575,14 @@ def main():
 
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     server.daemon_threads = True
+    prune_cache()
     print("IELTS + Magazine  ->  http://127.0.0.1:%d" % port)
-    states = [entry["state"] for entry in public_keys()]
-    print("Keys: %d slot(s) with a value, %d shaped like sk-or-v1-"
-          % (sum(1 for state in states if state != "missing"), sum(1 for state in states if state == "ok")))
+    entries = key_entries()
+    shaped = sum(1 for entry in entries if key_shape(entry["value"]) == "ok")
+    print("Keys: %d distinct, %d shaped like sk-or-v1-" % (len(entries), shaped))
+    print("Model: %s (fallback %s), %d–%d words" % (
+        PRIMARY_MODEL, FALLBACK_MODEL, MIN_WORDS, MAX_WORDS))
+    print("Reader: %s" % ("trafilatura" if trafilatura else "bs4 only"))
     try:
         server.serve_forever()
     except KeyboardInterrupt:
