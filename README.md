@@ -46,9 +46,10 @@ fetched from Yahoo Finance when the edition is generated.
 
 ## Deploy the Magazine publicly
 
-The Magazine needs Python and the keys, so it runs on a Python host. `render.yaml` describes
-the service, so Render asks for the keys once and keeps them as **server secrets**. Nothing
-shown on the page ever contains a key.
+The Magazine needs Python and the keys, so it runs on a host that runs code. `render.yaml`
+describes the service, so Render asks for the keys once and keeps them as **server secrets**.
+Vercel works too, through the two Python functions in `api/` — see **On Vercel instead** at the
+end of this section. Nothing shown on the page ever contains a key.
 
 ### 1. Push this repository
 
@@ -101,6 +102,28 @@ Push, and Pages redeploys in about a minute. The Magazine on
 `https://luqmanxn.github.io/IELTS/` then calls the host (the server allows that origin), and
 the note pages keep working as before. Leave the tag empty when `server.py` serves the page
 itself. Keys never go in the page — only the host reads them.
+
+### On Vercel instead
+
+Vercel cannot run `python server.py` as a long-lived process. Instead the two JSON routes live
+in `api/` and Vercel runs each file as a function: `api/config.py` answers `/api/config` and
+`api/magazine.py` answers `/api/magazine`. Both call the same functions in `server.py`, and the
+rest of the site is served as static files from the same deployment.
+
+1. Vercel → **Add New → Project** → import this repository. Framework preset **Other**, no
+   build command, no output directory.
+2. **Environment Variables** → add `OPENROUTER_KEY_1`, `OPENROUTER_KEY_2`, `OPENROUTER_KEY_3`
+   (more are read too; any `OPENROUTER_KEY*` name works). Leave `ALLOWED_ORIGIN` unset.
+3. **Deploy**. `https://<project>.vercel.app/` then serves the whole site, and the Magazine
+   works there from any device with no meta tag, because page and API share an origin.
+
+`vercel.json` raises the functions to Vercel's 300-second Hobby limit: a fresh edition takes
+20–75 seconds, so the shorter default would cut it off. A function's temporary disk is its own,
+so after a cold start a desk may be written again; meanwhile the same instance serves it from
+memory without a model call.
+
+The GitHub Pages copy is still static, so it needs the meta tag described in step 5 with the
+Vercel address instead of the Render one.
 
 ## Fresh clone check
 

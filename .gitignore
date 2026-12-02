@@ -4,6 +4,7 @@
 .env
 __pycache__/
 .venv/
+.vercel/
 .cache/
 cache/
 .vscode/

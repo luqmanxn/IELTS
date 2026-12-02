@@ -38,6 +38,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 import threading
 import time
 import urllib.error
@@ -47,11 +48,19 @@ import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler, SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-CACHE_DIR = ROOT / "cache"
+
+# A serverless host (Vercel) mounts the project read-only and gives the function
+# a writable /tmp that dies with the instance. The cache is best effort there, so
+# a desk may be written again after the instance is replaced.
+CACHE_DIR = Path(os.environ.get("MAGAZINE_CACHE") or (
+    Path(tempfile.gettempdir()) / "ielts-magazine-cache"
+    if os.environ.get("VERCEL")
+    else ROOT / "cache"
+))
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/124.0 Safari/537.36 IELTS-Magazine/2.0")
 OPENROUTER = "https://openrouter.ai/api/v1"
@@ -1470,12 +1479,66 @@ def prune_cache(days=7):
 
 
 # --------------------------------------------------------------------------
+# the two JSON routes, shared by the local server and the hosted functions
+# --------------------------------------------------------------------------
+
+def config_payload():
+    """Which keys this deployment can see, without ever showing one."""
+    states = public_keys()
+    return {
+        "keys": states,
+        "usable": sum(1 for entry in states if entry["state"] == "ok"),
+        "model": PRIMARY_MODEL,
+        "fallback": FALLBACK_MODEL,
+        "min": MIN_WORDS,
+        "max": MAX_WORDS,
+    }, 200
+
+
+def read_payload(topic_key):
+    """Today's edition for a desk, or piece: null. Costs no model call."""
+    if topic_key not in TOPICS:
+        return {"error": "Unknown desk.", "code": "bad-request"}, 400
+    piece = read_cache(topic_key)
+    return {"topic": topic_key, "date": utc_day(), "piece": piece}, 200
+
+
+def write_payload(topic_key, force=False):
+    """Write today's edition for a desk. The only route that spends a model call."""
+    if topic_key not in TOPICS:
+        return {"error": "Unknown desk.", "code": "bad-request"}, 400
+
+    # Two devices clicking the same desk wait for each other instead of both
+    # writing: the second one gets the edition the first one wrote.
+    with WRITE_LOCKS_GUARD:
+        lock = WRITE_LOCKS.setdefault(topic_key, threading.Lock())
+
+    with lock:
+        if not force:
+            ready = read_cache(topic_key)
+            if ready:
+                return ready, 200
+
+        started = time.time()
+        try:
+            piece = write_edition(topic_key)
+        except MagazineError as error:
+            return {"error": error.message, "code": error.code}, error.status
+        except Exception as error:  # noqa: BLE001 - keep the page alive
+            return {"error": "Unexpected error: %s" % error, "code": "server"}, 500
+
+        piece["seconds"] = round(time.time() - started, 1)
+        write_cache(topic_key, piece)
+
+    return piece, 200
+
+
+# --------------------------------------------------------------------------
 # http
 # --------------------------------------------------------------------------
 
-class Handler(SimpleHTTPRequestHandler):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, directory=str(ROOT), **kwargs)
+class ApiHandler(BaseHTTPRequestHandler):
+    """The JSON half alone, for a host that turns a file into a function."""
 
     def log_message(self, fmt, *args):
         sys.stderr.write("%s %s\n" % (self.log_date_time_string(), fmt % args))
@@ -1514,6 +1577,11 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Access-Control-Max-Age", "86400")
         self.end_headers()
 
+
+class Handler(ApiHandler, SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(ROOT), **kwargs)
+
     def list_directory(self, path):
         """Never show a folder's contents: cache/ and the rest are not a shop window."""
         self.send_json({"error": "Not found."}, 404)
@@ -1533,24 +1601,12 @@ class Handler(SimpleHTTPRequestHandler):
             return
 
         if path == "/api/config":
-            states = public_keys()
-            self.send_json({
-                "keys": states,
-                "usable": sum(1 for entry in states if entry["state"] == "ok"),
-                "model": PRIMARY_MODEL,
-                "fallback": FALLBACK_MODEL,
-                "min": MIN_WORDS,
-                "max": MAX_WORDS,
-            })
+            self.send_json(*config_payload())
             return
 
         if path == "/api/magazine":
             topic_key = (urllib.parse.parse_qs(parsed.query).get("topic") or [""])[0]
-            if topic_key not in TOPICS:
-                self.send_json({"error": "Unknown desk.", "code": "bad-request"}, 400)
-                return
-            piece = read_cache(topic_key)
-            self.send_json({"topic": topic_key, "date": utc_day(), "piece": piece})
+            self.send_json(*read_payload(topic_key))
             return
 
         if path.startswith("/api/"):
@@ -1576,38 +1632,7 @@ class Handler(SimpleHTTPRequestHandler):
             return
 
         topic_key = str(body.get("topic") or "")
-        if topic_key not in TOPICS:
-            self.send_json({"error": "Unknown desk.", "code": "bad-request"}, 400)
-            return
-
-        force = bool(body.get("force"))
-
-        # Two devices clicking the same desk wait for each other instead of
-        # both writing: the second one gets the edition the first one wrote.
-        with WRITE_LOCKS_GUARD:
-            lock = WRITE_LOCKS.setdefault(topic_key, threading.Lock())
-
-        with lock:
-            if not force:
-                ready = read_cache(topic_key)
-                if ready:
-                    self.send_json(ready)
-                    return
-
-            started = time.time()
-            try:
-                piece = write_edition(topic_key)
-            except MagazineError as error:
-                self.send_json({"error": error.message, "code": error.code}, error.status)
-                return
-            except Exception as error:  # noqa: BLE001 - keep the page alive
-                self.send_json({"error": "Unexpected error: %s" % error, "code": "server"}, 500)
-                return
-
-            piece["seconds"] = round(time.time() - started, 1)
-            write_cache(topic_key, piece)
-
-        self.send_json(piece)
+        self.send_json(*write_payload(topic_key, bool(body.get("force"))))
 
 
 def main():
