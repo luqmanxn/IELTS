@@ -3,6 +3,7 @@
 .DS_Store
 .env
 __pycache__/
+.venv/
 .cache/
 cache/
 .vscode/

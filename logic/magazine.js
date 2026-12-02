@@ -3,6 +3,18 @@
   const STORE = "mz-v3";
   const TIMEOUT_MS = 300000;
 
+  /* Where the Magazine's server lives. Served by that server, this stays "" and
+     the requests are same-origin. Served by a static host — GitHub Pages cannot
+     run Python — index.html names the server in <meta name="magazine-api">. */
+  const API = (function () {
+    const meta = document.querySelector('meta[name="magazine-api"]');
+    const base = meta ? String(meta.getAttribute("content") || "").trim() : "";
+    if (!base) return "";
+    return (/^https?:\/\//i.test(base) ? base : "https://" + base).replace(/\/+$/, "");
+  })();
+
+  const STATIC_HOST = /(^|\.)github\.io$/i.test(location.hostname);
+
   const TOPICS = [
     { id: "philosophy", name: "Philosophy", icon: "🏛", blurb: "One idea from the day, thought all the way through." },
     { id: "psychology", name: "Psychology", icon: "🧠", blurb: "One finding, and what it says about how we decide." },
@@ -201,7 +213,7 @@
 
   function loadConfig() {
     if (configPromise) return configPromise;
-    configPromise = fetch("/api/config", { headers: { Accept: "application/json" } })
+    configPromise = fetch(API + "/api/config", { headers: { Accept: "application/json" } })
       .then(function (response) { return response.json(); })
       .then(function (data) {
         if (data && Array.isArray(data.keys)) config = data;
@@ -214,7 +226,7 @@
   /* Today's saved edition, if there is one. This is a disk read on our own
      server: it never calls a model. */
   function peek(topic) {
-    return fetch("/api/magazine?topic=" + encodeURIComponent(topic), { headers: { Accept: "application/json" } })
+    return fetch(API + "/api/magazine?topic=" + encodeURIComponent(topic), { headers: { Accept: "application/json" } })
       .then(function (response) { return response.json(); })
       .then(function (data) {
         if (!data || !data.piece) return null;
@@ -246,7 +258,7 @@
     job.controller = controller;
     paint(topic);
 
-    job.promise = fetch("/api/magazine", {
+    job.promise = fetch(API + "/api/magazine", {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ topic: topic, force: !!force }),
@@ -351,10 +363,13 @@
       loadConfig().then(function (data) {
         if (!data) {
           jobs[topic].state = "error";
-          jobs[topic].error = {
-            code: "no-server",
-            text: "The magazine server is not running. Start it with python server.py and reload."
-          };
+          let text = "The magazine server is not running. Start it with python server.py and reload.";
+          if (API) {
+            text = "The magazine server at " + API + " did not answer. It may be waking up; reload in a minute.";
+          } else if (STATIC_HOST) {
+            text = "This address is a static host with no magazine server named for it. Put the server's address in <meta name=\"magazine-api\"> in index.html, as the README's deploy steps say.";
+          }
+          jobs[topic].error = { code: "no-server", text: text };
           paint();
           return;
         }

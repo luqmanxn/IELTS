@@ -1,0 +1,23 @@
+# Render blueprint — https://render.com/docs/blueprint-spec
+#
+# Dashboard → New → Blueprint → pick this repository → Apply.
+# Every env var marked `sync: false` is asked for in the dashboard and stored
+# as a secret on Render: it is never read from this file, never committed, and
+# never sent to the browser.
+services:
+  - type: web
+    name: ielts-magazine
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python server.py
+    healthCheckPath: /api/config
+    envVars:
+      - key: OPENROUTER_KEY_1
+        sync: false
+      - key: OPENROUTER_KEY_2
+        sync: false
+      - key: OPENROUTER_KEY_3
+        sync: false
+      - key: ALLOWED_ORIGIN
+        sync: false

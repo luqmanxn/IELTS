@@ -3,6 +3,7 @@
 
     python server.py                # http://127.0.0.1:5173
     python server.py --port 5174
+    PORT=8080 python server.py      # a host: answers on 0.0.0.0:8080
 
 How a piece gets written
 ------------------------
@@ -73,6 +74,19 @@ SOURCE_WORDS = 900            # keep up to this much prose per source
 SOURCE_FLOOR = 600            # aim for at least this much
 DOSSIER_WORDS = 4000          # hard cap on the raw material sent to the model
 MAX_REVISIONS = 2
+
+# --------------------------------------------------------------------------
+# hosting
+# --------------------------------------------------------------------------
+
+# A public host serves the site from its own origin, and the GitHub Pages copy
+# calls it from another, so replies allow that origin. "*" is fine for public
+# material; set ALLOWED_ORIGIN on the host to narrow it to one origin.
+ALLOWED_ORIGIN = os.environ.get("ALLOWED_ORIGIN", "").strip() or "*"
+
+# One writer per desk: two clicks at once must not spend two model calls.
+WRITE_LOCKS = {}
+WRITE_LOCKS_GUARD = threading.Lock()
 
 try:
     import trafilatura
@@ -1472,6 +1486,7 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
+        self.send_header("Access-Control-Allow-Origin", ALLOWED_ORIGIN)
         self.end_headers()
         try:
             self.wfile.write(data)
@@ -1490,9 +1505,32 @@ class Handler(SimpleHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError):
             pass
 
+    def do_OPTIONS(self):
+        """A browser asks before it will POST across origins."""
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", ALLOWED_ORIGIN)
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Max-Age", "86400")
+        self.end_headers()
+
+    def list_directory(self, path):
+        """Never show a folder's contents: cache/ and the rest are not a shop window."""
+        self.send_json({"error": "Not found."}, 404)
+        return None
+
+    # .env holds the keys and never a page to download; server.py and the cache
+    # folder are the same kind of private. Dotfiles cover .git and the rest.
+    PRIVATE = ("server.py", "cache", "__pycache__")
+
     def do_GET(self):
         parsed = urllib.parse.urlsplit(self.path)
         path = parsed.path
+
+        if any(part.startswith(".") or part in self.PRIVATE
+               for part in path.split("/") if part):
+            self.send_json({"error": "Not found."}, 404)
+            return
 
         if path == "/api/config":
             states = public_keys()
@@ -1543,24 +1581,32 @@ class Handler(SimpleHTTPRequestHandler):
             return
 
         force = bool(body.get("force"))
-        if not force:
-            ready = read_cache(topic_key)
-            if ready:
-                self.send_json(ready)
+
+        # Two devices clicking the same desk wait for each other instead of
+        # both writing: the second one gets the edition the first one wrote.
+        with WRITE_LOCKS_GUARD:
+            lock = WRITE_LOCKS.setdefault(topic_key, threading.Lock())
+
+        with lock:
+            if not force:
+                ready = read_cache(topic_key)
+                if ready:
+                    self.send_json(ready)
+                    return
+
+            started = time.time()
+            try:
+                piece = write_edition(topic_key)
+            except MagazineError as error:
+                self.send_json({"error": error.message, "code": error.code}, error.status)
+                return
+            except Exception as error:  # noqa: BLE001 - keep the page alive
+                self.send_json({"error": "Unexpected error: %s" % error, "code": "server"}, 500)
                 return
 
-        started = time.time()
-        try:
-            piece = write_edition(topic_key)
-        except MagazineError as error:
-            self.send_json({"error": error.message, "code": error.code}, error.status)
-            return
-        except Exception as error:  # noqa: BLE001 - keep the page alive
-            self.send_json({"error": "Unexpected error: %s" % error, "code": "server"}, 500)
-            return
+            piece["seconds"] = round(time.time() - started, 1)
+            write_cache(topic_key, piece)
 
-        piece["seconds"] = round(time.time() - started, 1)
-        write_cache(topic_key, piece)
         self.send_json(piece)
 
 
@@ -1573,10 +1619,27 @@ def main():
         except (IndexError, ValueError):
             port = 5173
 
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    # A host sets PORT and expects the process to answer on every interface;
+    # locally only the loopback address is bound, so nothing leaves this machine.
+    port_env = os.environ.get("PORT", "").strip()
+    public = False
+    if port_env:
+        try:
+            chosen = int(port_env)
+        except ValueError:
+            chosen = 0
+        if 0 < chosen < 65536:      # "0" and junk keep the local default
+            port = chosen
+            public = True
+    host = os.environ.get("HOST", "").strip() or ("0.0.0.0" if public else "127.0.0.1")
+
+    server = ThreadingHTTPServer((host, port), Handler)
     server.daemon_threads = True
     prune_cache()
-    print("IELTS + Magazine  ->  http://127.0.0.1:%d" % port)
+    if host in ("127.0.0.1", "localhost", "::1"):
+        print("IELTS + Magazine  ->  http://127.0.0.1:%d" % port)
+    else:
+        print("IELTS + Magazine  ->  listening on %s:%d" % (host, port))
     entries = key_entries()
     shaped = sum(1 for entry in entries if key_shape(entry["value"]) == "ok")
     print("Keys: %d distinct, %d shaped like sk-or-v1-" % (len(entries), shaped))
