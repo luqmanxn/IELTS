@@ -1,7 +1,8 @@
 /* IELTS — Magazine. Seven desks. Each one reads today's wires in full, then writes itself. */
 (function (IELTS) {
-  const STORE = "mz-v3";
+  const STORE = "mz-v4";
   const TIMEOUT_MS = 300000;
+  const LIFE_MS = 24 * 60 * 60 * 1000;   /* one edition lives for 24 hours */
 
   /* A GitHub Pages copy cannot run Python, so index.html names the Magazine's
      server in <meta name="magazine-api"> and that address is used from there.
@@ -48,8 +49,6 @@
     });
   }
 
-  function pad(value) { return value < 10 ? "0" + value : String(value); }
-
   function dayLabel() {
     try {
       return new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
@@ -66,9 +65,28 @@
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (error) {}
   }
 
+  /* The copy kept in this browser is only a head start. It is not keyed by the
+     calendar day, because that would expire it at midnight instead of 24 hours
+     after it was written, and it never decides whether the server is asked. */
   function mirrorKey(topic) {
-    const now = new Date();
-    return STORE + ":" + topic + ":" + now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
+    return STORE + ":" + topic;
+  }
+
+  function stillFresh(piece) {
+    const at = Number(piece && piece.at);
+    if (!at) return false;
+    const age = Date.now() - at * 1000;
+    return age > -600000 && age < LIFE_MS;
+  }
+
+  function localPiece(topic) {
+    const piece = read(mirrorKey(topic));
+    if (!piece || !piece.body || !piece.body.length) return null;
+    if (!stillFresh(piece)) {
+      try { localStorage.removeItem(mirrorKey(topic)); } catch (error) {}
+      return null;
+    }
+    return piece;
   }
 
   function spendText(count) {
@@ -123,7 +141,7 @@
       : "";
 
     const note = piece.note ? '<p class="mz-note">' + esc(piece.note) + '</p>' : "";
-    const meta = [piece.cached ? "saved from earlier today" : "",
+    const meta = [piece.cached ? "saved for every device" : "",
       piece.model ? esc(piece.model) : "",
       piece.key ? "key " + esc(piece.key) : ""].filter(Boolean).join(" · ");
 
@@ -239,20 +257,12 @@
       .catch(function () { return null; });
   }
 
+  /* Writing always goes through the server, so the piece lands in the shared
+     store every device reads. force=false gets the stored edition back without a
+     model call; force=true (the Regenerate button) writes a new one over it. */
   function ensure(topic, force) {
     const job = jobs[topic];
     if (job.state === "loading" && job.promise) return job.promise;
-
-    if (!force) {
-      const mirrored = read(mirrorKey(topic));
-      if (mirrored && mirrored.body && mirrored.body.length) {
-        job.state = "ready";
-        job.piece = mirrored;
-        job.error = null;
-        paint(topic);
-        return Promise.resolve(mirrored);
-      }
-    }
 
     const controller = new AbortController();
     const timer = setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
@@ -312,17 +322,27 @@
       return;
     }
 
+    // This browser's copy is drawn immediately, if it is under 24 hours old...
+    const local = localPiece(topic);
+    if (local) {
+      job.state = "ready";
+      job.piece = local;
+      paint(topic);
+    }
+
     const autoRun = wanted && wanted.id === topic && Date.now() - wanted.at < 2000;
     wanted = null;
 
-    // Opening the magazine itself costs zero model calls: peek the day's cache.
+    // ...and the server is asked anyway: it holds the edition every device sees.
+    // Opening the magazine itself still costs zero model calls.
     peek(topic).then(function (piece) {
       if (piece) {
         job.state = "ready";
         job.piece = piece;
         paint(topic);
-        return;                          // today's edition: 0ms, no model call
+        return;                          // the shared 24-hour edition: no model call
       }
+      if (job.state === "ready") return;  // server has nothing newer; keep the local copy
       if (autoRun) {
         ensure(topic, false);
         return;

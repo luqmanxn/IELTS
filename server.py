@@ -1431,24 +1431,120 @@ def write_edition(topic_key):
 MEMORY = {}
 CACHE_LOCK = threading.Lock()
 
+# Two instances of a serverless host share nothing on disk, so one edition has to
+# live somewhere both can reach: a Redis spoken to over HTTP (Upstash, the store
+# behind Vercel's KV marketplace). Set both variables and every device reads the
+# same edition; leave them unset and the disk cache is used on its own.
+SHARED_URL = (os.environ.get("UPSTASH_REDIS_REST_URL")
+              or os.environ.get("KV_REST_API_URL") or "").strip().rstrip("/")
+SHARED_TOKEN = (os.environ.get("UPSTASH_REDIS_REST_TOKEN")
+                or os.environ.get("KV_REST_API_TOKEN") or "").strip()
+
+# An edition lives for 24 hours from when it was written — not until midnight.
+FRESH_SECONDS = 24 * 60 * 60
+SHARED_TTL = FRESH_SECONDS
+
+
+def shared_ready():
+    return bool(SHARED_URL and SHARED_TOKEN)
+
+
+def shared_key(topic_key):
+    return "ielts:magazine:v2:%s" % topic_key
+
+
+def shared_call(command):
+    """One Upstash REST command, e.g. ["GET", key] or ["SET", key, value, "EX", 86400]."""
+    body = json.dumps(command, ensure_ascii=False).encode("utf-8")
+    request = urllib.request.Request(
+        SHARED_URL, data=body, method="POST",
+        headers={"Authorization": "Bearer " + SHARED_TOKEN,
+                 "Content-Type": "application/json"})
+    with urllib.request.urlopen(request, timeout=10) as response:
+        payload = json.loads(response.read().decode("utf-8"))
+    if isinstance(payload, dict) and payload.get("error"):
+        raise RuntimeError(str(payload["error"]))
+    return payload.get("result") if isinstance(payload, dict) else None
+
+
+def shared_read(topic_key):
+    """The shared edition, or None. A store that is unreachable reads as empty."""
+    if not shared_ready():
+        return None
+    try:
+        raw = shared_call(["GET", shared_key(topic_key)])
+    except Exception as error:  # noqa: BLE001 - the disk cache still answers
+        sys.stderr.write("shared read failed: %s\n" % error)
+        return None
+    if not raw:
+        return None
+    try:
+        data = json.loads(raw) if isinstance(raw, str) else raw
+    except ValueError:
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def shared_write(topic_key, piece):
+    """Store the edition for 24 hours, replacing whatever was there."""
+    if not shared_ready():
+        return False
+    try:
+        shared_call(["SET", shared_key(topic_key),
+                     json.dumps(piece, ensure_ascii=False), "EX", SHARED_TTL])
+        return True
+    except Exception as error:  # noqa: BLE001 - a lost store must not lose the piece
+        sys.stderr.write("shared write failed: %s\n" % error)
+        return False
+
 
 def cache_path(topic_key):
-    return CACHE_DIR / ("%s_%s.json" % (utc_day(), topic_key))
+    return CACHE_DIR / ("%s.json" % topic_key)
+
+
+def still_fresh(data):
+    """Written less than 24 hours ago? The clock, not the calendar date, decides."""
+    try:
+        at = int(data.get("at") or 0)
+    except (TypeError, ValueError):
+        return False
+    if not at:
+        return False
+    age = time.time() - at
+    return -600 < age < FRESH_SECONDS      # a minute of clock skew is tolerated
+
+
+def usable_piece(data):
+    """A complete, still-fresh piece, within the hard word window."""
+    if not isinstance(data, dict) or not data.get("body"):
+        return False
+    if not still_fresh(data):
+        return False
+    try:
+        words = int(data.get("words") or 0)
+    except (TypeError, ValueError):
+        return False
+    return MIN_WORDS <= words <= MAX_WORDS
 
 
 def read_cache(topic_key):
-    """Today's piece from disk, or None. Costs no model call."""
+    """The stored edition for a desk, shared by every device. Costs no model call."""
     with CACHE_LOCK:
         ready = MEMORY.get(topic_key)
-    if ready and ready.get("date") == utc_day():
+    if usable_piece(ready):
         return dict(ready, cached=True)
+
+    shared = shared_read(topic_key)
+    if usable_piece(shared):
+        with CACHE_LOCK:
+            MEMORY[topic_key] = shared
+        return dict(shared, cached=True)
+
     try:
         data = json.loads(cache_path(topic_key).read_text(encoding="utf-8"))
-    except Exception:  # noqa: BLE001
+    except Exception:  # noqa: BLE001 - no file on a cold instance is normal
         return None
-    if not isinstance(data, dict) or not data.get("body"):
-        return None
-    if not (MIN_WORDS <= int(data.get("words") or 0) <= MAX_WORDS):
+    if not usable_piece(data):
         return None          # an earlier build wrote it; regenerate rather than trust it
     with CACHE_LOCK:
         MEMORY[topic_key] = data
@@ -1458,6 +1554,7 @@ def read_cache(topic_key):
 def write_cache(topic_key, piece):
     with CACHE_LOCK:
         MEMORY[topic_key] = piece
+    shared_write(topic_key, piece)
     try:
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
         target = cache_path(topic_key)
@@ -1492,6 +1589,8 @@ def config_payload():
         "fallback": FALLBACK_MODEL,
         "min": MIN_WORDS,
         "max": MAX_WORDS,
+        "shared": shared_ready(),
+        "ttl": FRESH_SECONDS,
     }, 200
 
 
