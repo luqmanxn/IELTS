@@ -105,10 +105,11 @@ itself. Keys never go in the page — only the host reads them.
 
 ### On Vercel instead
 
-Vercel cannot run `python server.py` as a long-lived process. Instead the two JSON routes live
-in `api/` and Vercel runs each file as a function: `api/config.py` answers `/api/config` and
-`api/magazine.py` answers `/api/magazine`. Both call the same functions in `server.py`, and the
-rest of the site is served as static files from the same deployment.
+Vercel cannot run `python server.py` as a long-lived process. Instead the JSON routes live
+in `api/` and Vercel runs each file as a function: `api/config.py` answers `/api/config`,
+`api/magazine.py` answers `/api/magazine` and `api/review.py` answers `/api/review`. They
+call the same functions in `server.py`, and the rest of the site is served as static files
+from the same deployment.
 
 1. Vercel → **Add New → Project** → import this repository. Framework preset **Other**, no
    build command, no output directory.
@@ -117,13 +118,27 @@ rest of the site is served as static files from the same deployment.
 3. **Deploy**. `https://<project>.vercel.app/` then serves the whole site, and the Magazine
    works there from any device with no meta tag, because page and API share an origin.
 
+4. **Storage** (recommended) → create a free **Upstash Redis** database, or paste an
+   existing one's REST credentials. Vercel injects `KV_REST_API_URL` and
+   `KV_REST_API_TOKEN`; `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are read
+   too. With them, one edition is shared by every device for 24 hours: a desk is written once,
+   and every other device reads the same piece with no model call until it expires.
+
 `vercel.json` raises the functions to Vercel's 300-second Hobby limit: a fresh edition takes
 20–75 seconds, so the shorter default would cut it off. A function's temporary disk is its own,
-so after a cold start a desk may be written again; meanwhile the same instance serves it from
-memory without a model call.
+so without the shared store after a cold start a desk may be written again. With it,
+`/api/config` reports `"shared": true` and the edition outlives the instance.
 
 The GitHub Pages copy is still static, so it needs the meta tag described in step 5 with the
 Vercel address instead of the Render one.
+
+## The examiner (writing desk)
+
+Under the writing box there is **Ask the examiner**. It is offered only while the answer is
+over 150 words and under 340. Pressing it sends the answer to `/api/review`, where one model
+call marks it against the four criteria (bands and comments quoting the answer), gives a
+verdict, and returns the same answer rewritten as a model answer of 150–339 words. The
+server enforces the same word window, so nothing else can spend that call.
 
 ## Fresh clone check
 

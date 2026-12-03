@@ -16,6 +16,11 @@
     <textarea class="write-area" id="writeArea" spellcheck="true"
       placeholder="Start writing here…"></textarea>
     <p class="write-foot">Task 1: about 20 minutes, at least 150 words. Task 2: about 40 minutes, at least 250 words.</p>
+    <div class="review">
+      <button class="review-btn" type="button" hidden>Ask the examiner</button>
+      <span class="review-hint" aria-live="polite"></span>
+      <div class="review-out" aria-live="polite" hidden></div>
+    </div>
   </div>
   ${note("<strong>Before you stop:</strong> read the question again, check every number and unit, and confirm that each paragraph has one job. A short answer scores lower than a clear one.")}`;
   }

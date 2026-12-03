@@ -1633,6 +1633,196 @@ def write_payload(topic_key, force=False):
 
 
 # --------------------------------------------------------------------------
+# the examiner: one full answer, marked, then written again better
+# --------------------------------------------------------------------------
+
+# The button is offered only above 150 words and below 340, and the server
+# enforces the same window so a hand-written request cannot spend a model call
+# on something this desk does not read.
+REVIEW_MIN = 150          # exclusive
+REVIEW_MAX = 340          # exclusive
+REVIEW_BUDGET = 200       # seconds of model work, under the host's 300s limit
+REVIEW_TOKENS = 4000      # four criteria, a verdict and the rewritten answer
+
+REVIEW_SYSTEM = (
+    "You are an IELTS examiner and writing teacher. You mark honestly against the "
+    "public band descriptors, you point at the candidate's own words as evidence, and "
+    "you rewrite a weak answer without inventing anything it did not contain. Every "
+    "reply is JSON only, with no text outside the object."
+)
+
+
+def review_messages(answer):
+    prompt = """A candidate wrote this answer under exam timing. It is either a Task 1
+report on a visual or a Task 2 essay; judge it as the task it actually is.
+
+The answer, %d words:
+
+%s
+
+Mark it as an IELTS examiner would. For each criterion give a band and one or two
+sentences of evidence, quoting the answer itself where that helps. Then give a verdict
+that says what to fix first, and rewrite the answer as a model answer: the same task
+and the same ideas, with every weakness fixed — a clear overview or position, logical
+paragraphs, precise vocabulary and controlled grammar. Do not invent facts, figures,
+examples or opinions the writer did not use.
+
+The rewritten answer must be 150 to 339 words, counted by whitespace, and must stay
+the same kind of answer: a report stays a report, an essay stays an essay.
+
+Return JSON only, in this shape:
+{
+  "band": 6.5,
+  "criteria": [
+    {"name": "Task Achievement / Response", "band": 6, "comment": "one or two sentences, quoting the answer"},
+    {"name": "Coherence and Cohesion", "band": 7, "comment": "one or two sentences"},
+    {"name": "Lexical Resource", "band": 6, "comment": "one or two sentences"},
+    {"name": "Grammatical Range and Accuracy", "band": 6, "comment": "one or two sentences"}
+  ],
+  "verdict": "two or three sentences on what to fix first",
+  "improved": ["paragraph one", "paragraph two"],
+  "changes": ["one change, at most eight words", "another change"]
+}""" % (words(answer), answer)
+    return [
+        {"role": "system", "content": REVIEW_SYSTEM},
+        {"role": "user", "content": prompt},
+    ]
+
+
+def parse_review(text):
+    """The examiner's JSON, or None if it did not come back in one piece."""
+    match = re.search(r"\{.*\}", text or "", re.S)
+    if not match:
+        return None
+    try:
+        blob = json.loads(match.group(0))
+    except ValueError:
+        return None
+    if not isinstance(blob, dict):
+        return None
+
+    try:
+        band = round(float(blob.get("band")), 1)
+    except (TypeError, ValueError):
+        return None
+    if not 0 <= band <= 9:
+        return None
+
+    criteria = []
+    for entry in blob.get("criteria") or []:
+        if not isinstance(entry, dict):
+            continue
+        name = clean_text(entry.get("name"))
+        comment = clean_text(entry.get("comment"))
+        try:
+            mark = round(float(entry.get("band")), 1)
+        except (TypeError, ValueError):
+            continue
+        if not name or not comment or not 0 <= mark <= 9:
+            continue
+        criteria.append({"name": name, "band": mark, "comment": comment})
+    if len(criteria) < 3:
+        return None
+
+    raw = blob.get("improved")
+    if isinstance(raw, list):
+        paragraphs = [clean_text(part) for part in raw]
+    else:
+        paragraphs = [clean_text(part) for part in str(raw or "").split("\n\n")]
+    paragraphs = [part for part in paragraphs if words(part) > 3]
+    if not paragraphs:
+        return None
+    improved = " ".join(paragraphs)
+    total = words(improved)
+    if not REVIEW_MIN < total < REVIEW_MAX:
+        return None
+
+    raw_changes = blob.get("changes")
+    if isinstance(raw_changes, list):
+        changes = [clean_text(item) for item in raw_changes]
+    else:
+        changes = [clean_text(item) for item in str(raw_changes or "").split("\n")]
+
+    return {
+        "band": band,
+        "criteria": criteria,
+        "verdict": clean_text(blob.get("verdict")),
+        "improved": paragraphs,
+        "improved_words": total,
+        "changes": [change for change in changes if change][:4],
+    }
+
+
+def review_payload(answer):
+    """Mark one full answer and return it written better. Spends a model call.
+
+    This is the only route that reads text the browser sends.
+    """
+    answer = str(answer or "").strip()
+    count = words(answer)
+    if not REVIEW_MIN < count < REVIEW_MAX:
+        return {
+            "error": "The examiner reads answers of 151 to 339 words; this one has %d."
+                     % count,
+            "code": "length",
+            "min": REVIEW_MIN,
+            "max": REVIEW_MAX,
+        }, 400
+    if len(answer) > 12000:
+        return {"error": "That answer is too long to send.", "code": "length"}, 400
+
+    keys = ready_keys()
+    if not keys:
+        error = no_key_error()
+        return {"error": error.message, "code": error.code}, error.status
+
+    started = time.time()
+    deadline = started + REVIEW_BUDGET
+    primary = resolve_model(PRIMARY_MODEL)
+    models = [primary] + ([FALLBACK_MODEL] if FALLBACK_MODEL != primary else [])
+    failures = []
+
+    for model in models:
+        dead_model = False
+        for entry in rotated(keys):
+            if dead_model or time.time() >= deadline:
+                break
+            try:
+                text = openrouter_chat(review_messages(answer), entry["value"], model,
+                                       max_tokens=REVIEW_TOKENS, deadline=deadline)
+            except MagazineError as error:
+                failures.append(error)
+                if error.code == "daily-limit":
+                    park_key(entry["value"])
+                elif error.code == "rate-limit":
+                    cool_key(entry["value"])
+                elif error.code in ("model-missing", "model-blocked"):
+                    dead_model = True
+                continue
+
+            review = parse_review(text)
+            if review:
+                review.update({
+                    "words": count,
+                    "model": model,
+                    "key": entry["id"],
+                    "seconds": round(time.time() - started, 1),
+                })
+                return review, 200
+            failures.append(MagazineError(
+                "The examiner's reply did not come back in one piece.", 502, "unusable"))
+
+    if failures:
+        priority = ["daily-limit", "rate-limit", "unusable", "privacy-block",
+                    "upstream", "network", "timeout"]
+        failures.sort(key=lambda error: priority.index(error.code)
+                      if error.code in priority else 99)
+        error = failures[0]
+        return {"error": error.message, "code": error.code}, error.status
+    return {"error": "The examiner's desk is quiet. Try again.", "code": "upstream"}, 502
+
+
+# --------------------------------------------------------------------------
 # http
 # --------------------------------------------------------------------------
 
@@ -1720,7 +1910,7 @@ class Handler(ApiHandler, SimpleHTTPRequestHandler):
 
     def do_POST(self):
         path = urllib.parse.urlsplit(self.path).path
-        if path != "/api/magazine":
+        if path not in ("/api/magazine", "/api/review"):
             self.send_json({"error": "Unknown endpoint."}, 404)
             return
         try:
@@ -1728,6 +1918,10 @@ class Handler(ApiHandler, SimpleHTTPRequestHandler):
             body = json.loads(self.rfile.read(length).decode("utf-8", "replace") or "{}")
         except Exception:  # noqa: BLE001
             self.send_json({"error": "Bad request.", "code": "bad-request"}, 400)
+            return
+
+        if path == "/api/review":
+            self.send_json(*review_payload(body.get("text")))
             return
 
         topic_key = str(body.get("topic") or "")
