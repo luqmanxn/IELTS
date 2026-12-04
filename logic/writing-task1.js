@@ -155,7 +155,7 @@
         "Mari's takings hovered between $80,000 and $92,000 until 2004, clearly the highest on the graph. The collapse was quick: income fell to about $63,000 in 2005 and to just over $40,000 by 2008, then stayed at that level for the last two years.",
         "Amandine barely moved for the first six years, holding at around $55,000. Growth began in 2007 and was steep, with earnings almost doubling to $96,000 in 2008 before easing to roughly $105,000 in 2010.",
         "Bolo started lowest, at $20,000, and climbed to just under $40,000 by 2003, where it remained until 2006. It then grew steadily and passed Mari in 2008, closing the period at about $65,000 — still only three fifths of Amandine's figure."
-      ], "192 words");
+      ], "177 words");
 
     const s1 = sample(1, "Three metals, 2014",
       "The graph below shows the average monthly change in the prices of three metals during 2014.",
@@ -169,10 +169,10 @@
       [
         "The line graph shows the average monthly change in the prices of copper, nickel and zinc during 2014, compared with the previous month.",
         "Overall, nickel was by far the most volatile of the three, rising fastest at the start of the year and falling furthest in June. Copper changed least. All three metals recorded a fall in the middle of the year and had recovered by December.",
-        "Nickel rose by 6% in January, the largest increase of any metal that year, and by 4% in February, before easing to 1% in March and April. It declined to 0.5% in May and then dropped sharply to -3% in June, the lowest point on the graph. From July to September it stayed at -1%, fell to -2% in October and finished the year 1% higher.",
-        "Copper followed a much gentler path. Its price change was 2% in January, 1% in February and 0.5% in March and April, then dipped to -0.5% in May and June. It returned to 1% for three months, eased to 0.5% in October and November, and ended at 1.5% in December.",
-        "Zinc began at 1%, peaked at 3% in February and declined gradually to 1% by May. It fell to -1% in June and hovered between 0% and -1% until October, after which it rose to 1.5% in November and 2% in December, the highest final figure of the three."
-      ], "195 words");
+        "Nickel rose by 6% in January, the largest increase of any metal that year, before easing to 1% in March and April. It declined to 0.5% in May and then dropped sharply to -3% in June, the lowest point on the graph. From July to September it stayed at -1%, and finished the year 1% higher.",
+        "Copper was gentler. Its price change was 2% in January, then dipped to -0.5% in May and June. It returned to 1% for three months, eased to 0.5% in October and November, and ended at 1.5% in December.",
+        "Zinc began at 1%, peaked at 3% in February and declined gradually to 1% by May. It fell to -1% in June, hovered there until October, and rose to 2% in December, the highest final figure of the three."
+      ], "200 words");
 
     const s2 = sample(2, "Museum visitors, 2000–2020",
       "The graph below shows the number of visits to three museums in one country between 2000 and 2020.",
@@ -205,8 +205,8 @@
         "Overall, cycling became more common in all three cities, but the gap between them remained wide. Amsterdam had the highest share throughout, while Manchester had the lowest yet the fastest relative growth.",
         "In Amsterdam, 28% of commuter journeys were made by bicycle in 2005, and this figure rose gradually to 36% in 2020. Copenhagen followed a similar pattern from a lower base, climbing from 20% to 31% over the same period.",
         "Manchester began with only 3% of journeys cycled, a share more than six times smaller than Amsterdam's. By 2020 it had reached 12%, which means the proportion had quadrupled, although it was still less than a third of Copenhagen's figure.",
-        "The two European capitals therefore appear to have reached a plateau in the second half of the period, whereas cycling in Manchester was still growing at its fastest rate at the end of the period shown."
-      ], "170 words");
+        "The two European capitals therefore appear to have reached a plateau in the second half of the period, whereas cycling in Manchester was still growing at its fastest rate at the end of the period shown. Cycling remained a minority mode in all three cities."
+      ], "177 words");
 
     const s4 = sample(4, "Rents in three capitals",
       "The graph below shows the average monthly rent for a one-bedroom flat in three capital cities between 2010 and 2024.",
@@ -221,9 +221,9 @@
         "The line graph shows the average monthly rent for a one-bedroom flat in Dublin, Berlin and Lisbon between 2010 and 2024.",
         "Overall, rents rose in all three capitals, and Dublin was the most expensive throughout. The gap between Dublin and the other two cities widened over the period, while Lisbon recorded the fastest relative growth.",
         "In Dublin, a one-bedroom flat cost €900 a month in 2010. The figure climbed steadily to €1,250 by 2018 and reached €1,500 in 2024, an increase of two thirds over fourteen years.",
-        "Berlin and Lisbon started much lower. Rents in Berlin went from €700 to €1,050, a rise of €350, with most of the increase occurring before 2018. Lisbon began at €600, the lowest figure on the graph, but climbed to €1,100, which means its rents almost doubled.",
+        "Berlin and Lisbon started much lower. Rents in Berlin went from €700 to €1,050, a rise of €350, with most of the increase occurring before 2018. Lisbon began at €600, the lowest figure on the graph, but climbed to €1,100, which means its rents almost doubled. Berlin's rise of 50% was smaller than in either of the other two capitals.",
         "By 2024 the difference between Berlin and Lisbon had narrowed to only €50, although both remained several hundred euros a month below Dublin."
-      ], "160 words");
+      ], "170 words");
 
     const s5 = sample(5, "Household electricity use",
       "The graph below shows average annual electricity consumption per household in two countries between 1990 and 2020.",
@@ -238,8 +238,8 @@
         "Overall, consumption in Country A rose for a decade before falling sharply, so that by 2020 it was well below its starting level. Country B moved in the opposite direction, with steady growth that brought it close to Country A by the end of the period.",
         "In 1990 an average household in Country A used 4,800 kWh a year. Demand peaked at 5,600 kWh in 2000, then declined to 5,200 kWh in 2010 and fell further to 3,600 kWh by 2020, a quarter less than thirty years earlier.",
         "Country B began at 2,100 kWh and increased almost every year, reaching 3,400 kWh in 2020. The gap between the two countries therefore shrank from 2,700 kWh in 1990 to just 200 kWh at the end of the period.",
-        "The two lines together suggest that the countries had almost converged by 2020, though for opposite reasons."
-      ], "165 words");
+        "The two lines together suggest that the countries had almost converged by 2020, though for opposite reasons. That convergence is the most striking feature of the graph."
+      ], "178 words");
 
 
     const n0 = sample(7, "An ageing population, 1940–2040",
@@ -257,7 +257,7 @@
         "In 1940, only 5% of Japan's population was 65 or older, against 7% in Sweden and 9% in the USA. The American figure crept up slowly for sixty years, reaching 12% in 2000, while Sweden climbed more steadily to 18% over the same period.",
         "Japan's rise came late and was steep. Its share stayed below 10% until 1980, then almost doubled to 17% by 2000 and reached 29% in 2020, by which point it had passed both other countries. It is expected to be 37% in 2040, roughly one person in three.",
         "Sweden and the USA are projected to age more gently, reaching 23% and 20% respectively — a gap of at least fourteen percentage points below Japan."
-      ], "196 words");
+      ], "192 words");
     return page("Line graph",
       "A line graph tracks values over time, so the report is built around direction: what rose, what fell, when the trend changed, and how the lines compare with each other.",
       [e0, s1, s2, s3, s4, s5, n0],
@@ -283,7 +283,7 @@
         "Reading was overwhelmingly the main activity for the Chinese group, at eight hours a day — double the four hours recorded for Turkish and Brazilian visitors, and three hours more than the Americans managed. Their beach time was correspondingly short, at three hours, the lowest of the four.",
         "Time at the beach rose steadily from four hours for the Americans, through five for the Turkish group, to six for the Brazilians, who were the only nationality to spend longer by the sea than with a book.",
         "Sightseeing was squeezed into a small part of every day. Americans and Turks each gave it three hours, Brazilians two and the Chinese just one."
-      ], "178 words");
+      ], "172 words");
 
     const s1 = sample(1, "Internet access, 2000–2020",
       "The chart below shows the percentage of households with internet access in one European country in 2000, 2010 and 2020.",
@@ -294,9 +294,9 @@
         "The bar chart compares the proportion of households with internet access in a single European country at three points: 2000, 2010 and 2020.",
         "Overall, access rose steadily across the two decades, and the share of homes without a connection fell from well over a third to under one in ten. The largest single increase occurred in the first decade.",
         "In 2000, 62% of households had internet access, which means that 38% did not. Over the following ten years the connected share climbed to 78%, a rise of 16 percentage points, leaving just over a fifth of homes offline.",
-        "The upward trend continued between 2010 and 2020, though more slowly. Access reached 91%, so fewer than one household in ten remained unconnected. Growth in the first decade was therefore almost twice as fast as in the second.",
-        "In short, internet access moved from a service used by most households in 2000 to something close to universal by 2020."
-      ], "160 words");
+        "The upward trend continued between 2010 and 2020, though more slowly. Access reached 91%, so fewer than one household in ten remained unconnected. The second decade added only 13 percentage points, against 16 in the first, so growth was noticeably slower after 2010.",
+        "In short, internet access moved from a service used by most households in 2000 to something close to universal by 2020. A connection had gone from a useful extra to an ordinary expectation."
+      ], "174 words");
 
     const s2 = sample(2, "Housework and childcare",
       "The chart below shows the average number of hours per week that men and women spent on housework and childcare in four countries.",
@@ -312,7 +312,7 @@
         "In Japan, women spent 16 hours a week on housework and childcare, compared with only 3 hours for men — a difference of 13 hours. Italy showed an even larger gap: women reported 20 hours, the highest figure for any group, while men reported 5.",
         "The figures for the United Kingdom were closer, at 15 hours for women and 8 for men. Sweden had the smallest difference of all, with women at 14 hours and men at 10, and Swedish men spent more time on domestic work than men in any other country surveyed.",
         "The chart therefore suggests that the division of domestic work was most equal in Sweden and most unequal in Italy, where women did four times as much as men."
-      ], "175 words");
+      ], "182 words");
 
     const s3 = sample(3, "Why students chose a university",
       "The chart below shows the main reasons why international students chose one particular university, as a percentage of those surveyed.",
@@ -325,8 +325,8 @@
         "Overall, practical considerations outweighed academic ones: location and course reputation together accounted for almost two thirds of responses, while cost and family advice were much less important.",
         "The most common reason, chosen by 38% of students, was that the university was close to home. Course reputation was the second most frequent answer at 27%, which suggests that the quality of teaching mattered to more than a quarter of respondents.",
         "Lower fees were cited by 16%, and 12% said they had followed the advice of family members. The remaining 7% gave other reasons, which were not specified in the survey.",
-        "Taken together, the responses show that a university's academic standing is a strong draw but not the dominant one, since convenience of location alone persuaded more students than reputation did."
-      ], "160 words");
+        "Taken together, the responses show that a university's academic standing is a strong draw but not the dominant one, since convenience of location alone persuaded more students than reputation did. Location was also the only reason chosen by more than a third of the sample, and no other single answer reached one in five."
+      ], "174 words");
 
     const s4 = sample(4, "Recycling in five countries",
       "The chart below shows the percentage of household waste that was recycled in five countries in 2023.",
@@ -340,7 +340,7 @@
         "Germany had the highest rate at 67%, followed by Austria at 62% and South Korea at 60%. The difference between these three was small: only seven percentage points separated the leader from the third-placed country.",
         "Recycling in the United Kingdom reached 44%, a full 23 points below Germany, which means that more than half of British household waste still went to landfill or incineration. Turkey had the lowest rate by a wide margin, at 12%, or roughly one eighth of all waste.",
         "The chart shows that Germany recycled more than five times as much of its waste as Turkey, and that even a relatively wealthy economy such as the United Kingdom was closer to the bottom of the group than to the top."
-      ], "160 words");
+      ], "176 words");
 
     const s5 = sample(5, "Bus and car journeys",
       "The chart below shows the number of journeys made by bus and by car in four cities in 2024.",
@@ -355,8 +355,8 @@
         "Overall, the car was used more than the bus in every city. The difference was smallest in Amsterdam and Copenhagen and largest in Leeds, where bus travel was comparatively rare.",
         "Amsterdam recorded 120 million bus journeys and 210 million car journeys, the highest bus figure of the four cities and a ratio of almost two to one. Copenhagen showed a similar pattern at 95 million and 180 million respectively.",
         "The two British cities relied far more heavily on cars. Manchester saw 140 million bus journeys against 320 million by car, while Leeds had only 80 million bus journeys and 260 million car journeys, a difference of 180 million.",
-        "Although Manchester had more bus journeys than any city except Amsterdam, it also had the highest car use, which suggests that total travel was simply greater there rather than that buses had gained a larger share."
-      ], "170 words");
+        "Although Manchester had more bus journeys than any city except Amsterdam, it also had the highest car use, which suggests that total travel was simply greater there rather than that buses had gained a larger share. In no city did the bus carry more journeys than the car."
+      ], "178 words");
 
 
     const n0 = sample(7, "Spending on six consumer goods",
@@ -374,8 +374,8 @@
         "Overall, Britain and France spent the most across the six categories, and Germany the least. Spending was fairly even between the products, with no single item dominating in any country.",
         "Britain's highest outlay was on personal stereos, at £185,000, followed by toys at £180,000 and perfumes at £175,000. France spent most on photographic film, £175,000, and matched Britain on toys, while its smallest figure was for tennis racquets at £150,000.",
         "Italy's spending sat between the two extremes in every category, ranging from £145,000 for CDs to £160,000 for toys. Germany bought fewer personal stereos and tennis racquets than its neighbours, at £150,000 and £140,000 respectively, which were the two lowest figures in the chart.",
-        "The totals therefore differ by only about £115,000 between the biggest and smallest spenders, which suggests that all four markets were of a similar size."
-      ], "178 words");
+        "The totals therefore differ by only about £115,000 between the biggest and smallest spenders, which suggests that all four markets were of a similar size. In every country the gap between the highest and lowest category was under £35,000."
+      ], "173 words");
     return page("Bar chart",
       "Bars invite comparison rather than movement. The report should rank the categories, give the exact figures for the leaders and the outliers, and say what the gap between them is.",
       [e0, s1, s2, s3, s4, s5, n0],
@@ -401,7 +401,7 @@
         "In 2015 fossil fuels supplied 64% of capacity, nearly two thirds and far more than any other source. By 2040 this is expected to fall to 44% — still the biggest share, but twenty percentage points lower. Other renewables, the second largest source, slip slightly from 23% to 21%.",
         "The sharpest change is solar, which rises from just 2% to 18%, nine times its original share, while wind grows from 5% to 12%. Nuclear is the only source expected to shrink, edging down from 6% to 5%.",
         "Because total capacity is rising at the same time, these percentages understate the growth in real terms: 18% of a much larger total would leave solar capacity roughly fifteen times its 2015 level."
-      ], "186 words");
+      ], "183 words");
 
     const s1 = sample(1, "Household spending, 2024",
       "The pie chart below shows how an average household in one country divided its monthly spending in 2024.",
@@ -411,10 +411,10 @@
       [
         "The pie chart shows how an average household in one country divided its monthly spending in 2024.",
         "Overall, housing took the largest share by a clear margin, while transport and other costs accounted for the smallest portions.",
-        "Housing alone consumed 42% of the monthly budget, which is more than food and transport combined. Food was the second largest category at 24%, or roughly a quarter of all spending.",
-        "Transport followed with 18%, a figure close to but slightly below that of food. The remaining 16% covered everything else, including clothing, health and leisure.",
-        "Taken together, the three essential categories — housing, food and transport — absorbed 84% of household spending, leaving only a small fraction for discretionary items and saving."
-      ], "150 words");
+        "Housing alone consumed 42% of the monthly budget, which is more than food and transport combined. Rent or mortgage payments made up most of that figure, although the chart does not separate the two. Food was the second largest category at 24%, or roughly a quarter of all spending.",
+        "Housing cost almost twice as much as food, the next largest category. Transport followed with 18%, a figure close to but slightly below that of food. The remaining 16% covered everything else, including clothing, health and leisure.",
+        "Taken together, the three essential categories — housing, food and transport — absorbed 84% of household spending, and discretionary items had to fit inside the final sixth of the budget. Only about a sixth of the monthly total went on anything that could be cut back without difficulty."
+      ], "171 words");
 
     const s2 = sample(2, "Electricity sources, 2000 and 2020",
       "The pie charts below show the sources of electricity generated in one country in 2000 and in 2020.",
@@ -427,8 +427,8 @@
         "Overall, the country became far less dependent on coal and generated a much larger share of its electricity from renewables, while the contribution of gas and nuclear changed relatively little.",
         "In 2000, coal supplied just over half of all electricity at 52%, and gas accounted for a further 24%. Nuclear provided 15% and renewables only 9%, which made them the smallest source by a wide margin.",
         "By 2020 the picture had changed considerably. Coal had fallen to 28%, a drop of 24 percentage points, and renewables had risen to the same figure, more than tripling their share. Gas became the largest single source at 30%, while nuclear remained almost unchanged at 14%.",
-        "The charts therefore show a clear shift away from coal towards renewable generation, with gas replacing part of the gap left by coal rather than renewables doing so alone."
-      ], "170 words");
+        "The charts therefore show a clear shift away from coal towards renewable generation, with gas replacing part of the gap left by coal rather than renewables doing so alone. Gas was the only source that both rose and moved up the ranking."
+      ], "172 words");
 
     const s3 = sample(3, "Where people get their news",
       "The pie charts below show the main sources of news for adults in one country in 2005 and 2025.",
@@ -441,8 +441,8 @@
         "Overall, online sources replaced television and newspapers as the dominant source of news, while radio declined to the smallest share.",
         "In 2005, television was by far the most important source, used by 48% of adults, and newspapers accounted for a further 32%. Radio reached 12%, and online news was used by only 8% of the population.",
         "Twenty years later the order had been reversed. Online sources were the main source for 55% of adults, an increase of 47 percentage points, while television had fallen to 25% and newspapers to 12%. Radio dropped to 8%.",
-        "In 2005, television and newspapers together supplied 80% of news; by 2025 that combined share had fallen to 37%, which shows how completely digital sources had taken over."
-      ], "165 words");
+        "In 2005, television and newspapers together supplied 80% of news; by 2025 that combined share had fallen to 37%, which shows how completely digital sources had taken over. Newspapers lost 20 percentage points, slightly less than the 23 given up by television, and radio, the smallest source in 2025, shrank by a third. That is a near-total reversal in twenty years."
+      ], "175 words");
 
     const s4 = sample(4, "Household water use",
       "The pie chart below shows how an average household in one country used water in 2023.",
@@ -454,9 +454,9 @@
         "The pie chart shows how an average household in one country used water in 2023, expressed as a share of total consumption.",
         "Overall, washing accounted for the largest part of household consumption, while the garden and kitchen took the smallest shares.",
         "Showers and baths alone used 34% of the water, more than a third, and laundry added a further 18%. Together the two washing uses therefore consumed just over half of all household water.",
-        "Toilets took 24%, almost a quarter of consumption, although this water does not need to be drinkable. The kitchen accounted for 14% and gardening for only 10%, the smallest category in the chart.",
-        "The figures suggest that the greatest savings would come from shorter showers and fuller washing loads, since these two activities together account for more water than everything else in the home."
-      ], "150 words");
+        "Toilets took 24%, almost a quarter of consumption, although this water does not need to be drinkable. The kitchen accounted for 14% and gardening for only 10%, the smallest category in the chart. Toilets and laundry came to 42% between them, less than washing but more than the kitchen and garden combined.",
+        "The figures suggest that the greatest savings would come from shorter showers and fuller washing loads, since these two activities together account for more water than everything else in the home. Showers and baths remained the largest single category, and laundry on its own, at 18%, used slightly more than the kitchen."
+      ], "178 words");
 
     const s5 = sample(5, "How people pay",
       "The pie charts below show how people in one country paid for goods and services in 2015 and in 2025.",
@@ -469,8 +469,8 @@
         "Overall, cash lost its position as the most common method, while mobile payments grew from a minor option to almost match cards.",
         "In 2015, cash was used for 46% of payments and cards for 42%, so the two traditional methods together accounted for almost nine in ten transactions. Mobile payment was used for only 8%, and other methods, such as bank transfers, for 4%.",
         "By 2025 the order had changed. Cards remained the leading method at 40%, but mobile payments had risen to 38%, an increase of 30 percentage points. Cash fell to 18%, less than half its earlier share, and other methods stayed unchanged at 4%.",
-        "The charts therefore show a shift from notes and coins to the phone, with cards holding their ground but no longer dominating."
-      ], "165 words");
+        "The charts therefore show a shift from notes and coins to the phone, with cards holding their ground but no longer dominating. Cash and cards together fell from 88% to 58%, and mobile payments rose almost fivefold. Cards lost only two percentage points, so the growth came almost entirely out of cash."
+      ], "182 words");
 
 
     const n0 = sample(7, "Electricity in Germany and France",
@@ -484,8 +484,8 @@
         "Overall, the two countries relied on very different fuels. France produced three quarters of its electricity from nuclear power, while Germany depended mainly on thermal stations, with nuclear and renewables sharing the rest.",
         "In Germany, thermal power such as coal and gas supplied 60% of all electricity, far more than any other source, and nuclear contributed a further 23%. Renewables made up the remaining 17%.",
         "France's pattern was almost the reverse. Nuclear accounted for 75% of generation, so thermal stations provided only 10%, the same share as renewables. Hydro added a further 5%, giving France a small but measurable source that Germany did not report.",
-        "Taken together, the charts show two wealthy economies that had solved the same problem in opposite ways: one through nuclear capacity built in the 1970s and 1980s, the other through fossil fuel stations it was only beginning to replace."
-      ], "172 words");
+        "Taken together, the charts show two wealthy economies that had solved the same problem in opposite ways: one through nuclear capacity built in the 1970s and 1980s, the other through fossil fuel stations it was only beginning to replace. Renewables were the one source on which Germany led, at 17% against 10%."
+      ], "174 words");
     return page("Pie chart",
       "A pie shows shares of a whole. The language is about proportions — a fifth, just under a quarter, the largest share — and every category can be described relative to the others.",
       [e0, s1, s2, s3, s4, s5, n0],
@@ -511,7 +511,7 @@
         "Europe's rate was 98.8%, with men at 99.2% and women at 98.5% — a difference of less than one point. The Americas (93.6%) and Oceania (93.4%) were close behind and almost equally balanced, men being ahead by fewer than two points in both.",
         "Africa stood at 62.5%, less than two thirds of Europe's figure. Only 53.9% of African women were literate, against 71.6% of men, a gap of nearly eighteen points. Asia's overall rate of 79.3% concealed a similar divide: 85.9% of men could read and write, but only 72.5% of women, more than thirteen points apart.",
         "Worldwide, 82.2% of adults were literate — 87.2% of men and 77.3% of women — which places the global average between the Asian and American figures."
-      ], "188 words");
+      ], "185 words");
 
     const s1 = sample(1, "Six underground railway systems",
       "The table below gives information about the underground railway systems in six cities.",
@@ -529,7 +529,7 @@
         "London's system, opened in 1863, was the first of the six. It covers 394 km and carries 775 million passengers a year. Paris followed in 1900 with a route of only 199 km, yet it serves 1,191 million people annually, more than 400 million more than London.",
         "Tokyo, opened in 1927, has just 155 km of track — less than half London's — but it is used 1,927 million times a year, the highest figure in the table and more than twelve times the number in Washington DC.",
         "The three newer systems operate on a different scale. Washington DC (1976) has 126 km of route and 144 million passengers, while Kyoto (1981) has only 11 km and 45 million. Los Angeles, opened in 2001, covers 28 km and carries 50 million."
-      ], "186 words");
+      ], "197 words");
 
     const s2 = sample(2, "Household budgets in five countries",
       "The table below shows the percentage of household income spent on four categories in five countries in 2024.",
@@ -547,8 +547,8 @@
         "Overall, food took the largest share in Nigeria and Brazil, whereas housing dominated in the United Kingdom, and households in Germany and Japan spent the largest proportion on other goods and services.",
         "In Nigeria, 45% of household income went on food, the highest figure in the table, while housing accounted for only 20%. Brazil showed a similar pattern but less extreme, with 30% spent on food and 28% on housing.",
         "The United Kingdom recorded the highest housing share at 32%, roughly twice the level in Nigeria, and the lowest food share at 16%. Germany and Japan both kept housing and food below 30% and allocated over 37% to other categories.",
-        "Transport costs were remarkably consistent, ranging only from 14% in Japan to 20% in Nigeria, which suggests that this is the least variable item in a household budget."
-      ], "165 words");
+        "Transport costs were remarkably consistent, ranging only from 14% in Japan to 20% in Nigeria, which suggests that this is the least variable item in a household budget. Japan and Germany were also the only two countries in which no single category exceeded 41%."
+      ], "174 words");
 
     const s3 = sample(3, "International tourism",
       "The table below shows the number of international tourist arrivals and tourism receipts in five countries in 2019 and 2023.",
@@ -566,8 +566,8 @@
         "Overall, France received the most visitors in both years, but Spain earned the most from tourism. Receipts fell in Thailand and Italy, while France and Spain recovered beyond their 2019 levels.",
         "France attracted 90 million arrivals in 2019 and 100 million in 2023, the only country in the table to reach nine figures, and its receipts rose from $63.5 billion to $68 billion. Spain welcomed slightly fewer visitors, 85.1 million, yet earned more from them, at $89 billion.",
         "Thailand experienced the sharpest decline: arrivals dropped from 39.9 million to 28.1 million and receipts almost halved, from $60.5 billion to $33 billion. Italy also recorded fewer visitors in 2023, although its receipts rose slightly.",
-        "Egypt remained the smallest destination in the table, with fewer than 15 million arrivals and receipts of around $14 billion, but unlike Thailand it recorded modest growth in both measures."
-      ], "165 words");
+        "Egypt remained the smallest destination in the table, with fewer than 15 million arrivals and receipts of around $14 billion, but unlike Thailand it recorded modest growth in both measures. It was the only country whose receipts stayed below $15 billion in both years."
+      ], "178 words");
 
     const s4 = sample(4, "Pay and hours by occupation",
       "The table below gives information about pay and working conditions in five occupations in one country in 2024.",
@@ -585,8 +585,8 @@
         "Overall, software developers earned the most and chefs the least, and the occupation with the longest week did not have the highest pay. Holiday entitlement varied far more than working hours.",
         "Software developers received an average salary of €68,000 for a 40-hour week and five weeks of paid holiday. Secondary teachers earned €20,000 less but worked one hour fewer each week and had twelve weeks of holiday, more than twice the entitlement of any other group.",
         "Nurses earned €45,000 for 38 hours, the shortest week in the table, and received six weeks of holiday. Bus drivers earned €36,000 for 42 hours, while chefs worked the longest week at 48 hours yet earned the lowest salary, €32,000.",
-        "The figures show that pay was not closely linked to hours worked: a chef worked eight hours more each week than a nurse and earned almost a third less."
-      ], "165 words");
+        "The figures show that pay was not closely linked to hours worked: a chef worked eight hours more each week than a nurse and earned almost a third less. Holiday was the one measure on which a single occupation led by a wide margin."
+      ], "181 words");
 
     const s5 = sample(5, "Cinema around the world",
       "The table below shows cinema admissions, average ticket prices and the number of screens in five countries in 2023.",
@@ -605,7 +605,7 @@
         "China recorded 1,180 million admissions and operated 82,000 screens, twice the American total. India sold 980 million tickets with only 9,500 screens, which means each screen served roughly a hundred times as many admissions as a screen in China.",
         "The United States attracted 820 million admissions at an average of $10.80, the highest ticket price in the table and almost six times the Indian figure. France sold 180 million tickets for $7.40 each, and Nigeria only 12 million, despite prices lower than those in France.",
         "The data therefore suggests that the size of the audience is driven by population and cinema density rather than by ticket price alone."
-      ], "170 words");
+      ], "174 words");
 
 
     const n0 = sample(7, "Poverty by family type",
@@ -626,7 +626,7 @@
         "One in five people in a sole-parent family — 21% — lived in poverty, more than five times the rate for aged couples, at 4%. Single aged people and couples without children sat in between, at 6% and 7% respectively.",
         "The picture changes when numbers rather than rates are compared. Couples with children made up 933,000 of the 1,837,000 people in poverty, slightly more than half the total, although their rate was only 12%. Sole-parent families, despite the highest rate, contained 232,000 people, an eighth of the total.",
         "Across all households the poverty rate was 11%, which means roughly one person in nine was living below the poverty line at the time of the survey."
-      ], "176 words");
+      ], "170 words");
     return page("Table",
       "A table gives several categories and several measures at once. The skill is selection: find the highest, the lowest and the one exception, then group the rest so the report reads as prose rather than a list of cells.",
       [e0, s1, s2, s3, s4, s5, n0],
@@ -650,8 +650,8 @@
         "Overall, the process consists of six main stages, beginning with the extraction of water from a natural source and ending with delivery to shops.",
         "First, water is taken from a spring or municipal supply and passed through a sand filter, which removes particles and sediment. In the second stage, the water is treated to adjust its mineral content, and the balance of salts is checked before it moves on.",
         "It is then sterilised with ultraviolet light, a step designed to eliminate bacteria without changing the taste. After that, the water is filled into bottles, which are sealed and labelled automatically.",
-        "Finally, the bottles are packed into crates and transported by lorry to warehouses and retail outlets. Apart from the quality checks, almost every stage is carried out by machine, and the water is never exposed to the air once sterilisation has taken place."
-      ], "155 words");
+        "Finally, the bottles are packed into crates and transported by lorry to warehouses and retail outlets. Apart from the quality checks, almost every stage is carried out by machine, and the water is never exposed to the air once sterilisation has taken place. Labels are applied mechanically after sealing, and the filled crates are stacked by the same equipment."
+      ], "171 words");
 
     const s2 = sample(2, "How bees make honey",
       "The diagram below illustrates how bees produce honey.",
@@ -663,8 +663,8 @@
         "Overall, the process involves seven stages, beginning with the construction of a hive and ending when the water in the nectar has evaporated and honey is ready to be collected.",
         "First, the bees build a hive, which consists of many individual cells made of wax. They then leave the hive in search of suitable flowers, from which they collect a sweet liquid called nectar.",
         "Once the nectar has been carried back, it is placed into the cells of the hive. At this point the bees fan the filled cells with their wings, which cools the liquid and allows the water content to evaporate.",
-        "When enough water has been removed, the nectar thickens and becomes honey, which can then be collected and used. No heat or machinery is involved at any stage: the entire process depends on the bees' own activity."
-      ], "160 words");
+        "When enough water has been removed, the nectar thickens and becomes honey, which can then be collected and used. The fanning stage takes longest, because the nectar must lose most of its water before it thickens into honey. Only then are the cells sealed. No heat or machinery is involved at any stage: the entire process depends on the bees' own activity."
+      ], "175 words");
 
     const s3 = sample(3, "Recycling glass bottles",
       "The diagram below shows the process by which glass bottles are recycled.",
@@ -676,8 +676,8 @@
         "Overall, the process has six stages, from collection at people's homes to the production of new bottles that are filled and sent to shops.",
         "First, empty bottles are collected from households and taken to a recycling plant, where they are sorted by colour, since green, brown and clear glass cannot be melted together. The sorted glass is then washed to remove labels and food residue and crushed into small pieces known as cullet.",
         "The cullet is fed into a furnace and melted at a temperature of about 1,500°C. The molten glass is then moulded into new bottles, which are cooled, filled and distributed to retailers.",
-        "Because crushed glass melts at a lower temperature than raw materials, recycling saves energy as well as reducing the amount of waste sent to landfill."
-      ], "155 words");
+        "Sorting is the only stage that requires a judgement, since the colour of the glass decides what it can become. Each stage reduces the glass further: whole bottles become fragments, and fragments become new bottles. Because crushed glass melts at a lower temperature than raw materials, recycling saves energy as well as reducing the amount of waste sent to landfill."
+      ], "177 words");
 
     const s4 = sample(4, "Olive oil",
       "The diagram below shows the stages by which olive oil is produced.",
@@ -689,8 +689,8 @@
         "Overall, the process has six stages, from harvesting the fruit to bottling the finished oil. Most of the work is mechanical, and no chemicals are added at any point.",
         "First, the olives are harvested, either by hand or with a machine that shakes the branches. The fruit is then taken to a mill, where leaves and twigs are removed before the olives are washed in cold water.",
         "Next, the olives are crushed into a thick paste, stones included. This paste is spread onto mats and pressed, and the oil that runs out is collected in containers below.",
-        "Finally, the oil is filtered to remove any remaining pieces of pulp and bottled for sale. Because the olives are pressed cold and nothing is added, the whole process takes place within a day or two of picking, and the quality of the oil depends on how quickly the fruit is handled."
-      ], "155 words");
+        "Finally, the oil is filtered to remove any remaining pieces of pulp and bottled for sale. Because the olives are pressed cold and nothing is added, the oil is never heated at any point. Pressing is the only step that produces the oil; everything before it prepares the fruit for that moment. The whole process takes place within a day or two of picking, and the quality of the oil depends on how quickly the fruit is handled."
+      ], "186 words");
 
     const s5 = sample(5, "Hydroelectric power",
       "The diagram below shows how a hydroelectric power station generates electricity.",
@@ -702,8 +702,8 @@
         "Overall, the process converts the movement of stored water into electrical power in six stages, with no fuel burned at any point.",
         "Water is first held in a reservoir behind a dam, usually in a valley above the station. When electricity is needed, the water is released and flows down a tunnel under great pressure.",
         "At the bottom of the tunnel, the moving water turns a turbine. The turbine is connected by a shaft to a generator, so as it spins it drives the generator and produces electricity.",
-        "The current then passes through a transformer, which raises the voltage so that it can travel long distances, and from there it is sent into the national grid. The water continues into a river below the station and returns to the natural water cycle, which means the same water can be stored and used again."
-      ], "160 words");
+        "The current then passes through a transformer, which raises the voltage so that it can travel long distances, and from there it is sent into the national grid. The water continues into a river below the station and returns to the natural water cycle, which means the same water can be stored and used again. Because it is returned rather than consumed, one reservoir can supply power for decades, and the station burns no fuel at all."
+      ], "175 words");
 
 
     const n1 = sample(6, "How chocolate is made",
@@ -717,7 +717,7 @@
         "First, cocoa pods are cut from the trees by hand. The beans inside are removed and left in heaps to ferment, which develops their flavour, and are then spread out to dry in the sun.",
         "After drying, the beans go to a factory, where they are roasted. The shells are removed and the beans are ground into a thick paste. This paste is pressed until the fat, known as cocoa butter, separates from the solid cocoa powder.",
         "In the final stage the butter and powder are mixed with sugar and milk, and the mixture is moulded into bars and wrapped. Apart from harvesting, every stage is done by machine, and the whole process from pod to bar takes several weeks, most of which is spent fermenting and drying."
-      ], "178 words");
+      ], "177 words");
 
     const n2 = sample(7, "Milk and dairy products",
       "The diagram below shows the stages by which milk is produced and processed for sale.",
@@ -730,7 +730,7 @@
         "The process starts when the cows are milked twice a day. The milk is cooled immediately and stored in refrigerated tanks until a tanker collects it and takes it to the plant, where samples are tested.",
         "At the plant the milk is pasteurised by being heated to about 72°C, which kills bacteria without spoiling the taste. It is then separated into cream and skimmed milk. The milk that remains is homogenised, so that the fat does not settle, and bottled for delivery to shops.",
         "The cream, meanwhile, is not wasted: it is churned into butter or used to make cheese, which is sold alongside the milk. Temperature control matters at every point after milking, and the whole cycle from farm to shelf takes about two days."
-      ], "180 words");
+      ], "184 words");
     return page("Process",
       "A process diagram is described in the passive voice and in sequence: first, then, after that, finally. There is no trend language here — what matters is every stage, in order, with the right verbs.",
       [s1, s2, s3, s4, s5, n1, n2],
@@ -753,9 +753,9 @@
       [
         "The two maps show how the city of Nelson has changed between 2000 and the present day.",
         "Overall, Nelson has become a busier and more developed city. The centre has stayed in the same place, but land that was open or wooded in 2000 has been built on, and the city now has a tram line, student housing and a pedestrianised route to the port.",
-        "In the north, the university remains on the same site. A hall of residence has been added to the west of it, and the trees to the east have made way for a shopping centre. The old station on the western edge of the city has gone; a new one now stands just south of the university, with a tram line running from it into the city centre.",
-        "Around the centre, the market on the west side has been replaced by a shop, while a covered market has been built to the east, and a bicycle hire scheme now operates in the centre itself. South of this, the road down to the port, once open to cars, is for pedestrians only, and the port area has gained a restaurant in the south-west and bars and clubs in the south-east."
-      ], "203 words");
+        "In the north, the university remains on the same site. A hall of residence has been added to the west of it, and the trees to the east have made way for a shopping centre. The old station on the western edge of the city has gone; a new one now stands just south of the university.",
+        "The market on the west side of the centre has been replaced by a shop, and a covered market has been built to the east. South of this, the road down to the port, once open to cars, is for pedestrians only, and the port area has gained a restaurant in the south-west and bars and clubs in the south-east."
+      ], "182 words");
 
     const s1 = sample(1, "A coastal village, 1995 and today",
       "The maps below show a coastal village in 1995 and the present day.",
@@ -767,8 +767,8 @@
         "Overall, the village has grown considerably, with land that was once farmland now occupied by housing, tourism facilities and a new road.",
         "In 1995, the settlement consisted of a small cluster of houses inland, a fishing harbour on the northern coast and a single road running east to west. The southern side of the village was farmland, and the beach was reached only by a footpath.",
         "Today the housing has expanded southwards across the former farmland. The harbour has been enlarged and now includes a marina for leisure boats, while a hotel and car park have been built on the land behind the beach.",
-        "The old footpath has been widened into a paved promenade, and the road now carries far more traffic. The main change, therefore, is a shift from a fishing economy to one based on tourism and commuter housing."
-      ], "165 words");
+        "The old footpath has been widened into a paved promenade, and the road now carries far more traffic. The harbour occupies the same site, though it now holds far more boats, and no trace of the original footpath remains. The main change, therefore, is a shift from a fishing economy to one based on tourism and commuter housing."
+      ], "178 words");
 
     const s2 = sample(2, "Pacific Railway Station",
       "The maps below show Pacific Railway Station in 1998 and now.",
@@ -780,8 +780,8 @@
         "Overall, the station has been substantially expanded: it now has more platforms and a wider range of shops and food outlets, while the toilets have disappeared.",
         "In 1998, the station had four platforms and a single ticket office, which occupied the western side of the site. A café stood below the ticket office, and there was one shop and a separate block of toilets beside the platforms.",
         "Today the number of platforms has risen to seven and the ticket office has been extended, taking up more of the western side. The café remains in roughly the same position, but the toilets have been removed to make space for a supermarket.",
-        "A restaurant has been built between the old and new platforms, and there are now two shops next to it, replacing the single shop that existed in 1998. The station therefore serves far more passengers than it did, with food and retail space to match."
-      ], "170 words");
+        "A restaurant has been built between the old and new platforms, and there are now two shops next to it, replacing the single shop that existed in 1998. The station therefore serves far more passengers than it did, with food and retail space to match. Only the café has kept its position unchanged."
+      ], "176 words");
 
     const s3 = sample(3, "An island, 1990 and today",
       "The maps below show an island in 1990 and the present day.",
@@ -793,8 +793,8 @@
         "Overall, the island has been transformed from a quiet fishing community into a tourist destination, with most of its forest replaced by hotels, a resort and leisure facilities.",
         "In 1990, the island had a small fishing village in the south-west, served by a pier, and a large area of forest covering the north and centre. The beach in the south-east was undeveloped, and there were no roads.",
         "Today an airport has been built in the north-west, and hotels now occupy much of the northern side that was once forest. A marina has replaced the pier, while a resort and a golf course have been constructed in the centre of the island.",
-        "The beach has been retained but is now reached by a road that runs across the island, connecting the airport, hotels and marina. The main change is therefore economic: fishing has given way to tourism, and the natural landscape has been largely built over."
-      ], "165 words");
+        "The beach has been retained but is now reached by a road that runs across the island, connecting the airport, hotels and marina. The main change is therefore economic: fishing has given way to tourism, and the natural vegetation has been largely built over."
+      ], "170 words");
 
     const s4 = sample(4, "A town centre, 1980 and today",
       "The maps below show the centre of a town in 1980 and in the present day.",
@@ -807,7 +807,7 @@
         "In 1980 the northern side of the main road was occupied by a market hall, the town hall and a large open car park. South of the road stood the library, a row of houses and the church, and the area was mainly used by local residents.",
         "Today the market hall has been replaced by a shopping centre, and offices now stand where the car park used to be. The town hall has not changed. Across the road, the library and the church are still in place, but the houses have been converted into cafés on the ground floor with flats above.",
         "The main change, therefore, is a shift from a market town serving its own residents to a centre used by shoppers, office workers and visitors from the surrounding area."
-      ], "170 words");
+      ], "185 words");
 
     const s5 = sample(5, "A university campus",
       "The maps below show a university campus in 2000 and in the present day.",
@@ -820,7 +820,7 @@
         "In 2000 the campus was small and open. The main hall stood in the north-west corner, with the library beside it and a sports field to the east. The south of the site contained a car park and a single block of lecture rooms, and there was open ground between the buildings.",
         "Today the layout is much denser. The library has been extended northwards, and a sports centre has been built where the field used to be. The old lecture rooms have been replaced by science laboratories, student housing now occupies the former car park, and a new car park has been laid out on the eastern edge of the site.",
         "Only the main hall is unchanged. The campus has therefore grown from a small teaching site into a self-contained one with laboratories, halls of residence and indoor sport."
-      ], "175 words");
+      ], "185 words");
 
 
     const n0 = sample(7, "Felixstone, 1967 and 2001",
@@ -834,7 +834,7 @@
         "In 1967, most of the land north of the main road was farmland, with a hotel on the coast to the south-west and a row of shops along the seafront. A pier stood at the eastern end of the beach, and a small harbour lay just beyond it.",
         "By 2001 the farmland had gone and a golf course occupied the whole northern side, reached by a new road from the town centre. The shops remained, but several had become restaurants and cafés. The pier was still in place, yet the harbour had been enlarged into a marina with moorings for pleasure boats.",
         "The most striking addition was a group of apartment blocks and a large car park on the land behind the beach, built to serve the visitors the marina and golf course were expected to attract."
-      ], "185 words");
+      ], "190 words");
     return page("Map",
       "Map tasks compare two points in time. The report describes what has been added, removed, replaced or extended, using the passive voice and clear location language: to the north, along the coast, behind the harbour.",
       [e0, s1, s2, s3, s4, s5, n0],
@@ -860,7 +860,7 @@
         "Private cars account for 45% of preferences and the light rail transit (LRT) for 35%, so the two together make up four fifths of those surveyed. Buses and taxis are far behind, with 10% each.",
         "The table suggests that a car is used for more than one purpose, since the percentages total well over 100. Commuting is the most common reason, named by 55% of drivers, followed by business travel at 45% and taking children to school at 40%. Shopping and leisure are mentioned by only 15% each.",
         "Read together, the two visuals point the same way: the car is valued above all as a way of getting to work, which is also the journey that public transport is best placed to replace."
-      ], "171 words");
+      ], "181 words");
 
     const s1 = sample(1, "Four towns and their age profile",
       "The bar chart shows the population of four towns in 2010 and 2024, and the pie chart shows the age profile of residents in 2024.",
@@ -874,8 +874,8 @@
         "Overall, all four towns grew over the period, and in each one the largest age group was people of working age.",
         "Riverside was the most populous town in both years, rising from 48,000 to 62,000 residents. Hillcrest grew more slowly, from 35,000 to 41,000, while Laketon almost doubled, from 18,000 to 34,000. Meadowbank remained the smallest, although its population increased from 12,000 to 19,000.",
         "The pie chart shows that 54% of residents across the four towns were aged 20–64, while children under 20 made up 24% and people aged 65 and over accounted for 22%. The proportion of older residents is therefore almost as large as the proportion of children.",
-        "Taken together, the charts suggest that the towns are expanding while retaining a predominantly working-age population."
-      ], "165 words");
+        "Laketon's growth rate, at almost 90%, was far the highest of the four, and Meadowbank's 58% was the second fastest. Taken together, the charts suggest that the towns are expanding while retaining a predominantly working-age population."
+      ], "172 words");
 
     const s2 = sample(2, "Income and spending",
       "The bar chart shows average annual household income in four regions in 2023, and the pie chart shows how an average household in the highest-income region spent that income.",
@@ -889,8 +889,8 @@
         "Overall, income was highest in the South and lowest in the North, and housing absorbed the largest single share of spending in the South.",
         "The South recorded an average income of $51,000, followed by the Coast at $46,000 and Central at $44,000. The North was the poorest region, at $38,000, which is a quarter less than the South.",
         "In the South, housing accounted for 34% of income, more than food and transport combined at 32%. Food took 18% and leisure 16%, while transport was the smallest named category at 14%. The remaining 18% covered other expenses such as clothing, health and savings.",
-        "The pie chart therefore shows that even in the wealthiest region, more than a third of income went on housing, leaving relatively little for discretionary spending."
-      ], "170 words");
+        "The Coast and Central regions were close enough to be almost indistinguishable. The pie chart therefore shows that even in the wealthiest region, more than a third of income went on housing, leaving relatively little for discretionary spending."
+      ], "171 words");
 
     const s3 = sample(3, "Car ownership and commuting",
       "The line graph shows car ownership per 1,000 people in two countries between 2000 and 2020, and the bar chart shows how people in Country A travel to work today.",
@@ -911,7 +911,7 @@
         "In Country A, ownership increased from 350 cars per 1,000 people in 2000 to 520 in 2020, a rise of almost 50%. Country B started much lower at 120 and grew more quickly in relative terms, reaching 310 by 2020, although it remained well behind Country A.",
         "The bar chart shows that 58% of workers in Country A drive to work, while public transport accounts for 31% — 19% by bus and 12% by train. Cycling and walking together make up only 11%.",
         "Taken together, the charts indicate that although car use in Country A has grown steadily, public transport still carries nearly a third of commuters, which suggests that further increases in ownership may not translate directly into more driving."
-      ], "170 words");
+      ], "180 words");
 
     const s4 = sample(4, "Library visits and reasons",
       "The bar chart shows the number of visits to one public library in four years, and the pie chart shows why people visited in 2024.",
@@ -926,7 +926,7 @@
         "The library received 1.2 million visits in 2010 and 1.6 million in 2015, an increase of a third. Numbers dropped to 1.1 million in 2020, the lowest figure shown, before rising sharply to 1.9 million in 2024, more than half as many again as in 2015.",
         "In 2024, borrowing books was the main reason for a visit, given by 46% of users. A further 28% came to study or work in the building, which means that almost three quarters of visits did not involve an event. Events accounted for 14% and internet access for 12%.",
         "Taken together, the charts suggest that the library has recovered strongly since 2020 while remaining, above all, a place to borrow books and to sit and work."
-      ], "175 words");
+      ], "182 words");
 
     const s5 = sample(5, "Unemployment and work patterns",
       "The line graph shows the unemployment rate in two countries between 2005 and 2025, and the pie chart shows how workers in Country A were employed in 2025.",
@@ -945,7 +945,7 @@
         "In Country A the rate stood at 5.2% in 2005, peaked at 8.4% in 2010 and then declined to 4.0% by 2025. Country B began at 9.1%, reached 11.6% in 2010 and fell to 6.4% at the end of the period, a drop of more than five percentage points.",
         "The pie chart shows that 62% of workers in Country A were employed full-time in 2025, while 24% worked part-time and 14% were self-employed. Part-time and self-employed work together accounted for more than a third of the workforce.",
         "Taken together, the charts indicate that the fall in unemployment in Country A coincided with a labour market in which secure full-time work remained the norm, though a substantial minority worked in other ways."
-      ], "180 words");
+      ], "186 words");
 
 
     const n0 = sample(7, "Adult education survey",
@@ -966,8 +966,8 @@
         "Overall, personal interest mattered more with age, while qualifications mattered less, and the majority of learners paid for their own courses.",
         "Among people under 30, gaining a qualification was the most common reason, given by 45%, with 30% naming interest in the subject and 25% saying the course helped in their current job. For the 30–49 group the balance shifted: interest led at 40%, qualifications fell to 35%, and job relevance stayed at 25%.",
         "The oldest group was the clearest. Interest in the subject was chosen by 60%, four times the share who mentioned qualifications (15%), while 25% again cited their job.",
-        "The pie chart shows that students paid 55% of the cost themselves. Employers covered 30% and the government only 15%, which suggests that adults largely regarded the courses as a personal investment rather than a right."
-      ], "172 words");
+        "The pie chart shows that students paid 55% of the cost themselves. Employers covered 30% and the government only 15%, which suggests that adults largely regarded the courses as a personal investment rather than a right. The shift towards interest was steady across the three age groups rather than sudden."
+      ], "174 words");
     return page("Two charts",
       "Some tasks pair two visuals that must be read together. Decide what each one contributes, link the key figures, and avoid describing the first chart completely before starting the second.",
       [e0, s1, s2, s3, s4, s5, n0],

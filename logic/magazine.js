@@ -89,11 +89,6 @@
     return piece;
   }
 
-  function spendText(count) {
-    if (!count) return "no key found";
-    return count === 1 ? "1 key" : count + " keys rotating";
-  }
-
   /* ---------- page ---------- */
 
   function page(topic) {
@@ -101,7 +96,7 @@
       '<p class="lead">' + topic.blurb + '</p>' +
       '<div class="mz" data-topic="' + topic.id + '">' +
         '<div class="mz-bar">' +
-          '<span class="mz-day">' + dayLabel() + ' <em class="mz-key-line"></em></span>' +
+          '<span class="mz-day">' + dayLabel() + '</span>' +
           '<span class="mz-tools">' +
             '<button class="mz-new" type="button">Write it</button>' +
           '</span>' +
@@ -124,36 +119,27 @@
       return index === 1 ? out + pull : out;
     }).join("");
 
+    /* A short list of what was read, and nothing else: no word count, no model
+       name, no key number, no "saved" line. Those belong in the server log. */
     const sources = (piece.sources || []).map(function (item) {
       const href = safeUrl(item.url);
       const label = href
         ? '<a href="' + href + '" target="_blank" rel="noopener">' + esc(item.title) + "</a>"
         : esc(item.title);
-      const meta = [item.source, item.published, item.words ? item.words + " words read" : ""]
-        .filter(Boolean).map(esc).join(" · ");
+      const meta = [item.source, item.published].filter(Boolean).map(esc).join(" · ");
       return "<li>" + label + (meta ? '<span class="mz-meta">' + meta + "</span>" : "") + "</li>";
     }).join("");
 
-    const read = Number(piece.source_words || 0);
     const head = sources
-      ? '<div class="mz-src"><h4>Sources' + (read ? ' <span class="mz-src-note">' + read.toLocaleString("en-GB") + ' words read</span>' : "") +
-        "</h4><ul>" + sources + "</ul></div>"
+      ? '<div class="mz-src"><h4>Sources</h4><ul>' + sources + "</ul></div>"
       : "";
-
-    const note = piece.note ? '<p class="mz-note">' + esc(piece.note) + '</p>' : "";
-    const meta = [piece.cached ? "saved for every device" : "",
-      piece.model ? esc(piece.model) : "",
-      piece.key ? "key " + esc(piece.key) : ""].filter(Boolean).join(" · ");
 
     return '<p class="mz-kicker">' + esc(byId[piece.topic] ? byId[piece.topic].name : "") +
       " · " + dayLabel() + "</p>" +
       '<h3 class="mz-head">' + esc(piece.headline) + "</h3>" +
       (piece.dek ? '<p class="mz-dek">' + esc(piece.dek) + "</p>" : "") +
       '<div class="mz-text">' + body + "</div>" +
-      note + head +
-      '<p class="mz-foot"><span class="mz-badge">' + Number(piece.words || 0) +
-      ' words • Economist Edition</span>' +
-      (meta ? '<span class="mz-foot-meta">' + meta + "</span>" : "") + "</p>";
+      head;
   }
 
   /* ---------- drawing ---------- */
@@ -185,11 +171,8 @@
     const status = root.querySelector(".mz-status");
     const body = root.querySelector(".mz-body");
     const button = root.querySelector(".mz-new");
-    const line = root.querySelector(".mz-key-line");
     if (!job || !status || !body) return;
 
-    const usable = (config && config.usable) || 0;
-    if (line) line.textContent = "· " + spendText(usable);
     root.classList.toggle("is-busy", job.state === "loading");
 
     if (button) {

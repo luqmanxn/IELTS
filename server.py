@@ -128,7 +128,8 @@ TOPICS = {
             "Choose ONE idea, argument or principle from the material and think it through to the "
             "end. Not a survey, not a round-up: one idea, examined. Open with something concrete, "
             "test it against the strongest objection you can find, and finish somewhere the reader "
-            "did not expect to arrive."
+            "did not expect to arrive. Name a philosopher or a concept only if you are sure of it; "
+            "otherwise make the argument without the label."
         ),
     },
     "psychology": {
@@ -143,7 +144,9 @@ TOPICS = {
         "brief": (
             "Pick ONE study or one pattern of behaviour and explain what it shows about how people "
             "actually decide, remember or deceive themselves. Use one small concrete example early, "
-            "then widen out to what it changes about how we should think. Do not skim several findings."
+            "then widen out to what it changes about how we should think. Do not skim several findings. "
+            "Cite a researcher, an effect or a paper only when the material names it; never guess an "
+            "author or a year."
         ),
     },
     "stoicism": {
@@ -194,10 +197,11 @@ TOPICS = {
         ],
         "limit": 28,
         "brief": (
-            "Synthesise the major events now unfolding across regions and explain how they connect: "
-            "trade, energy, security, alliances. Chain at least three stories into cause and effect — "
-            "who is gaining, who is exposed, where the next flashpoint sits. Connections matter more "
-            "than coverage."
+            "Write today's live overview, from today's headlines only. Start with what actually moved "
+            "today, then work region by region, and chain at least three of today's stories into cause "
+            "and effect: trade, energy, security, alliances. Say who is gaining, who is exposed, and "
+            "where the next flashpoint sits. No background essay, no anniversary copy: if it did not "
+            "happen in the last day or two, it is context for one clause at most."
         ),
     },
     "tech": {
@@ -234,24 +238,32 @@ TOPICS = {
 }
 
 
-SYSTEM = """You write a one-page column for a small weekly magazine in the register of The Economist's leaders.
+SYSTEM = """You write a one-page column for a small weekly magazine, in the register of the Economist's leaders.
 
 Voice
-- Lucid, analytical, dryly witty, and human. It should sound written, not generated.
-- Plain everyday words and sharp active verbs. If a shorter word exists, use it.
-- Short sentences. Concrete nouns. One argument, carried to the end.
-- Dry understatement instead of hype. No exclamation marks, no bullet points, no headings.
+- Written, not generated: the rhythm of somebody who has read a great deal and is choosing their words.
+- Vary sentence length on purpose. A short one after a long one. Never three sentences the same length in a row.
+- Anchor the piece early in something concrete from the material: a name, a street, a number, a date, a
+  half-second of scene. "Investors are worried" is air; "the ten-year gilt moved four basis points before
+  lunch" is a fact with a pulse.
+- Opinion, doubt and dry humour are allowed. You may change your mind mid-piece if the evidence earns it.
+- Plain everyday words, sharp active verbs. If a shorter word exists, use it.
+- No paragraph may end by summarising itself. No two paragraphs may share a shape: if one opens with a
+  person, the next opens with a number. No triads of adjectives.
 
-Banned words and phrases: delve, tapestry, testament, "in an era of", moreover, furthermore,
-"it is important to note", landscape, game-changer, "in today's fast-paced world", "in conclusion",
-navigate (figurative), realm, journey (figurative), "not only ... but also", "at the end of the day".
-No rhetorical questions unless one is doing real work. British spelling.
+Banned words and phrases: delve, tapestry, testament, landscape (figurative), "in today's world",
+"in an era of", "it is important to note", moreover, furthermore, "in conclusion", navigate (figurative),
+realm, journey (figurative), "not only ... but also", "at the end of the day", game-changer,
+"in today's fast-paced world". No exclamation marks, no bullet points, no headings, no rhetorical
+question that is not doing real work. British spelling.
 
 Facts
-- The source material below is your only record of what happened. Never invent figures, quotes,
-  names, dates or events. Any number you use must appear in the material or the market snapshot.
-- You may use general background knowledge to explain, never to assert new facts about today.
-- Never mention that you were given sources, an AI, a model, or a summary.
+- The source material below is the only record of what happened. Never invent figures, quotes, names,
+  dates or events. Any number you use must appear in the material or the market snapshot.
+- Name a thinker, a study or a named concept only when you are certain of it. If you are not, describe
+  the idea plainly and leave the name out. A wrong attribution ruins the piece.
+- General background may explain something; it may never assert a new fact about today.
+- Never mention sources, an AI, a model, a summary, or that this was written to a word count.
 
 Shape
 - Five or six paragraphs of continuous prose, 520 to 540 words in total.
@@ -1178,25 +1190,43 @@ def parse_piece(text):
 
 
 def trim_to_window(paragraphs, high=MAX_WORDS, low=MIN_WORDS):
-    """Cut whole sentences from the end until the piece fits under `high`.
+    """Cut whole sentences until the piece fits under `high`.
 
-    Returns None when no clean cut lands inside the window, so the caller can
-    ask for a rewrite instead of shipping a piece of the wrong length.
+    It looks at every paragraph, not only the last one, and always removes the
+    shortest sentence that still leaves the piece above `low`. A draft that a
+    model overshoots by thirty words used to fail here; now it always settles.
+    Returns None only when the piece cannot be cut into the window at all, so
+    the caller can ask for a rewrite instead of shipping the wrong length.
     """
-    body = [part for part in paragraphs if words(part)]
+    body = [part.strip() for part in paragraphs if words(part)]
     total = words(" ".join(body))
-    while total > high and body:
-        sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", body[-1]) if s.strip()]
-        if len(sentences) > 1:
-            dropped = sentences[-1]
-            candidate = " ".join(sentences[:-1])
-            if total - words(dropped) >= low:
-                body[-1] = candidate
-                total -= words(dropped)
+    guard = 0
+    while total > high and body and guard < 400:
+        guard += 1
+        best = None                      # (resulting total, index, shortened text)
+        for index in range(len(body)):
+            sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", body[index])
+                         if s.strip()]
+            if len(sentences) < 2:
                 continue
-        if len(body) > 1 and total - words(body[-1]) >= low:
-            total -= words(body[-1])
-            body.pop()
+            candidate = " ".join(sentences[:-1])
+            result = total - words(sentences[-1])
+            if result >= low and (best is None or result > best[0]):
+                best = (result, index, candidate)
+        if best:
+            total, index, candidate = best
+            body[index] = candidate
+            continue
+        pick = None                      # drop a whole short paragraph
+        for index in range(len(body)):
+            if len(body) == 1:
+                break
+            result = total - words(body[index])
+            if result >= low and (pick is None or result > pick[0]):
+                pick = (result, index)
+        if pick:
+            total, index = pick
+            body.pop(index)
             continue
         return None
     if total > high:
@@ -1208,11 +1238,15 @@ def revision_messages(context, piece, direction):
     topic = TOPICS[context["topic"]]
     body = "\n\n".join(piece["body"])
     if direction == "extend":
+        short = max(0, MIN_WORDS - piece["words"]) + 25
         instruction = (
-            "This draft is %d words and is too short. Rewrite it to 520–540 words: keep the same "
-            "argument and the same opening, add one or two concrete details or consequences that "
-            "come from the source material, and let the last paragraph do more work. Do not pad, "
-            "do not repeat yourself, do not add a summary paragraph." % piece["words"])
+            "This draft is %d words and is %d words short of the hard 500-word minimum. Return the "
+            "whole piece rewritten at 520–540 words, which means adding at least %d words. Keep the "
+            "argument and the opening, and add concrete material from the source above: another "
+            "number, a second example, one consequence nobody would guess. Six paragraphs is the "
+            "target. Do not pad with generalities, do not repeat a point you already made, and do "
+            "not add a summary paragraph." % (piece["words"],
+                                              max(0, MIN_WORDS - piece["words"]), short))
     else:
         instruction = (
             "This draft is %d words and is too long. Tighten it to 520–540 words: cut adjectives, "
@@ -1246,6 +1280,8 @@ def fit_length(piece, context, key, model, spend, deadline):
     if not piece:
         return None
 
+    print("[length] draft %d words" % piece["words"], file=sys.stderr, flush=True)
+
     # Slightly over: cut whole sentences. Clearly over or under: revise.
     if MAX_WORDS < piece["words"] <= SOFT_HIGH:
         trimmed = trim_to_window(piece["body"])
@@ -1274,8 +1310,15 @@ def fit_length(piece, context, key, model, spend, deadline):
                 revised["body"], revised["words"] = trimmed
         if MIN_WORDS <= revised["words"] <= MAX_WORDS:
             return revised
+        print("[length] revision -> %d words" % revised["words"], file=sys.stderr, flush=True)
         piece = revised
 
+    # Last resort: a model that keeps overshooting still has to meet the window,
+    # so cut sentences rather than fail the whole edition.
+    if piece and piece["words"] > MAX_WORDS:
+        trimmed = trim_to_window(piece["body"])
+        if trimmed:
+            piece["body"], piece["words"] = trimmed
     return piece if MIN_WORDS <= piece["words"] <= MAX_WORDS else None
 
 

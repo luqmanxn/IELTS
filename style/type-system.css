@@ -1,0 +1,130 @@
+/* IELTS — type system. The same three faces the Deutsch site uses, applied to
+   the Magazine: Lexend for the reading, EB Garamond for the editorial voice,
+   Open Sans for the interface around it. Loaded last so it owns typography. */
+
+@font-face{
+  font-family:"Lexend";
+  src:url("../assets/fonts/lexend-400.woff2") format("woff2");
+  font-weight:400;
+  font-style:normal;
+  font-display:swap;
+}
+
+@font-face{
+  font-family:"Open Sans";
+  src:url("../assets/fonts/open-sans-400.woff2") format("woff2");
+  font-weight:400;
+  font-style:normal;
+  font-display:swap;
+}
+
+@font-face{
+  font-family:"EB Garamond";
+  src:url("../assets/fonts/eb-garamond-400.woff2") format("woff2");
+  font-weight:400;
+  font-style:normal;
+  font-display:swap;
+}
+
+:root{
+  --font-read:"Lexend","Helvetica Neue",Arial,sans-serif;
+  --font-ui:"Open Sans","Helvetica Neue",Arial,sans-serif;
+  --font-edit:"EB Garamond","Iowan Old Style",Georgia,serif;
+  --read-size:18px;
+  --read-lh:1.72;
+}
+
+/* ---------- editorial: headline, standfirst, pull quote ------------------ */
+
+.mz-head{
+  font-family:var(--font-edit);
+  font-weight:500;
+  font-size:clamp(31px,4.2vw,46px);
+  line-height:1.06;
+  letter-spacing:-.01em;
+}
+
+.mz-dek{
+  font-family:var(--font-edit);
+  font-size:19.5px;
+  line-height:1.46;
+}
+
+.mz-pull{
+  font-family:var(--font-edit);
+  font-size:22px;
+  line-height:1.42;
+}
+
+/* ---------- reading ----------------------------------------------------- */
+
+.mz-para{
+  font-family:var(--font-read);
+  font-size:var(--read-size);
+  line-height:var(--read-lh);
+  hyphens:auto;
+  -webkit-hyphens:auto;
+  text-align:left;
+  text-wrap:pretty;
+}
+
+.mz-para:first-child::first-letter{
+  font-family:var(--font-edit);
+  font-size:58px;
+  line-height:.8;
+  padding:7px 7px 0 0;
+}
+
+/* ---------- interface around the piece ---------------------------------- */
+
+.mz-kicker,
+.mz-day,
+.mz-new,
+.mz-status,
+.mz-src h4,
+.mz-src li,
+.mz-meta{
+  font-family:var(--font-ui);
+}
+
+.mz-kicker{
+  font-size:11.5px;
+  letter-spacing:.14em;
+  font-weight:600;
+}
+
+.mz-day{
+  font-size:11.5px;
+  letter-spacing:.1em;
+}
+
+.mz-src h4{
+  font-size:11.5px;
+  letter-spacing:.1em;
+}
+
+.mz-src li{
+  font-size:13px;
+  line-height:1.5;
+}
+
+.mz-meta{
+  font-size:11.5px;
+}
+
+/* ---------- phone ------------------------------------------------------- */
+
+@media (max-width:700px){
+  :root{
+    --read-size:16.5px;
+    --read-lh:1.66;
+  }
+
+  .mz-head{font-size:30px}
+  .mz-dek{font-size:18px}
+  .mz-pull{font-size:19.5px}
+
+  .mz-para:first-child::first-letter{
+    font-size:48px;
+  }
+}

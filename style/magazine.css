@@ -35,13 +35,6 @@
   flex-wrap: wrap;
 }
 
-.mz-key-line {
-  font-style: normal;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--text-2);
-}
-
 .mz-new {
   padding: 9px 16px;
   font: inherit;
@@ -169,19 +162,11 @@ body.light .mz-status.is-error {
 .mz-head {
   max-width: 26ch;
   margin: 10px 0 0;
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  font-size: clamp(28px, 4vw, 42px);
-  font-weight: 600;
-  line-height: 1.08;
-  letter-spacing: -.015em;
   color: var(--text);
 }
 
 .mz-dek {
   margin: 14px 0 0;
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  font-size: 19px;
-  line-height: 1.5;
   color: var(--text-2);
 }
 
@@ -191,17 +176,11 @@ body.light .mz-status.is-error {
 
 .mz-para {
   margin: 0 0 20px;
-  font-size: 17.5px;
-  line-height: 1.75;
   color: var(--text);
 }
 
 .mz-para:first-child::first-letter {
   float: left;
-  padding: 6px 8px 0 0;
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  font-size: 54px;
-  line-height: .82;
   color: var(--text);
 }
 
@@ -209,9 +188,6 @@ body.light .mz-status.is-error {
   margin: 26px 0 26px;
   padding-left: 18px;
   border-left: 2px solid var(--blue);
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  font-size: 21px;
-  line-height: 1.45;
   color: var(--text);
 }
 
@@ -280,46 +256,6 @@ body.light .mz-status.is-error {
   color: var(--text-3);
 }
 
-.mz-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-  margin: 26px 0 0;
-  padding-top: 14px;
-  font-size: 12px;
-  color: var(--text-3);
-  border-top: 1px solid var(--line);
-}
-
-.mz-badge {
-  letter-spacing: .04em;
-  color: var(--text-2);
-}
-
-.mz-foot-meta {
-  font-size: 11.5px;
-  color: var(--text-3);
-}
-
-.mz-note {
-  margin: 20px 0 0;
-  padding: 10px 12px;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--text-2);
-  border-left: 2px solid var(--line);
-  background: var(--fill);
-  border-radius: 0 6px 6px 0;
-}
-
-.mz-src-note {
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--text-3);
-}
-
 /* ---------- desk dots in the sidebar ---------- */
 
 .side-item[data-mz]::after {
@@ -352,18 +288,5 @@ body.light .mz-status.is-error {
 
   .mz-tools {
     width: 100%;
-  }
-
-  .mz-para {
-    font-size: 16.5px;
-    line-height: 1.72;
-  }
-
-  .mz-para:first-child::first-letter {
-    font-size: 46px;
-  }
-
-  .mz-pull {
-    font-size: 19px;
   }
 }
