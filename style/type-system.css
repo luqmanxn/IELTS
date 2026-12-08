@@ -1,130 +1,186 @@
-/* IELTS — type system. The same three faces the Deutsch site uses, applied to
-   the Magazine: Lexend for the reading, EB Garamond for the editorial voice,
-   Open Sans for the interface around it. Loaded last so it owns typography. */
+/* IELTS — Magazine typography, taken from society6.com's own theme tokens.
+
+   Their theme pairs one display serif (FeatureDisplay) with one sans
+   (greycliff-cf), and everything on the page — headline, deck, body, labels,
+   small print, buttons — is one of those two faces. No third face, no weight
+   games: the display face is 400, the sans is 400, hierarchy comes from size.
+   FeatureDisplay and Greycliff are licensed, so two open faces stand in:
+   Instrument Serif for the display voice, Plus Jakarta Sans for the body —
+   chosen by measuring your reference paragraph against six candidates, not by
+   eye (see the note on --font-read below).
+
+   The numbers below are theirs, not estimates. From their :root:
+
+     --font-size--h1        clamp(3rem, 7.2vw, 4.5rem)    48 → 72px
+     --font-size--h2        clamp(2.25rem, 4.8vw, 3rem)   36 → 48px
+     --font-size--h3        2rem                          32px
+     --font-size--h4        1.5rem                        24px
+     --font-size--h5        .875rem                       14px
+     --font-size--h6        .75rem                        12px
+     --font-size--paragraph 1.125rem                      18px
+     --font-size--sm        .875rem                       14px
+     --font-size--xs        .8125rem                      13px
+     --line-height--display-tight 1,  display-normal 1.1
+     --line-height--body-loose    1.6
+     --letter-spacing--heading-1px-fixed 1px   (h1–h5 carry +1px)
+     --letter-spacing--body-normal       0
+
+   Two things follow that are easy to get wrong: the deck under a headline is
+   sans at body size (the serif stops at the display line), and the serif is
+   never bold. */
 
 @font-face{
-  font-family:"Lexend";
-  src:url("../assets/fonts/lexend-400.woff2") format("woff2");
+  font-family:"Instrument Serif";
+  src:url("../assets/fonts/instrument-serif-400.woff2") format("woff2");
   font-weight:400;
   font-style:normal;
   font-display:swap;
 }
 
 @font-face{
-  font-family:"Open Sans";
-  src:url("../assets/fonts/open-sans-400.woff2") format("woff2");
+  font-family:"Instrument Serif";
+  src:url("../assets/fonts/instrument-serif-400-italic.woff2") format("woff2");
   font-weight:400;
-  font-style:normal;
+  font-style:italic;
   font-display:swap;
 }
 
 @font-face{
-  font-family:"EB Garamond";
-  src:url("../assets/fonts/eb-garamond-400.woff2") format("woff2");
+  font-family:"Plus Jakarta Sans";
+  src:url("../assets/fonts/plus-jakarta-sans-400.woff2") format("woff2");
   font-weight:400;
   font-style:normal;
   font-display:swap;
 }
 
 :root{
-  --font-read:"Lexend","Helvetica Neue",Arial,sans-serif;
-  --font-ui:"Open Sans","Helvetica Neue",Arial,sans-serif;
-  --font-edit:"EB Garamond","Iowan Old Style",Georgia,serif;
-  --read-size:18px;
-  --read-lh:1.72;
+  --font-edit:"Instrument Serif","Iowan Old Style",Georgia,serif;
+  /* Greycliff CF is Connary Fagen's, not ours to bundle. Plus Jakarta Sans is
+     the stand-in that matched it closest on both line widths and letter
+     structure (double-storey a, single-storey g). To use the real face later,
+     add its @font-face and put "Greycliff CF" first in these two stacks. */
+  --font-read:"Plus Jakarta Sans","Helvetica Neue",Arial,sans-serif;
+  --font-ui:"Plus Jakarta Sans","Helvetica Neue",Arial,sans-serif;
+
+  --mz-h1:clamp(3rem,7.2vw,4.5rem);
+  --mz-h2:clamp(2.25rem,4.8vw,3rem);
+  --mz-h3:2rem;
+  --mz-h4:1.5rem;
+  --mz-h5:.875rem;
+  --mz-h6:.75rem;
+  --mz-body:1.125rem;
+  --mz-sm:.875rem;
+  --mz-xs:.8125rem;
+  --mz-md:1rem;
+
+  --mz-display-lh:1;
+  --mz-display-lh-open:1.1;
+  --mz-body-lh:1.6;
+  --mz-track:1px;
 }
 
-/* ---------- editorial: headline, standfirst, pull quote ------------------ */
+/* ---------- display: article headline ----------------------------------- */
 
 .mz-head{
   font-family:var(--font-edit);
-  font-weight:500;
-  font-size:clamp(31px,4.2vw,46px);
-  line-height:1.06;
-  letter-spacing:-.01em;
+  font-weight:400;
+  font-size:var(--mz-h1);
+  line-height:var(--mz-display-lh);
+  letter-spacing:var(--mz-track);
+  text-wrap:balance;
 }
 
-.mz-dek{
+/* The desk name above the piece is an h2 in their scale. */
+.detail h2.mz-title{
   font-family:var(--font-edit);
-  font-size:19.5px;
-  line-height:1.46;
+  font-weight:400;
+  font-size:var(--mz-h2);
+  line-height:var(--mz-display-lh);
+  letter-spacing:var(--mz-track);
 }
+
+/* ---------- pull quote: h3, the one size below the headline ------------- */
 
 .mz-pull{
   font-family:var(--font-edit);
-  font-size:22px;
-  line-height:1.42;
+  font-weight:400;
+  font-size:var(--mz-h3);
+  line-height:var(--mz-display-lh-open);
+  letter-spacing:var(--mz-track);
+  text-wrap:balance;
 }
 
-/* ---------- reading ----------------------------------------------------- */
+/* ---------- reading: deck, blurb, body all share the sans and 18px ------
+   Their paragraph token is 1.125rem with body-loose leading. The deck and
+   the standfirst under a page title are the same size as the body — the
+   headline does the separating, nothing else. */
 
+.mz-dek,
 .mz-para{
   font-family:var(--font-read);
-  font-size:var(--read-size);
-  line-height:var(--read-lh);
-  hyphens:auto;
-  -webkit-hyphens:auto;
+  font-weight:400;
+  font-size:var(--mz-body);
+  line-height:var(--mz-body-lh);
+  letter-spacing:0;
   text-align:left;
   text-wrap:pretty;
 }
 
-.mz-para:first-child::first-letter{
-  font-family:var(--font-edit);
-  font-size:58px;
-  line-height:.8;
-  padding:7px 7px 0 0;
+.detail .mz-lead{
+  font-family:var(--font-read);
+  font-weight:400;
+  font-size:var(--mz-md);
+  line-height:1.4;
+  letter-spacing:0;
 }
 
-/* ---------- interface around the piece ---------------------------------- */
+/* ---------- labels: 12px, upper case, +1px ------------------------------ */
 
 .mz-kicker,
 .mz-day,
-.mz-new,
-.mz-status,
-.mz-src h4,
-.mz-src li,
-.mz-meta{
-  font-family:var(--font-ui);
-}
-
-.mz-kicker{
-  font-size:11.5px;
-  letter-spacing:.14em;
-  font-weight:600;
-}
-
-.mz-day{
-  font-size:11.5px;
-  letter-spacing:.1em;
-}
-
 .mz-src h4{
-  font-size:11.5px;
-  letter-spacing:.1em;
+  font-family:var(--font-ui);
+  font-weight:400;
+  font-size:var(--mz-h6);
+  line-height:1.4;
+  letter-spacing:var(--mz-track);
+  text-transform:uppercase;
 }
+
+/* ---------- sources: the 13px small print ------------------------------- */
 
 .mz-src li{
-  font-size:13px;
+  font-family:var(--font-ui);
+  font-weight:400;
+  font-size:var(--mz-xs);
   line-height:1.5;
+  letter-spacing:0;
 }
 
 .mz-meta{
-  font-size:11.5px;
+  font-family:var(--font-ui);
+  font-weight:400;
+  font-size:var(--mz-h6);
+  line-height:1.4;
+  letter-spacing:0;
 }
 
-/* ---------- phone ------------------------------------------------------- */
+/* ---------- controls: 14px sans, like their buttons --------------------- */
 
-@media (max-width:700px){
-  :root{
-    --read-size:16.5px;
-    --read-lh:1.66;
-  }
+.mz-new,
+.mz-retry,
+.mz-status,
+.mz-bar{
+  font-family:var(--font-ui);
+  font-weight:400;
+  letter-spacing:0;
+}
 
-  .mz-head{font-size:30px}
-  .mz-dek{font-size:18px}
-  .mz-pull{font-size:19.5px}
+.mz-new,
+.mz-retry{
+  font-size:var(--mz-sm);
+}
 
-  .mz-para:first-child::first-letter{
-    font-size:48px;
-  }
+.mz-status{
+  font-size:var(--mz-md);
 }

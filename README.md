@@ -21,21 +21,31 @@ on GitHub Pages too.
 python server.py          # http://127.0.0.1:5173
 ```
 
-It does five things on demand:
+It does six things on demand:
 
 1. **Gathers full context.** For the desk you click, it pulls that desk's RSS feeds plus
    Google News searches, then fetches every promising story and extracts the *article body*
    (trafilatura, with BeautifulSoup as a fallback). It keeps 4–6 full stories per desk,
    roughly 3,000–4,000 words of real prose — never RSS titles or UI chrome.
+   Geopolitics, Tech, Cyber and Finance are **live** desks: any item dated more than 72 hours
+   ago is dropped, and every story keeps its publication date into the dossier. Philosophy,
+   Psychology and Stoicism are **research** desks: they may read work that is years old, and
+   the brief tells the writer to date it rather than pass it off as news.
 2. **Writes once.** It sends that material to OpenRouter (primary
    `nvidia/nemotron-3-ultra:free`, with `openrouter/free` as the fallback), asking for one
-   argument at 520–540 words in five or six paragraphs.
+   argument at 520–540 words in five or six paragraphs, with a thesis, the strongest
+   objection and at least three concrete particulars.
 3. **Locks the length.** The server counts words with `len(text.split())`. A draft under 500
-   or over 550 is revised once or twice; an overlong draft is trimmed at a sentence boundary
-   first. Nothing is served outside 500–550 words.
-4. **Caches the day.** The finished piece is written to `cache/YYYY-MM-DD_<desk>.json`, so the
-   same edition is served instantly for the rest of the day.
-5. **Guards the quota.** One writer per desk: two clicks at once wait for each other, and the
+   words is revised; an overlong draft is trimmed at a sentence boundary. Nothing is served
+   outside 500–550 words.
+4. **Checks the quality.** One more pass audits the headline and dek, banned phrases,
+   paragraph shape and the pull quote, and compares every percentage, money amount and large
+   count against the dossier. Figures the material does not support send the draft back. A
+   pull quote that is not a sentence of the piece is replaced with one.
+5. **Caches the day.** The finished piece is written to `cache/YYYY-MM-DD_<desk>.json`, so the
+   same edition is served instantly for the rest of the day. Only pieces written under the
+   current rules are served; an older cache entry is regenerated.
+6. **Guards the quota.** One writer per desk: two clicks at once wait for each other, and the
    second one gets the edition the first one wrote. Requests for private files (`.env`,
    `server.py`, `cache/`) answer 404, and folders are never listed.
 

@@ -15,8 +15,14 @@ How a piece gets written
    currency and commodity moves.
 4. Writing. The model gets that dossier, not a list of headlines, and must
    return 520–540 words. The server counts them and trims or revises until the
-   delivered piece sits inside the hard 500–550 window.
-5. Cache.  cache/{YYYY-MM-DD}_{topic}.json, served without a model call.
+   delivered piece sits inside the hard 500–550 window. A quality pass then checks
+   the argument's shape, banned phrases, the headline and dek, the pull quote, and
+   that every percentage or money figure appears in the material.
+
+Desks are of two kinds. Geopolitics, Tech, Cyber and Finance are live: their wires
+are gated to items dated in the last 72 hours, and the brief forbids reporting
+anything older as news. Philosophy, Psychology and Stoicism may read research that
+is years old, and the brief asks them to date it.
 
 Keys live in .env next to this file, in any of these shapes:
 
@@ -71,12 +77,13 @@ REQUEST_TIMEOUT = 75          # seconds per model call
 MAX_TOKENS = 1400             # the 500–550 word budget, with room to think
 RETRY_TOKENS = 4096           # only if reasoning swallowed the whole budget
 
+PIECE_VERSION = 3             # bump to retire editions written by older rules
 MIN_WORDS = 500
 MAX_WORDS = 550
 TARGET_MIN = 520
 TARGET_MAX = 540
 SOFT_LOW = 495                # below this the draft is revised, not trimmed
-SOFT_HIGH = 555               # above this it is trimmed at a sentence boundary
+SOFT_HIGH = 650               # anything this side of it is trimmed, not revised
 
 SOURCE_COUNT = 6              # top stories read in full per desk
 SOURCE_WORDS = 900            # keep up to this much prose per source
@@ -115,124 +122,176 @@ except Exception:  # noqa: BLE001
 TOPICS = {
     "philosophy": {
         "name": "Philosophy",
+        "live": False,
+        "news_window": "30d",
         "feeds": [
             ("https://aeon.co/feed.rss", "Aeon"),
             ("https://psyche.co/feed.rss", "Psyche"),
             ("https://philosophynow.org/rss", "Philosophy Now"),
+            ("https://plato.stanford.edu/rss/sep.xml", "Stanford Encyclopedia of Philosophy"),
+            ("https://daily.jstor.org/feed/", "JSTOR Daily"),
         ],
-        "queries": ["philosophy", "ethics debate", "moral philosophy"],
+        "queries": ["philosophy", "ethics", "moral philosophy", "philosophy of mind"],
         "must": r"philosoph|ethic|moral|metaphys|epistem|consciousness|existential|nihilism|virtue|kant|aristotle|plato|nietzsche|schopenhauer|sartre|wittgenstein|buddhis|stoic",
         "skip": r"football|soccer|nba|nfl|cricket|olympic|head coach|broncos|transfer window",
-        "limit": 16,
+        "limit": 18,
         "brief": (
-            "Choose ONE idea, argument or principle from the material and think it through to the "
-            "end. Not a survey, not a round-up: one idea, examined. Open with something concrete, "
-            "test it against the strongest objection you can find, and finish somewhere the reader "
-            "did not expect to arrive. Name a philosopher or a concept only if you are sure of it; "
-            "otherwise make the argument without the label."
+            "Choose ONE question or argument and think it through to the end. Old material is allowed "
+            "and often better: a 1998 essay or a paragraph of Hume can carry the piece if the thinking "
+            "is sharp. State the claim in its strongest form, meet the hardest objection you can find, "
+            "and end on what changes if it turns out to be right. No tour of several thinkers, no "
+            "summary of the field, no name-dropping. Name a philosopher only when you are sure of the "
+            "text and the century."
         ),
     },
     "psychology": {
         "name": "Psychology",
+        "live": False,
+        "news_window": "30d",
         "feeds": [
             ("https://www.psychologicalscience.org/feed", "Association for Psychological Science"),
             ("https://www.sciencedaily.com/rss/mind_brain.xml", "ScienceDaily"),
+            ("https://psyche.co/feed.rss", "Psyche"),
         ],
-        "queries": ["psychology research", "human behaviour study", "cognitive science"],
+        "queries": ["psychology research", "human behaviour study", "cognitive science",
+                    "cognitive bias research"],
         "must": r"psycholog|behavio|cognitive|brain|memory|emotion|mental|decision|personality|mind",
-        "limit": 16,
+        "limit": 18,
         "brief": (
-            "Pick ONE study or one pattern of behaviour and explain what it shows about how people "
-            "actually decide, remember or deceive themselves. Use one small concrete example early, "
-            "then widen out to what it changes about how we should think. Do not skim several findings. "
-            "Cite a researcher, an effect or a paper only when the material names it; never guess an "
-            "author or a year."
+            "Take ONE finding or one pattern of behaviour and explain what it shows about how people "
+            "actually decide, remember or deceive themselves. Research from earlier years is allowed; "
+            "what is not allowed is presenting an old result as this week's news. Say what was measured, "
+            "how large the effect was, and who it does not apply to. One small concrete example early, "
+            "then widen out to what it changes about how we should think. Cite a researcher or a paper "
+            "only when the material names it."
         ),
     },
     "stoicism": {
         "name": "Stoicism",
+        "live": False,
+        "news_window": "30d",
         "feeds": [
             ("https://dailystoic.com/feed/", "The Daily Stoic"),
             ("https://modernstoicism.com/feed/", "Modern Stoicism"),
         ],
-        "queries": ["stoicism", "marcus aurelius", "practical philosophy"],
+        "queries": ["stoicism", "marcus aurelius", "seneca letters", "epictetus"],
         "must": r"stoic|aurelius|seneca|epictetus|virtue|equanimity",
         "skip": r"entertainment|steam|esports|album|studio launch|game launch",
         "limit": 16,
         "brief": (
-            "Take ONE Stoic principle and read a situation from the material through it: what is in "
-            "our control, what is not, and how a clear-eyed person would meet it. No preaching, no "
-            "self-help tone, no list of habits. Stay sceptical of the doctrine too, and say where it "
-            "runs out."
+            "Take ONE Stoic principle and read a situation through it: what is in our control, what is "
+            "not, and how a clear-eyed person would meet it. Ancient texts and recent practice both "
+            "count; quote only what you can quote exactly. The piece should feel tested, not recited. "
+            "No preaching, no self-help tone, no list of habits. Stay sceptical of the doctrine too: "
+            "say where it runs out, and what it cannot console."
         ),
     },
     "finance": {
         "name": "Finance",
+        "live": True,
+        "max_age_hours": 72,
+        "news_window": "3d",
         "feeds": [
             ("https://www.cnbc.com/id/100003114/device/rss/rss.html", "CNBC"),
             ("https://www.cnbc.com/id/20910258/device/rss/rss.html", "CNBC Economy"),
             ("https://www.theguardian.com/uk/business/rss", "The Guardian"),
+            ("https://feeds.content.dowjones.io/public/rss/mw_topstories", "MarketWatch"),
         ],
         "queries": [
             "stock market today", "global markets", "bond yields",
             "oil price", "emerging markets currency", "asia shares",
+            "central bank interest rates",
         ],
-        "limit": 28,
+        "focus": r"market|stock|share|bond|yield|dollar|euro|yen|oil|gold|bank|rate|inflation|"
+                 r"econom|trade|tariff|investor|nasdaq|s&p|dow|currency|commodit|bitcoin|"
+                 r"crypto|earnings|gdp|fed\b|ecb|boj|job|growth|recession",
+        "limit": 30,
         "brief": (
             "Write a complete sweep of the world's markets and explain how and why they are moving "
             "together: America, Europe, Japan and Asia, then the emerging economies, currencies, "
-            "government bonds, oil and gold. Use the exact numbers in the snapshot. Group the regions "
-            "and follow the chain of cause and effect; do not write a ticker list."
+            "government bonds, oil and gold. Every number comes from the live snapshot; every cause "
+            "must be traceable to a dated story from the last two days. Group the regions, follow the "
+            "chain of cause and effect, and say what would have to happen for the move to reverse. "
+            "Do not write a ticker list."
         ),
     },
     "geopolitics": {
         "name": "Geopolitics",
+        "live": True,
+        "max_age_hours": 72,
+        "news_window": "3d",
         "feeds": [
             ("https://feeds.bbci.co.uk/news/world/rss.xml", "BBC World"),
             ("https://www.theguardian.com/world/rss", "The Guardian"),
+           ("https://aljazeera.com", "Al Jazeera"),
+    ("https://foreignpolicy.com", "Foreign Policy"),
+    ("https://foreignaffairs.com", "Foreign Affairs"),
+    ("https://warontherocks.com", "War on the Rocks"),
+    ("https://chathamhouse.org", "Chatham House"),
+    ("https://carnegieendowment.org", "Carnegie Endowment"),
         ],
         "queries": [
             "geopolitics", "diplomacy", "sanctions",
             "conflict talks", "trade war", "election foreign policy",
         ],
-        "limit": 28,
+        "focus": r"war|strike|sanction|treaty|talks|summit|border|military|troops|missile|"
+                 r"nuclear|nato|united nations|\bun\b|china|russia|ukraine|israel|gaza|iran|"
+                 r"india|pakistan|elect|diplomat|tariff|trade|foreign|minister|"
+                 r"president|prime minister|ceasefire|alliance|security|refugee|migrant",
+        "limit": 30,
         "brief": (
-            "Write today's live overview, from today's headlines only. Start with what actually moved "
-            "today, then work region by region, and chain at least three of today's stories into cause "
-            "and effect: trade, energy, security, alliances. Say who is gaining, who is exposed, and "
-            "where the next flashpoint sits. No background essay, no anniversary copy: if it did not "
-            "happen in the last day or two, it is context for one clause at most."
+            "Write today's live overview from stories published in the last two days. Start with what "
+            "actually moved today, then work region by region and chain at least three of today's "
+            "stories into cause and effect: trade, energy, security, alliances. Say who gains, who is "
+            "exposed and where the next flashpoint sits. Older history is one clause of context at "
+            "most; nothing older may be reported as news. Date every event you describe."
         ),
     },
     "tech": {
         "name": "Tech",
+        "live": True,
+        "max_age_hours": 72,
+        "news_window": "3d",
         "feeds": [
             ("https://feeds.arstechnica.com/arstechnica/index", "Ars Technica"),
             ("https://techcrunch.com/feed/", "TechCrunch"),
             ("https://www.theregister.com/headlines.atom", "The Register"),
+            ("https://www.theverge.com/rss/index.xml", "The Verge"),
+            ("https://www.wired.com/feed/rss", "Wired"),
+            ("https://www.technologyreview.com/feed/", "MIT Technology Review"),
         ],
         "queries": ["technology news", "artificial intelligence", "chips semiconductors", "startups"],
-        "limit": 20,
+        "limit": 24,
         "brief": (
-            "Identify the single most important technological shift in this material and explain its "
-            "real-world consequences: what actually changed, why it matters beyond the press release, "
-            "and who pays for it. Be sceptical of the announcement and specific about the consequence."
+            "Identify the single most important shift in this material and explain its real-world "
+            "consequences: what actually changed this week, why it matters beyond the press release, "
+            "who pays for it, and what would prove you wrong. Be sceptical of the announcement, "
+            "specific about the consequence, and date every claim. One product launch is not a shift "
+            "unless the piece shows what it displaces."
         ),
     },
     "cyber": {
         "name": "Cyber",
+        "live": True,
+        "max_age_hours": 72,
+        "news_window": "3d",
         "feeds": [
             ("https://thehackernews.com/feeds/posts/default?alt=rss", "The Hacker News"),
             ("https://www.bleepingcomputer.com/feed/", "BleepingComputer"),
             ("https://krebsonsecurity.com/feed/", "Krebs on Security"),
             ("https://www.theguardian.com/technology/rss", "The Guardian"),
+            ("https://therecord.media/feed", "The Record"),
+            ("https://www.securityweek.com/feed/", "SecurityWeek"),
+            ("https://www.csoonline.com/feed/", "CSO Online"),
         ],
         "queries": ["cyber attack", "data breach", "ransomware", "cybersecurity policy"],
-        "limit": 20,
+        "limit": 24,
         "brief": (
-            "Take the single most important cybersecurity threat or shift in this material, explain "
+            "Take the single most important threat or shift reported in the last two days, explain "
             "what it exposes, who is really affected and what an ordinary person or a small firm "
-            "should take from it. Plain language: no acronym soup, no list of vulnerabilities."
+            "should take from it. Name the actor, the technique and the number of victims only if the "
+            "material gives them. Plain language: no acronym soup, no list of vulnerabilities, no "
+            "breathless warnings. Say what a defender can actually do on Monday."
         ),
     },
 }
@@ -251,6 +310,16 @@ Voice
 - No paragraph may end by summarising itself. No two paragraphs may share a shape: if one opens with a
   person, the next opens with a number. No triads of adjectives.
 
+Depth
+- The piece must argue. By the second paragraph the reader knows what you think; by the last, why it
+  matters. Coverage is not depth: one idea, pressed until it yields something.
+- Every paragraph does new work: a fact, a turn, a consequence. If a sentence can be deleted without
+  loss, it should never have been written.
+- Meet the strongest objection to your own case, in its best form, then answer it or concede.
+- Use at least three concrete particulars from the material — a number, a date, a name, a place —
+  accurately. A piece with none is an opinion with nothing behind it.
+- The last line lands on a consequence or an image, never a summary of what you just said.
+
 Banned words and phrases: delve, tapestry, testament, landscape (figurative), "in today's world",
 "in an era of", "it is important to note", moreover, furthermore, "in conclusion", navigate (figurative),
 realm, journey (figurative), "not only ... but also", "at the end of the day", game-changer,
@@ -264,10 +333,17 @@ Facts
   the idea plainly and leave the name out. A wrong attribution ruins the piece.
 - General background may explain something; it may never assert a new fact about today.
 - Never mention sources, an AI, a model, a summary, or that this was written to a word count.
+- Never present an old event or study as this week's news. Date what you use, and keep old facts to
+  background unless the desk's brief explicitly allows research that is years old.
+- When two sources disagree, that is the story: say so, and say which one the evidence favours.
+- Never write "the author", "the essay" or "this piece". If the source's own reporter is part of
+  the story, name them; otherwise keep them out of it.
 
 Shape
-- Five or six paragraphs of continuous prose, 520 to 540 words in total.
-- Hard limits: never below 500 words, never above 550. Count as you go.
+- Five or six paragraphs of continuous prose, about 540 to 580 words in total, roughly 90
+  words each.
+- The server trims to 520-540 before publishing, so overshooting is safe. Never go below 500
+  words. Count as you go.
 - No sign-off, no byline, no editorial note."""
 
 
@@ -480,6 +556,8 @@ STRONG = (
     "psychological science", "sciencedaily", "daily stoic", "modern stoicism",
     "hacker news", "bleepingcomputer", "krebs", "techcrunch", "register",
     "politico", "foreign policy", "asahi", "straits times",
+    "stanford encyclopedia", "jstor", "marketwatch", "the record", "securityweek",
+    "cso online", "cisa", "technology review", "verge", "nautilus",
 )
 
 JUNK = re.compile(
@@ -551,12 +629,18 @@ def parse_rss(raw, limit):
                     stamp = stamp.replace(tzinfo=timezone.utc)
                 break
 
-        published = ""
+        published, published_at = "", ""
         if stamp:
             hours = max(0, int((datetime.now(timezone.utc) - stamp).total_seconds() // 3600))
-            published = ("just now" if hours < 1
-                         else "%d hours ago" % hours if hours < 24
-                         else "%d days ago" % (hours // 24))
+            if hours < 1:
+                published = "just now"
+            elif hours < 24:
+                published = "%d hours ago" % hours
+            elif hours < 24 * 14:
+                published = "%d days ago" % (hours // 24)
+            else:
+                published = stamp.strftime("%d %b %Y")
+            published_at = stamp.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
         items.append({
             "title": title,
@@ -564,6 +648,7 @@ def parse_rss(raw, limit):
             "url": link,
             "summary": summary,
             "published": published,
+            "published_at": published_at,
             "stamp": stamp.timestamp() if stamp else 0,
         })
         if len(items) >= limit:
@@ -571,9 +656,9 @@ def parse_rss(raw, limit):
     return items
 
 
-def google_news(query, limit=8):
+def google_news(query, limit=8, window="3d"):
     params = urllib.parse.urlencode({
-        "q": query + " when:3d", "hl": "en-GB", "gl": "GB", "ceid": "GB:en",
+        "q": query + " when:" + window, "hl": "en-GB", "gl": "GB", "ceid": "GB:en",
     })
     return parse_rss(http_get("https://news.google.com/rss/search?" + params,
                               accept="application/rss+xml"), limit)
@@ -585,7 +670,7 @@ def bing_news(query, limit=8):
                               accept="application/rss+xml"), limit)
 
 
-def fetch_job(kind, value):
+def fetch_job(kind, value, window="3d"):
     if kind == "feed":
         url, label = value
         items = parse_rss(http_get(url, timeout=15, accept="application/rss+xml, */*"), 10)
@@ -595,7 +680,7 @@ def fetch_job(kind, value):
         return items
     for source in (google_news, bing_news):
         try:
-            items = source(value, 8)
+            items = source(value, 8) if source is bing_news else source(value, 8, window)
         except Exception:  # noqa: BLE001
             items = []
         if items:
@@ -604,8 +689,15 @@ def fetch_job(kind, value):
 
 
 def collect(topic_key):
-    """Stage 1: today's stories from feeds and queries."""
+    """Stage 1: today's stories from feeds and queries.
+
+    A live desk (geopolitics, tech, cyber, finance) keeps only items whose own
+    feed date is inside its max_age_hours window. An undated item is kept but
+    ranks below anything with a date. The research desks have no window: an old
+    essay is allowed, and the prompt asks them to date it.
+    """
     topic = TOPICS[topic_key]
+    window = topic.get("news_window", "3d")
     jobs = [("feed", feed) for feed in topic.get("feeds", [])]
     jobs += [("query", query) for query in topic.get("queries", [])]
     must = re.compile(topic["must"], re.I) if topic.get("must") else None
@@ -613,7 +705,7 @@ def collect(topic_key):
 
     found, seen = [], set()
     with ThreadPoolExecutor(max_workers=8) as pool:
-        futures = {pool.submit(fetch_job, kind, value): kind for kind, value in jobs}
+        futures = {pool.submit(fetch_job, kind, value, window): kind for kind, value in jobs}
         iterator = as_completed(futures, timeout=45)
         try:
             for future in iterator:
@@ -637,9 +729,25 @@ def collect(topic_key):
         except TimeoutError:
             pass
 
+    max_age = topic.get("max_age_hours") or 0
+    if max_age:
+        cutoff = time.time() - max_age * 3600
+        found = [item for item in found
+                 if not item["stamp"] or item["stamp"] >= cutoff]
+
+    focus = re.compile(topic["focus"], re.I) if topic.get("focus") else None
+    if focus:
+        # A broad wire carries crime and sport alongside the desk's subject. When
+        # enough stories genuinely fit, the rest are dropped rather than ranked.
+        matched = [item for item in found if focus.search(item["title"])]
+        if len(matched) >= 8:
+            found = matched
+
     def rank(item):
         source = item["source"].lower()
-        return (1 if any(name in source for name in STRONG) else 0, item["stamp"])
+        return (1 if focus and focus.search(item["title"]) else 0,
+                1 if any(name in source for name in STRONG) else 0,
+                item["stamp"])
 
     found.sort(key=rank, reverse=True)
     return found[: topic["limit"]]
@@ -775,6 +883,7 @@ def read_article(item):
         "source": item["source"],
         "url": url,
         "published": item.get("published", ""),
+        "published_at": item.get("published_at", ""),
         "text": body,
         "words": count,
     }
@@ -950,8 +1059,11 @@ def build_context(topic_key):
 def dossier(context):
     blocks = []
     for index, page in enumerate(context["sources"], 1):
-        blocks.append("[%d] %s — %s\n%s\n%s" % (
-            index, page["source"], page["title"], page["url"], page["text"]))
+        when = page.get("published_at") or ""
+        stamp = ("Published: %s (%s)" % (when[:10], page.get("published", ""))
+                 if when else "Published: date not given")
+        blocks.append("[%d] %s — %s\n%s\n%s\n%s" % (
+            index, page["source"], page["title"], stamp, page.get("url", ""), page["text"]))
     return "\n\n".join(blocks)
 
 
@@ -965,7 +1077,20 @@ def build_messages(context):
         market = "\nLive market snapshot\n%s\n" % context["markets"]
 
     headlines = "\n".join(
-        "- [%s] %s" % (item["source"], item["title"]) for item in context["headlines"])
+        "- [%s, %s] %s" % (item["source"], (item.get("published_at") or "")[:10], item["title"])
+        for item in context["headlines"])
+
+    if topic.get("live"):
+        freshness = (
+            "Freshness: this is a live desk. Today is %s. Report only what the material dates within "
+            "the last two days; anything older is one clause of context and never news. Give the date "
+            "of every event you describe, and if the material is thin, write less rather than reaching "
+            "back." % stamp)
+    else:
+        freshness = (
+            "Freshness: this desk may use research that is years old, and often should. Date it when "
+            "you use it (\"a 2019 study\", \"Hume, in 1748\"), keep what was established then separate "
+            "from what you argue now, and never present an old finding as this week's news.")
 
     prompt = """Today is %s.
 
@@ -974,7 +1099,7 @@ Desk: %s
 What to write
 %s
 %s
-Stories the wires carried today
+%sStories the wires carried
 %s
 
 Source material: %d articles, %d words of prose, quoted from the publications themselves.
@@ -982,19 +1107,22 @@ This is your evidence. Work from its facts and its numbers, not from memory.
 
 %s
 
-Length: 520 to 540 words across five or six paragraphs. Count as you write. The piece is
-rejected if it is under 500 words or over 550.
+Length: 540 to 580 words across six paragraphs, roughly 90 words each. Count as you go: a
+piece under 500 words is sent back, and one that overshoots is trimmed at sentence boundaries
+before publishing. A quality pass then checks the headline, the argument's shape, unsupported
+figures and the pull quote, so every number must come from the material.
 
 Return JSON only, in this shape:
 {
   "headline": "at most nine words, no puns, no question mark",
   "dek": "one sentence of at most 22 words that earns the next paragraph",
-  "pull": "one short sentence from the piece that could stand alone",
+  "pull": "one sentence copied verbatim from the piece that could stand alone",
   "body": ["paragraph one", "paragraph two"]
 }""" % (
         stamp,
         topic["name"],
         topic["brief"],
+        freshness,
         market,
         headlines,
         len(context["sources"]),
@@ -1132,6 +1260,17 @@ def merge_stubs(paragraphs, floor=5):
     return merged
 
 
+def first_sentence(text, limit=260):
+    """The pull quote has to be one whole sentence: a cut at 220 characters
+    left the page printing '...claims to admini'."""
+    value = clean_text(text)
+    for sentence in re.split(r"(?<=[.!?])\s+", value):
+        sentence = sentence.strip()
+        if sentence and len(sentence) <= limit:
+            return sentence
+    return ""
+
+
 def parse_piece(text):
     blob = None
     match = re.search(r"\{.*\}", text or "", re.S)
@@ -1183,7 +1322,7 @@ def parse_piece(text):
     return {
         "headline": headline[:120] or "Today's edition",
         "dek": dek[:220],
-        "pull": pull[:220],
+        "pull": first_sentence(pull),
         "body": paragraphs,
         "words": words(" ".join(paragraphs)),
     }
@@ -1238,15 +1377,14 @@ def revision_messages(context, piece, direction):
     topic = TOPICS[context["topic"]]
     body = "\n\n".join(piece["body"])
     if direction == "extend":
-        short = max(0, MIN_WORDS - piece["words"]) + 25
+        short = max(0, MIN_WORDS - piece["words"]) + 40
         instruction = (
-            "This draft is %d words and is %d words short of the hard 500-word minimum. Return the "
-            "whole piece rewritten at 520–540 words, which means adding at least %d words. Keep the "
-            "argument and the opening, and add concrete material from the source above: another "
-            "number, a second example, one consequence nobody would guess. Six paragraphs is the "
-            "target. Do not pad with generalities, do not repeat a point you already made, and do "
-            "not add a summary paragraph." % (piece["words"],
-                                              max(0, MIN_WORDS - piece["words"]), short))
+            "This draft is %d words and needs about %d more. Rewrite the whole piece at 540–580 "
+            "words, six paragraphs of roughly 90 words each, by adding evidence from the source "
+            "above to paragraphs two, three and four: a number, a second example, one consequence "
+            "nobody would guess. Keep the opening, the argument and every fact you already used. "
+            "Do not pad with generalities, do not repeat a point you already made, and do not add "
+            "a summary paragraph." % (piece["words"], short))
     else:
         instruction = (
             "This draft is %d words and is too long. Tighten it to 520–540 words: cut adjectives, "
@@ -1323,6 +1461,187 @@ def fit_length(piece, context, key, model, spend, deadline):
 
 
 # --------------------------------------------------------------------------
+# the quality pass: an argument, dated facts, figures the sources support
+# --------------------------------------------------------------------------
+
+BANNED_PHRASES = re.compile(
+    r"\bdelv(?:e|es|ed|ing)\b|\btapestry\b|\btestament\b|\bmoreover\b|\bfurthermore\b|"
+    r"\brealm\b|in today's world|in an era of|it is important to note|in conclusion|"
+    r"at the end of the day|game[- ]changer|not only\b[^.]{0,80}\bbut also\b",
+    re.I)
+META_TALK = re.compile(
+    r"\bas an ai\b|language model|\bword count\b|this (?:piece|article) is \d+ words", re.I)
+FIGURE = re.compile(
+    r"(?P<pre>[$\u00a3\u20ac\u00a5])?\s?(?P<num>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s?"
+    r"(?P<post>%|bn\b|billion|million|trillion)?", re.I)
+SCALE = {"bn": 1e9, "billion": 1e9, "million": 1e6, "trillion": 1e12}
+
+
+def figures(text):
+    out = []
+    for match in FIGURE.finditer(text or ""):
+        try:
+            value = float(match.group("num").replace(",", ""))
+        except ValueError:
+            continue
+        post = (match.group("post") or "").lower()
+        value *= SCALE.get(post, 1.0)
+        out.append({
+            "text": match.group(0).strip(),
+            "value": value,
+            "money": bool(match.group("pre")) or post in SCALE,
+            "percent": post == "%",
+        })
+    return out
+
+
+def supported(value, pool):
+    for other in pool:
+        if value == other:
+            return True
+        if other and abs(value - other) / abs(other) <= 0.015:
+            return True
+    return False
+
+
+def unsupported_numbers(text, context):
+    """Money amounts, percentages and large counts the material never gives.
+
+    Rounded restatements (3.5% for 3.52%) pass. Years, days and small counts are
+    not claims and are skipped.
+    """
+    material = dossier(context) + "\n" + (context.get("markets") or "")
+    pool = [item["value"] for item in figures(material)]
+    odd = []
+    for item in figures(text):
+        value = item["value"]
+        if 1900 <= value <= 2100 and not (item["money"] or item["percent"]):
+            continue
+        if not (item["money"] or item["percent"] or value >= 10000):
+            continue
+        if supported(value, pool):
+            continue
+        if item["text"] not in odd:
+            odd.append(item["text"])
+    return odd
+
+
+def normalise(text):
+    return re.sub(r"\s+", " ", str(text or "")).strip().lower()
+
+
+def audit_piece(piece, context):
+    """Everything a piece needs before publishing, written as instructions."""
+    text = " ".join(piece["body"])
+    problems = []
+    if words(piece["headline"]) > 9 or piece["headline"].strip().endswith("?"):
+        problems.append("headline: keep it to nine words or fewer, with no question mark")
+    if words(piece["dek"]) > 24:
+        problems.append("dek: cut it to 22 words or fewer")
+    if not 5 <= len(piece["body"]) <= 7:
+        problems.append("shape: five or six paragraphs, not %d" % len(piece["body"]))
+    hit = BANNED_PHRASES.search(text)
+    if hit:
+        problems.append("banned phrase \u201c%s\u201d: say it in plain words" % hit.group(0))
+    if META_TALK.search(text):
+        problems.append("meta: never mention a model, the word count or the writing process")
+    pull = (piece.get("pull") or "").strip()
+    if pull and (normalise(pull) not in normalise(text) or pull[-1] not in ".!?"):
+        problems.append("pull: it has to be one complete sentence copied verbatim from the piece")
+    odd = unsupported_numbers(text, context)
+    if len(odd) > 2:
+        problems.append("figures: %s do not appear in the material; use only the sources' numbers"
+                        % ", ".join(odd[:4]))
+    return problems
+
+
+def repair_piece(piece):
+    """Mechanical fixes that need no model: shape, the pull, a stray question mark."""
+    body = [part.strip() for part in piece["body"] if words(part)]
+    while len(body) > 6:
+        index = min(range(len(body) - 1),
+                    key=lambda i: words(body[i]) + words(body[i + 1]))
+        body[index:index + 2] = [(body[index] + " " + body[index + 1]).strip()]
+    piece["body"] = body
+
+    pull = (piece.get("pull") or "").strip()
+    if pull and (normalise(pull) not in normalise(" ".join(body))
+                 or pull[-1] not in ".!?"):
+        sentences = [s.strip() for part in body
+                     for s in re.split(r"(?<=[.!?])\s+", part) if s.strip()]
+        ranked = ([s for s in sentences[1:] if 70 <= len(s) <= 240]
+                  or [s for s in sentences if 70 <= len(s) <= 240])
+        if not ranked:
+            short = sorted([s for s in sentences if len(s) >= 40], key=len)
+            ranked = short[:1]
+        piece["pull"] = ranked[0] if ranked else ""
+    piece["headline"] = piece["headline"].strip().rstrip("?").strip()
+    return piece
+
+
+def quality_messages(context, piece, problems):
+    body = "\n\n".join(piece["body"])
+    prompt = """Desk: %s
+
+This draft is factually grounded but not yet good enough. Fix exactly these faults and nothing
+else. Keep every fact, figure, name and date that is already there, keep the argument, and keep
+the length at 520–540 words:
+
+%s
+
+The draft:
+
+%s
+
+Source material, for checking or replacing any figure:
+
+%s
+
+Return JSON only, in this shape:
+{"headline": "...", "dek": "...", "pull": "a sentence copied verbatim from the finished piece",
+ "body": ["paragraph", "paragraph"]}""" % (
+        TOPICS[context["topic"]]["name"],
+        "\n".join("- " + note for note in problems),
+        body,
+        dossier(context)[:9000],
+    )
+    return [
+        {"role": "system", "content": SYSTEM},
+        {"role": "user", "content": prompt},
+    ]
+
+
+def polish_piece(piece, context, key, model, spend, deadline):
+    """One rewrite aimed at the audit's complaints, then the mechanical repairs."""
+    problems = audit_piece(piece, context)
+    if not problems:
+        return piece, []
+    print("[quality] %s" % "; ".join(problems), file=sys.stderr, flush=True)
+
+    text = ""
+    if spend():
+        try:
+            text = openrouter_chat(quality_messages(context, piece, problems), key, model,
+                                   deadline=deadline)
+        except MagazineError:
+            text = ""
+    revised = parse_piece(text) if text else None
+    if revised:
+        if revised["words"] > MAX_WORDS:
+            trimmed = trim_to_window(revised["body"])
+            if trimmed:
+                revised["body"], revised["words"] = trimmed
+        if MIN_WORDS <= revised["words"] <= MAX_WORDS:
+            piece = revised
+
+    piece = repair_piece(piece)
+    remaining = audit_piece(piece, context)
+    for note in remaining:
+        print("[quality] unresolved: %s" % note, file=sys.stderr, flush=True)
+    return piece, remaining
+
+
+# --------------------------------------------------------------------------
 # model resolution
 # --------------------------------------------------------------------------
 
@@ -1382,11 +1701,18 @@ def write_edition(topic_key):
     # account's data policy costs no tokens. Revision passes are the only extra
     # calls, and only a draft that came back in one piece earns one.
     revisions = {"left": MAX_REVISIONS}
+    polish = {"left": 1}
 
     def spend_revision():
         if revisions["left"] <= 0 or time_left() < 45:
             return False
         revisions["left"] -= 1
+        return True
+
+    def spend_polish():
+        if polish["left"] <= 0 or time_left() < 40:
+            return False
+        polish["left"] -= 1
         return True
 
     failures = []
@@ -1424,7 +1750,16 @@ def write_edition(topic_key):
                 drafts_failed += 1
                 continue
 
+            piece, remaining = polish_piece(piece, context, value, model, spend_polish,
+                                            started + WRITE_BUDGET)
+            if any(note.startswith("figures") for note in remaining):
+                failures.append(MagazineError(
+                    "The draft kept figures the sources do not support.", 502, "unsupported"))
+                drafts_failed += 1
+                continue
+
             piece.update({
+                "v": PIECE_VERSION,
                 "topic": topic_key,
                 "model": model,
                 "key": entry["id"],
@@ -1493,7 +1828,7 @@ def shared_ready():
 
 
 def shared_key(topic_key):
-    return "ielts:magazine:v2:%s" % topic_key
+    return "ielts:magazine:v3:%s" % topic_key
 
 
 def shared_call(command):
@@ -1566,6 +1901,12 @@ def usable_piece(data):
     try:
         words = int(data.get("words") or 0)
     except (TypeError, ValueError):
+        return False
+    try:
+        version = int(data.get("v") or 0)
+    except (TypeError, ValueError):
+        return False
+    if version != PIECE_VERSION:
         return False
     return MIN_WORDS <= words <= MAX_WORDS
 

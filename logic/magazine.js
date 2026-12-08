@@ -19,14 +19,17 @@
     return (/^https?:\/\//i.test(base) ? base : "https://" + base).replace(/\/+$/, "");
   })();
 
+  /* Live desks read dated wires: nothing older than 72 hours reaches the writer.
+     The three research desks may draw on work that is years old, and are asked
+     to date it. The badge in the kicker tells the reader which one they are in. */
   const TOPICS = [
-    { id: "philosophy", name: "Philosophy", icon: "🏛", blurb: "One idea from the day, thought all the way through." },
-    { id: "psychology", name: "Psychology", icon: "🧠", blurb: "One finding, and what it says about how we decide." },
-    { id: "stoicism", name: "Stoicism", icon: "🪨", blurb: "One old principle, held up to a new week." },
-    { id: "finance", name: "Finance", icon: "💹", blurb: "The world's markets, region by region, with the numbers." },
-    { id: "geopolitics", name: "Geopolitics", icon: "🌍", blurb: "The world this week, and how the pieces fit together." },
-    { id: "tech", name: "Tech", icon: "💻", blurb: "The shift that matters, and who pays for it." },
-    { id: "cyber", name: "Cyber", icon: "🛡", blurb: "The threat that matters, and who is really exposed." }
+    { id: "philosophy", name: "Philosophy", icon: "🏛", kind: "Research", blurb: "One idea, argued to the end, from the oldest questions we have." },
+    { id: "psychology", name: "Psychology", icon: "🧠", kind: "Research", blurb: "One finding, and what it says about how we decide." },
+    { id: "stoicism", name: "Stoicism", icon: "🪨", kind: "Research", blurb: "One old principle, held up to a new week." },
+    { id: "finance", name: "Finance", icon: "💹", kind: "Live", blurb: "Live markets, region by region, with the numbers." },
+    { id: "geopolitics", name: "Geopolitics", icon: "🌍", kind: "Live", blurb: "Today's world, and how the pieces fit together." },
+    { id: "tech", name: "Tech", icon: "💻", kind: "Live", blurb: "The shift that matters this week, and who pays for it." },
+    { id: "cyber", name: "Cyber", icon: "🛡", kind: "Live", blurb: "The live threat, and who is really exposed." }
   ];
 
   const byId = {};
@@ -92,8 +95,8 @@
   /* ---------- page ---------- */
 
   function page(topic) {
-    return '<h2>' + topic.name + '</h2>' +
-      '<p class="lead">' + topic.blurb + '</p>' +
+    return '<h2 class="mz-title">' + topic.name + '</h2>' +
+      '<p class="lead mz-lead">' + topic.blurb + '</p>' +
       '<div class="mz" data-topic="' + topic.id + '">' +
         '<div class="mz-bar">' +
           '<span class="mz-day">' + dayLabel() + '</span>' +
@@ -130,11 +133,15 @@
       return "<li>" + label + (meta ? '<span class="mz-meta">' + meta + "</span>" : "") + "</li>";
     }).join("");
 
+    /* The five or six pieces the writer read, not all of which it used. The
+       heading says so, rather than promising citations it cannot stand behind. */
     const head = sources
-      ? '<div class="mz-src"><h4>Sources</h4><ul>' + sources + "</ul></div>"
+      ? '<div class="mz-src"><h4>Read for this piece</h4><ul>' + sources + "</ul></div>"
       : "";
 
-    return '<p class="mz-kicker">' + esc(byId[piece.topic] ? byId[piece.topic].name : "") +
+    const desk = byId[piece.topic];
+    return '<p class="mz-kicker">' + esc(desk ? desk.name : "") +
+      (desk ? " · " + esc(desk.kind) : "") +
       " · " + dayLabel() + "</p>" +
       '<h3 class="mz-head">' + esc(piece.headline) + "</h3>" +
       (piece.dek ? '<p class="mz-dek">' + esc(piece.dek) + "</p>" : "") +

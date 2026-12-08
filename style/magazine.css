@@ -179,11 +179,6 @@ body.light .mz-status.is-error {
   color: var(--text);
 }
 
-.mz-para:first-child::first-letter {
-  float: left;
-  color: var(--text);
-}
-
 .mz-pull {
   margin: 26px 0 26px;
   padding-left: 18px;
