@@ -1545,6 +1545,9 @@ def audit_piece(piece, context):
         problems.append("banned phrase \u201c%s\u201d: say it in plain words" % hit.group(0))
     if META_TALK.search(text):
         problems.append("meta: never mention a model, the word count or the writing process")
+    if re.search(r"the author|the essay|this piece|the writer", text, re.I):
+        problems.append("voice: never write 'the author' or 'the essay'; name the source's reporter "
+                        "or leave them out")
     pull = (piece.get("pull") or "").strip()
     if pull and (normalise(pull) not in normalise(text) or pull[-1] not in ".!?"):
         problems.append("pull: it has to be one complete sentence copied verbatim from the piece")
