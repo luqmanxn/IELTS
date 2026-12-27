@@ -1,6 +1,6 @@
 /* IELTS — Magazine. Seven desks. Each one reads today's wires in full, then writes itself. */
 (function (IELTS) {
-  const STORE = "mz-v4";
+  const STORE = "mz-v5";
   const TIMEOUT_MS = 300000;
   const LIFE_MS = 24 * 60 * 60 * 1000;   /* one edition lives for 24 hours */
 
@@ -26,7 +26,7 @@
     { id: "philosophy", name: "Philosophy", icon: "🏛", kind: "Research", blurb: "One idea, argued to the end, from the oldest questions we have." },
     { id: "psychology", name: "Psychology", icon: "🧠", kind: "Research", blurb: "One finding, and what it says about how we decide." },
     { id: "stoicism", name: "Stoicism", icon: "🪨", kind: "Research", blurb: "One old principle, held up to a new week." },
-    { id: "finance", name: "Finance", icon: "💹", kind: "Live", blurb: "Live markets, region by region, with the numbers." },
+    { id: "finance", name: "Finance", icon: "💹", kind: "Live", blurb: "The market move that matters, with the numbers." },
     { id: "geopolitics", name: "Geopolitics", icon: "🌍", kind: "Live", blurb: "Today's world, and how the pieces fit together." },
     { id: "tech", name: "Tech", icon: "💻", kind: "Live", blurb: "The shift that matters this week, and who pays for it." },
     { id: "cyber", name: "Cyber", icon: "🛡", kind: "Live", blurb: "The live threat, and who is really exposed." }
@@ -85,6 +85,13 @@
   function localPiece(topic) {
     const piece = read(mirrorKey(topic));
     if (!piece || !piece.body || !piece.body.length) return null;
+    /* Only the current form: headline + body within 300 characters. */
+    const chars = String(piece.headline || "").trim().length +
+      piece.body.join(" ").trim().length;
+    if (piece.v !== 4 || chars < 220 || chars > 300) {
+      try { localStorage.removeItem(mirrorKey(topic)); } catch (error) {}
+      return null;
+    }
     if (!stillFresh(piece)) {
       try { localStorage.removeItem(mirrorKey(topic)); } catch (error) {}
       return null;
