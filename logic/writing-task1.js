@@ -150,11 +150,11 @@
         "Line graph of the annual income of Amandine Bakery, Mari Bakeshop and Bolo Cakery in Calgary from 2000 to 2010",
         "Annual income of three Calgary bakeries, 2000–2010"),
       [
-        "The line graph tracks the yearly income of three Calgary bakeries, Amandine, Mari and Bolo, between 2000 and 2010.",
-        "The most striking pattern is that Amandine and Bolo ended the decade much stronger, while Mari lost half its income. Mari led at the start, but Amandine moved ahead in 2006 and finished far in front.",
-        "In 2000, Mari Bakeshop was clearly the most profitable, earning about $81,000. Its income climbed to a peak of roughly $92,000 in 2002 and stayed close to $90,000 for two years. After that it dropped sharply, to around $63,000 in 2005 and then to $52,000 in 2006. The decline continued more slowly, and the bakery finished the period at $40,000.",
-        "Amandine Bakery earned a steady $55,000 a year from 2000 to 2006, with almost no change. Its income then jumped to about $68,000 in 2007 and to nearly $96,000 in 2008, before rising more gently to $105,000 in 2010. Bolo Cakery began with the lowest figure, $20,000, and grew steadily to $39,000 by 2004. After two flat years, its earnings climbed to $65,000, passing Mari in 2008 and finishing second."
-      ], "185 words");
+        "The line graph compares the annual income of three bakeries in Calgary between 2000 and 2010.",
+        "Overall, Mari Bakeshop had the highest income at the beginning of the period, but its earnings fell sharply after 2004. In contrast, the incomes of Amandine Bakery and Bolo Cakery increased over the decade, and Amandine had become the most successful by 2010.",
+        "In 2000, Mari earned approximately $81,000, compared with $55,000 for Amandine and only $20,000 for Bolo. Mari's income then rose to a peak of about $92,000 in 2002 and remained close to $90,000 until 2004. After this point, however, it declined rapidly, falling to $52,000 in 2006 and then more gradually to $40,000 in 2010. By the end of the period, Mari earned less than half as much as it had at its peak.",
+        "Amandine's income remained stable at around $55,000 until 2006, after which it increased considerably. It rose to approximately $68,000 in 2007 and nearly $96,000 in 2008, before reaching $105,000 in 2010, more than double Mari's figure. Bolo grew steadily throughout the period, from $20,000 to $65,000, and consequently overtook Mari to finish in second place."
+      ], "188 words");
 
     const s1 = sample(1, "Three metals, 2014",
       "The graph below shows the average monthly change in the prices of three metals during 2014.",
@@ -166,13 +166,13 @@
           { name: "Zinc", values: [1, 3, 2, 1.5, 1, -1, -0.5, -0.5, -0.5, -1, 1.5, 2], color: ORANGE }
         ], 6, -3.5),
       [
-        "The graph illustrates the average monthly change in the prices of copper, nickel and zinc during 2014, compared with the previous month.",
-        "In general, all three metals rose fastest in the early months and were weakest around June, before recovering towards December. Nickel showed the wildest swings, whereas copper stayed within a much narrower range.",
-        "Nickel had the largest increase of any metal that year, 6% in January. This slowed to 4% in February and 1% in March and April, and to 0.5% in May. In June the change fell to -3%, the lowest figure on the graph, and it stayed negative until October, when it reached -2%. It then recovered to 1% in November and December. Zinc followed a similar path: it began at 1%, peaked at 3% in February and fell to -1% in June. It stayed slightly below zero until autumn, before rising to 1.5% in November and 2% in December, the strongest finish of the three.",
-        "Copper was far steadier. Its price change was 2% in January, 1% in February and 0.5% in March and April. It dipped to -0.5% in May and June, returned to 1% from July to September, and ended the year at 1.5%."
-      ], "201 words");
+        "The line graph shows average monthly percentage changes in the prices of nickel, copper and zinc during 2014.",
+        "In general, prices rose most strongly early in the year, fell around the middle and recovered towards the end. Nickel changed the most, while copper was far more stable.",
+        "Nickel and zinc followed a similar pattern. Nickel rose by 6% in January, the largest monthly increase of the three metals, but the rises then became smaller. In June its price fell by 3%, the largest fall on the graph, then fell slightly until October before rising by 1% in each of the last two months. Zinc's largest increase was 3% in February; it fell by 1% in June, stayed slightly negative until October, then rose by 2% in December.",
+        "Copper changed much less. Its price rose by 2% in January and by smaller amounts over the next three months. It fell by only 0.5% in May and June, compared with nickel's 3% fall in June alone. Copper then rose in every remaining month, ending the year with an increase of 1.5% in December, below zinc's final figure."
+      ], "185 words");
 
-    const s2 = sample(2, "Museum visitors, 2000–2020",
+    const s2 = sample(2, "Museum visits, 2000–2020",
       "The graph below shows the number of visits to three museums in one country between 2000 and 2020.",
       lineViz("Annual visits to three museums, 2000–2020 (millions)",
         ["2000", "2005", "2010", "2015", "2020"],
@@ -182,11 +182,11 @@
           { name: "Art gallery", values: [6.0, 6.4, 6.1, 5.6, 5.2], color: GREY, dash: true }
         ], 10),
       [
-        "The graph gives the annual number of visits, in millions, to three museums in one country from 2000 to 2020.",
-        "Visits to the natural history museum and the science museum grew steadily over the twenty years, while the art gallery lost visitors. The art gallery was the most popular in 2000, but the natural history museum passed it before 2010 and stayed ahead.",
-        "In 2000, the art gallery received 6 million visits, the highest figure on the graph. Numbers rose slightly to 6.4 million in 2005, then fell gradually to 5.2 million in 2020. By the end of the period it had been overtaken by both of the other museums.",
-        "The natural history museum began at 4.2 million visits and grew at every point shown, reaching 5.6 million in 2005, 7.1 million in 2010 and 9.1 million in 2020, an increase of almost 5 million. The science museum followed a similar upward path from a lower base, rising from 2.8 million to 7.4 million. Its figures more than doubled, the fastest relative growth of the three, although it stayed below the natural history museum throughout."
-      ], "185 words");
+        "Between 2000 and 2020, annual visits to a natural history museum, a science museum and an art gallery in one country are shown in the line graph.",
+        "Overall, visits to the natural history and science museums increased steadily, while visits to the art gallery declined after a small early rise. The art gallery therefore changed from the most visited to the least visited of the three.",
+        "In 2000, the art gallery received 6 million visits, compared with 4.2 million for the natural history museum and 2.8 million for the science museum. Its figures rose slightly to a peak of 6.4 million in 2005, but then fell gradually. By 2020, it received only 5.2 million visits, fewer than at the start of the period.",
+        "In contrast, both other museums grew throughout. The natural history museum overtook the art gallery before 2010 and finished highest, at 9.1 million visits, more than double its starting figure. The science museum rose from 2.8 million to 7.4 million, so its visits also more than doubled. It moved ahead of the art gallery as well, although it stayed below the natural history museum."
+      ], "187 words");
 
     const s3 = sample(3, "Cycling in three cities",
       "The graph below shows the percentage of commuter journeys made by bicycle in three cities between 2005 and 2020.",
@@ -198,11 +198,11 @@
           { name: "Manchester", values: [3, 5, 8, 12], color: ORANGE }
         ], 40),
       [
-        "The graph shows what share of commuter journeys were made by bicycle in Amsterdam, Copenhagen and Manchester between 2005 and 2020.",
-        "Cycling gained ground in all three cities, though Amsterdam remained the leader throughout and Manchester stayed last. Manchester began from a very low base, but its rate grew faster than the others.",
-        "In Amsterdam, 28% of commuter journeys were made by bicycle in 2005. This figure rose steadily to 30% in 2010, 33% in 2015 and 36% in 2020. Copenhagen followed a similar pattern from a lower level, climbing from 20% to 24% and then to 31% over the same years, so the gap between the two cities narrowed from eight percentage points to five.",
-        "Manchester had by far the smallest share of cyclists. Only 3% of commuter journeys were made by bicycle in 2005, rising to 5% in 2010 and 8% in 2015. By 2020 the figure had reached 12%, which means the proportion had quadrupled in fifteen years. Even so, it remained less than half of Copenhagen's level and far below Amsterdam's, and cycling stayed a minority way of travelling in all three cities."
-      ], "187 words");
+        "The line graph compares the share of journeys to work made by bicycle in three cities from 2005 to 2020.",
+        "Cycling became more common in all three cities over the period. Amsterdam had the highest share throughout and Manchester the lowest, although Manchester grew fastest in relative terms, while Copenhagen recorded the largest rise in percentage points.",
+        "In 2005, bicycles were used for 28% of commuter journeys in Amsterdam and 20% in Copenhagen, compared with only 3% in Manchester. By 2020, the figures had reached 36% in Amsterdam and 31% in Copenhagen. Copenhagen therefore rose by 11 percentage points, more than Amsterdam's increase of 8 points, and the gap between the two cities narrowed from 8 to 5 percentage points.",
+        "Manchester's share increased from 3% to 12% over the same period. This was a rise of 9 percentage points, but in relative terms the proportion had quadrupled, which was faster growth than in either of the other cities. Despite this increase, cycling in Manchester remained far less common: its final figure was less than half Copenhagen's and exactly one third of Amsterdam's."
+      ], "182 words");
 
     const s4 = sample(4, "Rents in three capitals",
       "The graph below shows the average monthly rent for a one-bedroom flat in three capital cities between 2010 and 2024.",
@@ -214,11 +214,11 @@
           { name: "Lisbon", values: [600, 700, 820, 950, 1100], color: ORANGE }
         ], 1600),
       [
-        "The graph compares the average monthly rent for a one-bedroom flat in Dublin, Berlin and Lisbon from 2010 to 2024.",
-        "Rents went up in all three capitals, with Dublin the most expensive at every point on the graph. Dublin also pulled further ahead of Berlin, while Lisbon recorded the fastest relative rise.",
-        "In Dublin, the average rent was €900 a month in 2010. It rose steadily to €1,250 in 2018 and reached €1,500 in 2024, an increase of two thirds. Berlin also became more expensive, but more slowly: rents there grew from €700 to €1,050, a rise of 50%, and most of that increase had happened by 2018.",
-        "Lisbon started with the lowest rent, at €600 in 2010, and climbed to €1,100 by 2024, which is almost double its original figure. By the end of the period Berlin and Lisbon were only €50 apart, although both were still several hundred euros a month below Dublin."
-      ], "155 words");
+        "Average monthly rents for one-bedroom flats in Dublin, Berlin and Lisbon are compared in the line graph over the period from 2010 to 2024.",
+        "Rents increased in all three capital cities, and Dublin remained the most expensive throughout. Lisbon started with the lowest rent but rose fastest in relative terms, so it moved ahead of Berlin by the end of the period.",
+        "Dublin had the highest rent at every point shown. The average cost of a one-bedroom flat there rose from €900 a month in 2010 to €1,250 in 2018 and €1,500 in 2024, an increase of two thirds. Berlin was cheaper throughout, although its rent also rose steadily, from €700 to €1,050 over the same period, a rise of 50%.",
+        "Lisbon started lowest, at €600 a month in 2010, and was still below Berlin in 2018, at €820 compared with €900. By 2024, however, its average rent had reached €1,100, almost double the starting figure and the fastest relative rise of the three cities. It therefore finished €50 a month above Berlin, although it remained €400 below Dublin."
+      ], "179 words");
 
     const s5 = sample(5, "Household electricity use",
       "The graph below shows average annual electricity consumption per household in two countries between 1990 and 2020.",
@@ -229,11 +229,11 @@
           { name: "Country B", values: [2100, 2600, 3100, 3300, 3400], color: GREY, dash: true }
         ], 6000),
       [
-        "The graph measures average annual household electricity consumption in two countries, in kilowatt hours, between 1990 and 2020.",
-        "Country A's consumption fell over the period after an early rise, while Country B's increased year by year. By 2020 the gap between the two countries had narrowed dramatically. The decline in Country A was particularly steep after 2010.",
-        "In Country A, an average household used 4,800 kWh in 1990. Use rose to a peak of 5,600 kWh in 2000, then fell to 5,200 kWh in 2010 and continued down to 3,600 kWh in 2020, a quarter less than the 1990 figure.",
-        "Country B moved in the opposite direction. Its households used 2,100 kWh in 1990, rising steadily to 3,100 kWh by 2010 and 3,400 kWh in 2020. The difference between the two countries therefore narrowed from 2,700 kWh in 1990 to only 200 kWh thirty years later. Country B's steady rise meant the two lines almost met by 2020."
-      ], "158 words");
+        "The line graph shows how much electricity an average household used each year in two countries between 1990 and 2020, measured in kilowatt hours.",
+        "Household electricity use fell in Country A after an early peak, whereas it rose steadily in Country B. The two countries therefore became much closer by the end of the period, although use remained slightly higher in Country A.",
+        "In 1990, an average household in Country A used 4,800 kWh a year, more than twice the figure of 2,100 kWh in Country B. Consumption in Country A rose to a peak of 5,600 kWh in 2000, but then declined. The fall became sharper after 2010, when use dropped from 5,200 kWh to 3,600 kWh in 2020. This final figure was a quarter lower than in 1990.",
+        "Country B moved in the opposite direction. Its consumption increased steadily from 2,100 kWh in 1990 to 3,100 kWh in 2010, before rising more slowly to 3,400 kWh in 2020. As a result, the gap between the two countries narrowed from 2,700 kWh at the start to only 200 kWh by the end of the period."
+      ], "186 words");
 
 
     const n0 = sample(7, "An ageing population, 1940–2040",
@@ -246,11 +246,11 @@
           { name: "USA", values: [9, 9, 11, 12, 16, 20], color: ORANGE, dash: true }
         ], 40),
       [
-        "The graph shows the percentage of people aged 65 and over in Japan, Sweden and the United States from 1940 to 2040, with projections for the final two decades.",
-        "All three countries aged over the period, but Japan's population grew older much faster than the others. The USA started with the highest share of older people in 1940 but is expected to end with the lowest by 2040.",
-        "In 1940, only 5% of Japan's population was 65 or older, compared with 7% in Sweden and 9% in the USA. The American figure rose slowly to 12% in 2000, while Sweden's share increased more steadily to 18% over the same sixty years.",
-        "Japan's increase came later and was much steeper. Its share stayed below 10% until 1980, then reached 17% in 2000 and 29% in 2020, passing both other countries. By 2040 it is expected to reach 37%, or roughly one person in three. Sweden and the USA are projected to reach 23% and 20% respectively."
-      ], "165 words");
+        "The line graph compares the share of the population aged 65 and over in Japan, Sweden and the USA from 1940 to 2040; the 2040 figures are projections.",
+        "All three populations became older, but the change was greater in Japan than in Sweden or the USA. Japan moved from the lowest share of older people to the highest, and this gap is expected to widen further.",
+        "Sweden and the USA aged more gradually. In 1940, people aged 65 and over made up 7% of Sweden's population and 9% of the population of the USA. By 2000, these figures had risen to 18% and 12% respectively, so Sweden had moved ahead. In 2020, the shares were 20% and 16%, and they are projected to reach 23% and 20% by 2040.",
+        "Japan started lowest, at only 5% in 1940, and was only 9% in 1980. Its share then rose sharply, to 17% in 2000 and 29% in 2020, well above both other countries. By 2040, it is expected to reach 37%, or more than one person in three, compared with less than a quarter in Sweden and the USA."
+      ], "187 words");
     return page("Line graph",
       "A line graph tracks values over time, so the report is built around direction: what rose, what fell, when the trend changed, and how the lines compare with each other.",
       [e0, s1, s2, s3, s4, s5, n0],
@@ -271,11 +271,11 @@
         "Grouped bar chart of hours per day spent reading, at the beach and visiting places by tourists from China, the USA, Turkey and Brazil in Greece in August 2019",
         "Hours per day spent on three activities, by nationality"),
       [
-        "The bar chart compares how tourists from China, the USA, Turkey and Brazil spent their days in Greece in August 2019, dividing the time between reading, the beach and sightseeing.",
-        "For every group, reading and the beach filled most of the day, while sightseeing took the least time. Chinese visitors read the most by a wide margin, and Brazilians spent the longest at the beach.",
-        "Reading dominated the Chinese group at eight hours a day. This was twice the four hours recorded for visitors from Turkey and Brazil, and three hours more than the Americans. The Chinese also spent the least time on the beach, at three hours a day.",
-        "Beach time increased from four hours for Americans to five for Turks and six for Brazilians. Brazilians were the only group to spend more time at the beach than reading. Sightseeing was the shortest activity for all four nationalities: Americans and Turks each gave it three hours, Brazilians two and the Chinese one."
-      ], "163 words");
+        "The chart compares the average daily time that tourists from China, the United States, Turkey and Brazil spent reading, at the beach and sightseeing in Greece in August 2019.",
+        "Overall, reading and the beach took up most of the day for every nationality, while sightseeing took the least time. The Chinese spent far longer reading than the other groups, while Brazilians spent the longest at the beach and were the only group to spend more time there than reading.",
+        "Chinese tourists spent eight hours a day reading, three hours more than American tourists and double the four hours recorded for both Turkish and Brazilian visitors. Only the Chinese and Americans spent more time reading than at the beach, and the difference was much larger for the Chinese.",
+        "At the beach, Brazilians spent six hours, followed by Turkish tourists at five hours and Americans at four, while the Chinese spent only three hours, the lowest figure. Sightseeing took three hours for American and Turkish tourists, two for Brazilians and just one for the Chinese. Each nationality nevertheless spent twelve hours a day on the three activities in total."
+      ], "187 words");
 
     const s1 = sample(1, "Internet access, 2000–2020",
       "The chart below shows the percentage of households with internet access in one European country in 2000, 2010 and 2020.",
@@ -283,13 +283,13 @@
         ["2000", 62, "62%"], ["2010", 78, "78%"], ["2020", 91, "91%"]
       ]),
       [
-        "The bar chart gives the percentage of households with internet access in one European country in 2000, 2010 and 2020.",
-        "Internet access rose steadily over the twenty years, until almost every home was connected by 2020. Homes without a connection dropped from more than a third to less than one in ten.",
-        "In 2000, 62% of households had internet access, so 38% were offline. The figure rose to 78% in 2010, an increase of 16 percentage points, leaving just over a fifth of homes without a connection.",
-        "Growth continued more slowly in the following decade. Access reached 91% in 2020, which means fewer than one household in ten remained offline; this was a rise of 13 percentage points, three fewer than in the first decade. The gap between connected and unconnected homes was widest in 2000 and had almost closed by the end of the period. By 2020, access was close to universal."
-      ], "153 words");
+        "The bar chart shows the proportion of households that had internet access in a European country in 2000, 2010 and 2020.",
+        "Overall, internet access increased steadily throughout the period and was available in almost all households by the final year. As access became more common, the difference between connected and unconnected households became much wider, rather than smaller.",
+        "In 2000, 62% of households were connected, which means that the remaining 38% had no internet access. The connected share was therefore 24 percentage points higher, but fewer than twice as many households were connected as unconnected. By 2010, access had risen by 16 percentage points to 78%, leaving 22% of households without a connection.",
+        "Growth was slightly slower during the following decade, but access still increased by a further 13 percentage points to reach 91% in 2020. Only 9% of households remained without a connection, so the connected share was 82 percentage points higher, a ratio of about ten to one. Across the whole period, access rose by 29 percentage points, while the unconnected share fell to less than a quarter of its starting level."
+      ], "184 words");
 
-    const s2 = sample(2, "Housework and childcare",
+    const s2 = sample(2, "Housework and childcare in four countries",
       "The chart below shows the average number of hours per week that men and women spent on housework and childcare in four countries.",
       pairBars("Average weekly hours of housework and childcare", ["Men", "Women"], [
         ["Japan", 3, "3", 16, "16"],
@@ -298,39 +298,39 @@
         ["Sweden", 10, "10", 14, "14"]
       ]),
       [
-        "The bar chart compares the average weekly hours men and women spent on housework and childcare in Japan, Italy, the United Kingdom and Sweden.",
-        "In every country, women put in more hours than men on these tasks. The difference was widest in Italy and Japan and narrowest in Sweden.",
-        "In Japan, women spent 16 hours a week on housework and childcare, compared with three hours for men, a difference of 13 hours. Italy recorded the widest gap: women spent 20 hours, the highest figure in the chart, while men spent five.",
-        "British women averaged 15 hours and men eight. In Sweden, the figures were closer still, at 14 hours for women and 10 for men, so Swedish men spent more time on domestic work than men in any other country. The difference between the sexes was therefore greatest in southern Europe and smallest in Sweden, where women did 40% more than men rather than four times as much."
-      ], "158 words");
+        "The bar chart compares the average weekly hours spent on housework and childcare by men and women in Japan, Italy, the United Kingdom and Sweden.",
+        "Women spent more time than men on these tasks in every country. The largest difference in hours was in Italy, followed closely by Japan, while the gap was narrower in the United Kingdom and narrowest in Sweden.",
+        "Italy recorded the highest figure for women, at 20 hours per week, compared with five hours for men, so Italian women did four times as much as Italian men. In Japan, women spent 16 hours and men only three hours. The difference of 13 hours was slightly smaller than Italy's 15-hour gap, but Japanese women spent more than five times as long as Japanese men.",
+        "In the United Kingdom, women averaged 15 hours a week, while men averaged eight hours, just over half the women's figure. Sweden had the narrowest gap, at 14 hours for women and 10 hours for men; in other words, Swedish women did 40% more than Swedish men. Swedish men also spent more time on these tasks than men elsewhere."
+      ], "186 words");
 
-    const s3 = sample(3, "Why students chose a university",
+    const s3 = sample(3, "Why international students chose a university",
       "The chart below shows the main reasons why international students chose one particular university, as a percentage of those surveyed.",
       barViz("Main reason for choosing the university (% of respondents)", [
         ["Close to home", 38, "38%"], ["Course reputation", 27, "27%"],
         ["Low fees", 16, "16%"], ["Family advice", 12, "12%"], ["Other", 7, "7%"]
       ]),
       [
-        "The bar chart shows why a group of international students chose one particular university, with the reasons given as percentages of those surveyed.",
-        "Practical reasons mattered more than academic ones. Being close to home was the most common answer, while only a small minority selected the university for other reasons.",
-        "The largest group, 38% of students, said the university was close to home. Course reputation came second at 27%, which means reputation was a factor for just over a quarter of respondents. Lower fees were mentioned by 16%, and 12% said they had followed advice from their family.",
-        "The remaining 7% gave other reasons, which the survey did not specify. Location and reputation together accounted for almost two thirds of responses, while location was the only reason chosen by more than a third of the students. Lower fees and family advice were much less common. Location mattered more than any other single factor."
-      ], "153 words");
+        "The bar chart shows the main reasons given by international students for choosing a particular university, expressed as percentages of the students surveyed.",
+        "In general, being close to home was the most common reason, followed by the reputation of the course. Low fees and family advice were chosen by much smaller proportions of students, while other reasons were the least common.",
+        "Close to home was selected by 38% of respondents, making it the clear leading reason. Course reputation came second, at 27%, just over a quarter of the total. Together, these two reasons accounted for 65% of responses, almost two thirds, and the figure for location was 11 percentage points higher than the figure for reputation.",
+        "The remaining reasons were considerably less common. Low fees were the main reason for 16% of students, while 12% had mainly followed advice from their family. Only 7% chose other reasons, so this category was less than half the size of the low-fees group. The leading reason was also more than twice as common as low fees and more than five times as common as other reasons."
+      ], "183 words");
 
-    const s4 = sample(4, "Recycling in five countries",
+    const s4 = sample(4, "Recycling in five countries, 2023",
       "The chart below shows the percentage of household waste that was recycled in five countries in 2023.",
       barViz("Household waste recycled, 2023 (% of total waste)", [
         ["Germany", 67, "67%"], ["Austria", 62, "62%"], ["South Korea", 60, "60%"],
         ["United Kingdom", 44, "44%"], ["Turkey", 12, "12%"]
       ]),
       [
-        "The bar chart compares the share of household waste recycled in five countries in 2023.",
-        "Germany, Austria and South Korea recycled well over half of their household waste, while the rate was much lower in the United Kingdom and lowest of all in Turkey.",
-        "Germany had the highest rate, at 67%, followed closely by Austria (62%) and South Korea (60%). Only seven percentage points separated the top country from the third, so the three formed a clear leading group.",
-        "The United Kingdom recycled 44% of household waste, 23 percentage points behind Germany. Turkey had the lowest rate by a wide margin, at 12%, or roughly one eighth of all waste. Germany's figure was more than five times Turkey's, and the UK's rate was almost four times higher. Austria was five points behind Germany and South Korea seven, while the gap between the United Kingdom and Turkey was 32 percentage points. The top three countries were closely grouped."
-      ], "157 words");
+        "The proportions of household waste recycled in Germany, Austria, South Korea, the United Kingdom and Turkey in 2023 are shown in the bar chart.",
+        "Germany, Austria and South Korea formed a clear leading group and recycled most of their household waste. The rate in the United Kingdom was considerably lower, while Turkey recycled by far the smallest proportion.",
+        "Germany had the highest recycling rate, at 67% of household waste. Austria followed at 62%, five percentage points behind Germany, and South Korea was close behind at 60%, only two percentage points below Austria. Only seven percentage points separated Germany from South Korea, so the three leading countries had broadly similar rates, each recycling at least three fifths of household waste.",
+        "By contrast, the United Kingdom recycled 44% of its household waste, which was less than half and 16 percentage points below South Korea. Turkey's rate was much lower still, at only 12%, or roughly one eighth of household waste. Germany's rate was therefore 55 percentage points higher than Turkey's and more than five times as large."
+      ], "175 words");
 
-    const s5 = sample(5, "Bus and car journeys",
+    const s5 = sample(5, "Bus and car journeys in four cities, 2024",
       "The chart below shows the number of journeys made by bus and by car in four cities in 2024.",
       pairBars("Journeys by bus and by car, 2024 (millions)", ["Bus", "Car"], [
         ["Amsterdam", 120, "120", 210, "210"],
@@ -339,15 +339,14 @@
         ["Leeds", 80, "80", 260, "260"]
       ]),
       [
-        "The bar chart compares the number of bus and car journeys made in Amsterdam, Copenhagen, Manchester and Leeds in 2024.",
-        "Car travel was more common than bus travel in every city. The two modes were closest in Copenhagen, while the gap was widest in Manchester and Leeds.",
-        "Amsterdam recorded 120 million bus journeys and 210 million car journeys. Copenhagen had fewer journeys in total, at 95 million by bus and 180 million by car, giving it the smallest difference between the two modes.",
-        "Manchester had the highest bus figure, with 140 million bus journeys, but also the highest car use, at 320 million. In Leeds, there were only 80 million bus journeys against 260 million by car, a difference of 180 million.",
-        "In every city, car journeys outnumbered bus journeys. The ratio was closest in Amsterdam, where car use was less than twice bus use, and widest in Leeds, where car journeys were more than three times bus journeys."
-      ], "159 words");
+        "The numbers of bus and car journeys made in Amsterdam, Copenhagen, Manchester and Leeds in 2024 are compared in the chart.",
+        "Overall, more journeys were made by car than by bus in every city. The absolute difference was largest in Manchester and Leeds and smallest in Copenhagen, but relative to bus use, it was widest in Leeds and narrowest in Amsterdam.",
+        "Amsterdam recorded 120 million bus journeys and 210 million car journeys, a difference of 90 million, so there were fewer than twice as many car journeys as bus journeys. Copenhagen had the smallest absolute gap, at 85 million journeys, with 95 million by bus and 180 million by car, the lowest car figure of the four cities.",
+        "Manchester had both the highest bus figure, at 140 million journeys, and the highest car figure, at 320 million, giving an absolute difference of 180 million. Leeds had the same absolute difference, with only 80 million bus journeys compared with 260 million by car. In relative terms, however, Leeds had the widest gap, as there were more than three times as many car journeys as bus journeys there."
+      ], "186 words");
 
 
-    const n0 = sample(7, "Spending in France and Britain",
+    const n0 = sample(7, "Spending on six consumer goods in France and Britain",
       "The chart below shows the amount of money spent on six consumer goods in two European countries, France and Britain.",
       pairBars("Expenditure on six consumer goods (thousand pounds sterling)", ["France", "Britain"], [
         ["Photographic film", 175, "175", 160, "160"],
@@ -358,11 +357,11 @@
         ["Personal stereos", 165, "165", 185, "185"]
       ]),
       [
-        "The bar chart shows how much France and Britain spent on six consumer goods, measured in thousands of pounds sterling.",
-        "Britain spent more than France on four of the six products, while France spent more on the other two. Spending was fairly even overall, with no single product dominating either country's total. The differences between the two countries were not large.",
-        "Britain's highest spending was on personal stereos, at £185,000, followed by toys (£180,000) and perfumes (£175,000). Its smallest figure was for tennis racquets, at £145,000.",
-        "France spent most on photographic film, at £175,000, and its lowest figure was for tennis racquets, £150,000. However, it spent more than Britain on both of these products, since Britain paid £160,000 for film and £145,000 for racquets. France spent £165,000 on both toys and personal stereos, while Britain's outlay on the two was £180,000 and £185,000. The gap between the two countries was never more than £20,000 on any product."
-      ], "157 words");
+        "The bar chart compares how much money was spent in France and Britain on six consumer goods: photographic film, toys, CDs, tennis racquets, perfumes and personal stereos.",
+        "Overall, Britain spent more than France on most of the products, while France spent more on photographic film and tennis racquets. The amounts spent on individual goods were broadly similar in both countries.",
+        "Britain's highest spending was on personal stereos, at £185,000, which was £20,000 more than France spent on the same product and the largest difference for any item. Britain also spent more on toys, at £180,000 compared with £165,000 in France, on perfumes, at £175,000 compared with £160,000, and on CDs, at £170,000 compared with £155,000; in each case, the difference was £15,000.",
+        "France spent more on photographic film, at £175,000, compared with £160,000 in Britain, a difference of £15,000. It also spent slightly more on tennis racquets, at £150,000, while Britain spent £145,000, the lowest figure in the chart. Across all six goods, total spending was £1,015,000 in Britain and £970,000 in France, a difference of £45,000."
+      ], "177 words");
     return page("Bar chart",
       "Bars invite comparison rather than movement. The report should rank the categories, give the exact figures for the leaders and the outliers, and say what the gap between them is.",
       [e0, s1, s2, s3, s4, s5, n0],
@@ -383,11 +382,11 @@
         "Two pie charts comparing the share of energy capacity held by fossil fuels, other renewables, solar, wind and nuclear in 2015 and in the 2040 forecast",
         "Share of installed capacity by source, 2015 and 2040"),
       [
-        "The two pie charts compare the share of installed energy capacity held by five sources in 2015 with the projected share for 2040. Total capacity is expected to rise from 6,688 GW to 11,678 GW.",
-        "Fossil fuels are expected to remain the largest source of capacity, though their share will fall considerably, with solar and wind taking most of the growth. Nuclear is the only source predicted to shrink.",
-        "In 2015, fossil fuels made up 64% of capacity, almost two thirds and far ahead of the next source, other renewables at 23%. By 2040, fossil fuels are forecast to account for 44%, a fall of 20 percentage points, while other renewables will slip slightly to 21%.",
-        "The biggest change is in solar power, which is expected to rise from 2% to 18%, a ninefold increase. Wind will grow from 5% to 12%, and nuclear will edge down from 6% to 5%. Because total capacity will also be larger, these percentages represent an even greater increase in absolute capacity."
-      ], "168 words");
+        "The two pie charts compare the division of energy capacity among five sources in 2015 with the forecast division in 2040, when total capacity is expected to rise from 6,688 gigawatts (GW) to 11,678 GW.",
+        "Overall, fossil fuels should remain the largest source, although their share will fall, while solar and wind will take much larger shares and nuclear will become the smallest source. However, every source will provide more capacity in absolute terms as the total grows.",
+        "Fossil fuels accounted for 64% of capacity in 2015, or about 4,280 GW. Their share is forecast to fall to 44% by 2040, yet the amount should rise to approximately 5,138 GW. Other renewables will follow a similar pattern: their share will slip from 23% to 21%, while capacity will increase from roughly 1,538 GW to 2,452 GW.",
+        "Solar power should change most, rising from 2% (about 134 GW) to 18% (about 2,102 GW). Wind will grow, from 5% to 12%, or from approximately 334 GW to 1,401 GW. The nuclear share, in contrast, will fall from 6% to 5%, although capacity will increase from about 401 GW to 584 GW."
+      ], "189 words");
 
     const s1 = sample(1, "Household spending, 2024",
       "The pie chart below shows how an average household in one country divided its monthly spending in 2024.",
@@ -395,12 +394,11 @@
         ["Housing", 42, BLUE], ["Food", 24, GREY], ["Transport", 18, LIGHT], ["Other", 16, DARK]
       ]),
       [
-        "The pie chart shows how an average household in one country split its monthly spending in 2024.",
-        "Housing took the largest share of the budget by a clear margin, whereas transport and other costs accounted for the smallest portions.",
-        "Housing accounted for 42% of monthly spending. This was almost twice the amount spent on food (24%) and the same as food and transport combined (24% and 18%). Food was therefore the second largest category, taking roughly a quarter of the total.",
-        "Transport followed with 18%, slightly below food. The remaining 16% went on other costs, the smallest category in the chart. Housing alone took more than twice the share of transport and nearly three times the share of other costs.",
-        "Together, housing, food and transport made up 84% of household spending, leaving about one sixth of the budget for everything else. Housing received more than a third of all spending, while no other category reached a quarter."
-      ], "157 words");
+        "The pie chart illustrates how the monthly expenditure of an average household in one country was divided among four categories in 2024.",
+        "In general, housing accounted for by far the largest share of spending. Food was the second largest category, whereas transport and other costs formed the two smallest categories and were close to each other in size.",
+        "Housing took 42% of the monthly budget, just over two fifths of the total and considerably more than any other category. Food followed at 24%, approximately one quarter of expenditure, but this was 18 percentage points below the figure for housing. In other words, housing alone received almost twice the share allocated to food, and it equalled food and transport combined.",
+        "Transport accounted for 18% of spending, six percentage points less than food. Other costs were only slightly lower, at 16%, making them the smallest category in the chart. The difference between transport and other costs was therefore narrow, at just two percentage points. By comparison, the share for housing was more than double that for transport and over two and a half times that for other costs."
+      ], "186 words");
 
     const s2 = sample(2, "Electricity sources, 2000 and 2020",
       "The pie charts below show the sources of electricity generated in one country in 2000 and in 2020.",
@@ -409,64 +407,64 @@
         { title: "2020", rows: [["Coal", 28, BLUE], ["Gas", 30, GREY], ["Nuclear", 14, LIGHT], ["Renewables", 28, GREEN]] }
       ]),
       [
-        "The two pie charts compare the sources used to generate electricity in one country in 2000 and 2020.",
-        "Coal became far less important over the twenty years, while renewables grew substantially. Gas rose to become the leading source, and nuclear changed only slightly. The change in coal was the most dramatic.",
-        "In 2000, coal supplied just over half of all electricity at 52%, and gas accounted for a further 24%. Nuclear provided 15% and renewables only 9%, the smallest share by a wide margin.",
-        "By 2020, coal had fallen to 28%, a drop of 24 percentage points. Renewables had risen to the same figure, more than tripling their share, and gas had grown to 30% to become the largest single source. Nuclear remained almost unchanged at 14%. Gas moved into first place, while renewables moved up from last place. Coal and renewables ended the period level on 28%, although they started from opposite positions."
-      ], "154 words");
+        "The two pie charts compare the proportions of electricity generated from four sources in one country in 2000 and 2020.",
+        "Overall, coal lost its dominant position over the twenty-year period, while renewables increased their share considerably. Gas became the largest source by the later year, and nuclear power changed very little.",
+        "In 2000, coal supplied 52% of electricity, just over half of the total and more than twice the share of gas, which stood at 24%. Nuclear power accounted for a further 15%. Renewables formed the smallest category, at only 9%, well below each of the other three sources. Coal and gas together thus supplied over three quarters of electricity in the earlier year.",
+        "By 2020, the pattern had changed markedly. The share for coal had fallen to 28%, a drop of 24 percentage points, while renewables had risen to the same figure, more than trebling their earlier share. Gas increased more modestly, from 24% to 30%, but this was enough to make it the leading source. In contrast, nuclear power remained broadly stable, slipping by only one percentage point to 14%."
+      ], "182 words");
 
-    const s3 = sample(3, "Where people get their news",
+    const s3 = sample(3, "Where adults get their news, 2005 and 2025",
       "The pie charts below show the main sources of news for adults in one country in 2005 and 2025.",
       piePair("Main source of news for adults, 2005 and 2025", [
         { title: "2005", rows: [["Television", 48, BLUE], ["Newspapers", 32, GREY], ["Radio", 12, LIGHT], ["Online", 8, GREEN]] },
         { title: "2025", rows: [["Online", 55, GREEN], ["Television", 25, BLUE], ["Newspapers", 12, GREY], ["Radio", 8, LIGHT]] }
       ]),
       [
-        "The pie charts show where adults in one country mainly got their news in 2005 and 2025.",
-        "Online sources overtook television as the leading source of news, while newspapers and radio both declined. Television and newspapers supplied most news in 2005, but together they held a much smaller share by 2025. The shift away from traditional sources was clear.",
-        "In 2005, television was by far the most important source, used by 48% of adults, and newspapers accounted for a further 32%. Radio reached 12%, and online news was used by only 8% of adults.",
-        "Twenty years later, online sources were the main source for 55% of adults, an increase of 47 percentage points. Television had fallen to 25% and newspapers to 12%, while radio dropped to 8%. Television and newspapers together supplied 80% of news in 2005 but only 37% in 2025. Newspapers lost 20 percentage points and television 23, while radio shrank by a third."
-      ], "156 words");
+        "The two pie charts compare the main sources of news used by adults in one country in 2005 and 2025.",
+        "Broadly, online sources replaced television as the main source of news over the period. Television and newspapers both lost substantial shares, while radio declined to become the smallest source by the later year.",
+        "In 2005, television was the main source for 48% of adults, almost half of the total. Newspapers followed at 32%, so these two traditional sources together accounted for 80% of adults. Radio was considerably less important, at 12%, and online sources were used by only 8%.",
+        "By 2025, online sources had risen sharply to 55%, an increase of 47 percentage points, and were the main source for a majority of adults. Television fell to 25%, roughly half its former share, while newspapers dropped to 12%. Radio also declined, to 8%. Consequently, television and newspapers together accounted for only 37% of adults, less than online sources alone. Online sources were therefore used by more than twice as many adults as television."
+      ], "173 words");
 
-    const s4 = sample(4, "Household water use",
+    const s4 = sample(4, "Household water use, 2023",
       "The pie chart below shows how an average household in one country used water in 2023.",
       pieViz("Average household water use, 2023", [
         ["Showers and baths", 34, BLUE], ["Toilets", 24, GREY], ["Laundry", 18, LIGHT],
         ["Kitchen", 14, GREEN], ["Garden", 10, ORANGE]
       ]),
       [
-        "The pie chart shows how water was used in an average household in one country in 2023, as a share of total consumption.",
-        "Washing accounted for the largest part of household water use, while the garden and kitchen took the smallest shares.",
-        "Showers and baths alone used 34% of the water, more than a third, and laundry added a further 18%. Together, these two washing uses consumed just over half of all household water.",
-        "Toilets took 24%, almost a quarter of consumption. The kitchen accounted for 14% and gardening for only 10%, the smallest category in the chart. Toilets and laundry together came to 42%, while the kitchen and garden made up 24%, the same as the share for toilets alone. Showers and baths were the largest single category, and laundry on its own, at 18%, used more than the kitchen. Gardening was the only category below 12%. The five categories together accounted for 100% of household water use."
-      ], "159 words");
+        "The pie chart shows the different uses of water in an average household in one country in 2023.",
+        "The main pattern is that showers and baths accounted for the largest share of household water use, followed by toilets. Laundry formed the middle category, while the kitchen and, in particular, the garden took the smallest shares.",
+        "Showers and baths used 34% of the water, just over one third of the total and ten percentage points more than toilets, at 24%. Toilets therefore accounted for almost one quarter of consumption. Laundry followed at 18%, somewhat below toilets but still above the two remaining uses. Together, showers, baths and laundry represented just over half of all water used in the home.",
+        "The kitchen accounted for 14% of household consumption, four percentage points less than laundry. Garden use was lower still, at 10%, making it the smallest category in the chart. Indeed, showers and baths alone used more than three times as much water as the garden, and over twice the proportion used in the kitchen. Toilets, too, accounted for well over twice the garden share."
+      ], "182 words");
 
-    const s5 = sample(5, "How people pay",
+    const s5 = sample(5, "How people pay, 2015 and 2025",
       "The pie charts below show how people in one country paid for goods and services in 2015 and in 2025.",
       piePair("Methods of payment, 2015 and 2025", [
         { title: "2015", rows: [["Cash", 46, BLUE], ["Debit or credit card", 42, GREY], ["Mobile payment", 8, GREEN], ["Other", 4, LIGHT]] },
         { title: "2025", rows: [["Debit or credit card", 40, GREY], ["Mobile payment", 38, GREEN], ["Cash", 18, BLUE], ["Other", 4, LIGHT]] }
       ]),
       [
-        "The two pie charts compare how people in one country paid for goods and services in 2015 and 2025.",
-        "Cash lost its place as the most common payment method, while mobile payments grew from a minor option to almost match cards. Cards remained the leading method in 2025. The shift was rapid over the ten years.",
-        "In 2015, cash was used for 46% of payments and cards for 42%, so the two traditional methods together accounted for almost nine in ten transactions. Mobile payment was used for only 8%, and other methods for 4%.",
-        "By 2025 the order had changed. Cards remained the leading method at 40%, but mobile payments had risen to 38%, an increase of 30 percentage points. Cash fell to 18%, less than half its earlier share, and other methods stayed unchanged at 4%. Cash and cards together fell from 88% to 58%, and mobile payments rose almost fivefold, while cards lost only two percentage points."
-      ], "159 words");
+        "The two pie charts show the payment methods used for goods and services in one country in 2015 and 2025.",
+        "In general, cash lost its position as the most common method of payment, whereas mobile payments grew from a minor method to almost equal cards. Cards ended the period as the leading method, and other methods remained the smallest category throughout.",
+        "In 2015, cash was used for 46% of payments, slightly ahead of debit or credit cards, at 42%. These two methods dominated, while mobile payment accounted for only 8%. Other methods formed the smallest category, at just 4%, half the share recorded for mobile payments.",
+        "By 2025, cards had become the leading method, although their share had fallen slightly to 40%. Mobile payments had risen sharply to 38%, an increase of 30 percentage points and almost a fivefold rise in share, leaving them only two percentage points behind cards. In contrast, cash dropped to 18%, less than half its former share. Other methods were unchanged at 4%, so cards and mobile payments together accounted for over three quarters of payments."
+      ], "181 words");
 
 
-    const n0 = sample(7, "Electricity in Germany and France",
+    const n0 = sample(7, "Electricity in Germany and France, 2009",
       "The pie charts below show the electricity generated in Germany and France from all sources in 2009.",
       piePair("Sources of electricity generation in Germany and France, 2009", [
         { title: "Germany", rows: [["Thermal", 60, BLUE], ["Nuclear", 23, GREY], ["Renewables", 17, GREEN]] },
         { title: "France", rows: [["Nuclear", 75, GREY], ["Thermal", 10, BLUE], ["Renewables", 10, GREEN], ["Hydro", 5, LIGHT]] }
       ]),
       [
-        "The two pie charts compare the fuels used to generate electricity in Germany and France in 2009.",
-        "The two countries relied on very different fuels. France produced three quarters of its electricity from nuclear power, while Germany depended mainly on thermal stations, with nuclear and renewables making up the rest. The contrast between the two countries is the main feature.",
-        "In Germany, thermal power such as coal and gas supplied 60% of all electricity, far more than any other source, and nuclear contributed a further 23%. Renewables made up the remaining 17%.",
-        "France's pattern was almost the reverse. Nuclear accounted for 75% of generation, so thermal stations provided only 10%, the same share as renewables. Hydro added a further 5%, a source that did not appear in the German chart. Germany therefore used more thermal power and renewables than France, while France relied much more heavily on nuclear and hydro. Renewables made up 17% of Germany's total, compared with 10% in France."
-      ], "162 words");
+        "The two pie charts compare the sources used to generate electricity in Germany and France in 2009.",
+        "Overall, the two countries relied on very different sources: thermal power was dominant in Germany, whereas nuclear power provided by far the largest share in France. Hydro power was shown as a separate category only in the French chart.",
+        "In Germany, thermal sources supplied 60% of electricity, well over half of the total. Nuclear power accounted for 23%, a little under one quarter, while renewables made up the remaining 17%. Thermal sources therefore supplied more than two and a half times as much electricity as nuclear power in Germany.",
+        "The pattern in France was almost the reverse. Nuclear power supplied 75% of electricity, three quarters of the total and over three times the German share. Thermal sources and renewables each accounted for 10%, considerably below their proportions in Germany. Hydro power, shown separately in the French chart, added a further 5% and was the smallest category. The thermal share in Germany was 50 percentage points higher than in France, while the labelled renewables share was seven percentage points higher."
+      ], "186 words");
     return page("Pie chart",
       "A pie shows shares of a whole. The language is about proportions — a fifth, just under a quarter, the largest share — and every category can be described relative to the others.",
       [e0, s1, s2, s3, s4, s5, n0],
@@ -487,11 +485,11 @@
         "Table of literacy rates for men and women in Europe, the Americas, Oceania, Asia and Africa, and the world average, 2000 to 2004",
         "Estimated adult literacy rates by region, 2000–2004"),
       [
-        "The table gives estimated adult literacy rates for men and women in five world regions, along with the world average, for 2000 to 2004.",
-        "Europe had the highest literacy and Africa the lowest, and in every region more men than women could read and write. The gender gap was widest in Africa and Asia and very small elsewhere.",
-        "Europe's overall rate was 98.8%, with men at 99.2% and women at 98.5%, a difference of less than one percentage point. The Americas (93.6%) and Oceania (93.4%) were close behind, and men were ahead by fewer than two points in both.",
-        "Africa stood at 62.5%, less than two thirds of Europe's figure. Only 53.9% of African women were literate, against 71.6% of men, a gap of nearly eighteen points. Asia's overall rate of 79.3% also hid a large divide: 85.9% of men could read and write, but only 72.5% of women. Worldwide, 82.2% of adults were literate, made up of 87.2% of men and 77.3% of women."
-      ], "165 words");
+        "The table compares estimated adult literacy rates for men and women in five world regions, and the world average, between 2000 and 2004.",
+        "Overall, literacy was highest in Europe, followed by the Americas and Oceania, and lowest in Africa. In every region, men had a higher rate than women, although the difference was much larger in Africa and Asia than elsewhere.",
+        "Europe had the highest rate, at 98.8%, with 99.2% of men and 98.5% of women literate, a difference of less than one percentage point. The Americas and Oceania followed closely, at 93.6% and 93.4% respectively, just over five points below Europe, and the gap between men and women was small in both regions.",
+        "Asia and Africa recorded lower rates and wider differences between the sexes. In Asia, 85.9% of men were literate, compared with 72.5% of women, giving an overall rate of 79.3%. Africa had the lowest figure, at 62.5%: only 53.9% of women could read and write, against 71.6% of men, a gap of nearly eighteen points. Worldwide, the rate was 82.2%, with rates of 87.2% for men and 77.3% for women."
+      ], "184 words");
 
     const s1 = sample(1, "Six underground railway systems",
       "The table below gives information about the underground railway systems in six cities.",
@@ -504,12 +502,11 @@
         ["Los Angeles", "2001", "28", "50"]
       ]),
       [
-        "The table compares six underground railway systems by their opening year, route length and annual passenger numbers.",
-        "The three oldest systems, in London, Paris and Tokyo, are far longer and busier than the three opened after 1975. Tokyo carries the most passengers, London has the longest network, and Kyoto has the shortest route and the fewest passengers.",
-        "London's system, opened in 1863, was the first of the six. It covers 394 km and carries 775 million passengers a year. Paris followed in 1900 with a route of only 199 km, yet it serves 1,191 million passengers annually, more than 400 million more than London.",
-        "Tokyo, opened in 1927, has just 155 km of track, less than half London's, but it is used 1,927 million times a year, the highest figure in the table and more than thirteen times the number in Washington DC.",
-        "The three newer systems operate on a smaller scale. Washington DC (1976) has 126 km of route and 144 million passengers, while Kyoto (1981) has only 11 km and 45 million. Los Angeles, opened in 2001, covers 28 km and carries 50 million passengers."
-      ], "187 words");
+        "The table compares the underground railway systems of six cities by opening year, route length and annual passenger numbers.",
+        "The three oldest systems, in London, Paris and Tokyo, are longer and carry far more passengers than the three newer systems. London has the longest route, Tokyo carries the most passengers, and Kyoto has the shortest route and the fewest passengers.",
+        "London opened first, in 1863, and its 394-kilometre route is almost twice as long as the Paris route of 199 kilometres, opened in 1900. However, Paris carries 1,191 million passengers a year, compared with 775 million in London. Tokyo, opened in 1927, has only 155 kilometres of route, yet it carries 1,927 million passengers, nearly two and a half times the London figure.",
+        "The newer systems are smaller. Washington DC, opened in 1976, has 126 kilometres of route and carries 144 million passengers a year. Kyoto, opened in 1981, has just 11 kilometres and 45 million passengers, while Los Angeles, opened in 2001, has 28 kilometres and 50 million passengers. Los Angeles therefore has more than twice Kyoto's route length, although passenger numbers are similar."
+      ], "185 words");
 
     const s2 = sample(2, "Household budgets in five countries",
       "The table below shows the percentage of household income spent on four categories in five countries in 2024.",
@@ -523,12 +520,11 @@
           ["Nigeria", "20", "45", "20", "15"]
         ]),
       [
-        "The table shows how households in five countries divided their income between housing, food, transport and other expenses in 2024.",
-        "Food took the largest share in Nigeria and Brazil, while other goods and services made up the largest share in the United Kingdom, Germany and Japan. Housing was highest in the United Kingdom.",
-        "In Nigeria, 45% of household income went on food, the highest figure in the table, while housing accounted for only 20%. Brazil showed a similar pattern but less extreme, with 30% spent on food and 28% on housing.",
-        "The United Kingdom recorded the highest housing share at 32%, 12 percentage points above Nigeria, and the lowest food share at 16%. Germany and Japan both kept housing and food below 30% and allocated over 37% to other categories.",
-        "Transport costs were the least variable item, ranging only from 14% in Japan to 20% in Nigeria. Brazil's largest category was food at 30%, while in the UK and Germany the category 'other' took the largest share, at 37% and 41% respectively."
-      ], "172 words");
+        "The table shows how household income was divided between housing, food, transport and other spending in five countries in 2024.",
+        "Overall, food took the largest share of income in Nigeria and Brazil, whereas housing took a larger share than food in the United Kingdom and Germany. In Japan, food and housing were close, and transport shares were closer together.",
+        "Nigeria spent the highest proportion on food, at 45% of household income, while housing and transport each accounted for 20%. Brazil was similar, although closer: 30% was spent on food, 28% on housing and 18% on transport. In Japan, food also took slightly more than housing, at 24% compared with 22%, while transport was lowest, at 14%.",
+        "The pattern differed in the United Kingdom and Germany. In the United Kingdom, housing took 32%, the highest housing figure, while food took only 16% and transport 15%. In Germany, housing accounted for 27% and transport for 17%, while food took just 15%, the lowest food share. Other spending accounted for 37% in the United Kingdom and 41% in Germany, compared with 15% in Nigeria."
+      ], "181 words");
 
     const s3 = sample(3, "International tourism",
       "The table below shows the number of international tourist arrivals and tourism receipts in five countries in 2019 and 2023.",
@@ -542,12 +538,11 @@
           ["Egypt", "13.0", "13.0", "14.9", "14.0"]
         ]),
       [
-        "The table compares five countries by international tourist arrivals and the income those visitors generated in 2019 and 2023.",
-        "France received the most visitors in both years, whereas Spain earned the most from tourism. Receipts fell only in Thailand; Italy's visitor numbers declined even though its receipts rose slightly, and France and Spain beat their 2019 figures on both measures.",
-        "France attracted 90 million arrivals in 2019 and 100 million in 2023, the only country in the table to reach nine figures, and its receipts rose from $63.5 billion to $68 billion. Spain welcomed slightly fewer visitors in 2023, at 85.1 million, yet earned more from them, at $89 billion.",
-        "Thailand experienced the sharpest decline: arrivals dropped from 39.9 million to 28.1 million and receipts almost halved, from $60.5 billion to $33 billion. Italy also recorded fewer visitors, from 64.5 million to 57.2 million, although its receipts rose slightly to $51 billion.",
-        "Egypt remained the smallest destination, with fewer than 15 million arrivals and receipts of around $14 billion, but it recorded modest growth in both measures. It was the only country whose receipts stayed below $15 billion in both years."
-      ], "191 words");
+        "The table compares international tourist arrivals and tourism receipts in five countries in 2019 and 2023.",
+        "Overall, France received the most visitors in both years, but Spain earned the most from tourism. Thailand recorded a sharp fall in both measures, while Italy's visitors fell but its receipts rose, and Egypt remained the smallest destination.",
+        "France and Spain both grew on both measures. French arrivals rose from 90.0 million in 2019 to 100.0 million in 2023, and receipts increased from US$63.5 billion to US$68.0 billion. Spain received fewer visitors than France, with arrivals rising from 83.5 million to 85.1 million, but earned more: its receipts grew from US$79.7 billion to US$89.0 billion, the highest figure.",
+        "In contrast, Thailand and Italy received fewer visitors in 2023. Thailand fell most sharply: arrivals dropped from 39.9 million to 28.1 million and receipts dropped from US$60.5 billion to US$33.0 billion, a fall of almost half. Italian arrivals fell from 64.5 million to 57.2 million, although receipts rose, from US$49.6 billion to US$51.0 billion. Egypt had the fewest arrivals and lowest receipts in both years, but both increased, to 14.9 million arrivals and US$14.0 billion."
+      ], "189 words");
 
     const s4 = sample(4, "Pay and hours by occupation",
       "The table below gives information about pay and working conditions in five occupations in one country in 2024.",
@@ -561,14 +556,13 @@
           ["Chef", "€32,000", "48", "4 weeks"]
         ]),
       [
-        "The table compares five occupations in one country in 2024 in terms of average salary, weekly working hours and paid holiday.",
-        "Software developers earned the most and chefs the least. The job with the longest week was not the best paid, and paid holiday varied much more than working hours.",
-        "Software developers received an average salary of €68,000 for a 40-hour week and five weeks of paid holiday. Secondary teachers earned €20,000 less but worked one hour fewer each week and had twelve weeks of holiday, twice the entitlement of any other group.",
-        "Nurses earned €45,000 for a 38-hour week, the shortest in the table, and received six weeks of holiday. Bus drivers earned €36,000 for 42 hours, while chefs worked the longest week at 48 hours yet earned the lowest salary, €32,000.",
-        "Pay was therefore not closely linked to hours worked: a chef worked eight hours more each week than a nurse and earned almost a third less."
-      ], "159 words");
+        "The table compares five occupations in one country in 2024 by average salary, weekly working hours and paid holiday.",
+        "Overall, software developers earned the highest salary, while chefs earned the least despite working the longest week. Secondary teachers received by far the most paid holiday, whereas nurses worked the shortest week.",
+        "Software developers earned an average salary of €68,000 for a 40-hour week, with five weeks of paid holiday. Secondary teachers earned €48,000, €20,000 less, but worked 39 hours a week and received 12 weeks of holiday, twice as much as the next highest figure. Nurses earned slightly less, at €45,000, and worked 38 hours, the shortest week, with six weeks of holiday.",
+        "Bus drivers and chefs were paid less and worked longer hours. A bus driver earned €36,000 for a 42-hour week and received six weeks of holiday, the same as a nurse. Chefs worked 48 hours a week, the longest week in the table, but earned only €32,000 and received four weeks of holiday, the lowest figures for both. A chef therefore worked ten hours more each week than a nurse, yet earned €13,000 less."
+      ], "187 words");
 
-    const s5 = sample(5, "Cinema around the world",
+    const s5 = sample(5, "Cinema in five countries, 2023",
       "The table below shows cinema admissions, average ticket prices and the number of screens in five countries in 2023.",
       tableViz("Cinema admissions, ticket prices and screens, 2023",
         ["Country", "Admissions (millions)", "Average ticket", "Screens"],
@@ -580,11 +574,11 @@
           ["Nigeria", "12", "$2.10", "320"]
         ]),
       [
-        "The table compares five countries in 2023 by cinema admissions, average ticket price and number of cinema screens.",
-        "China had the largest audience and the most screens, while Nigeria had by far the smallest of both. India sold the cheapest tickets and the United States the most expensive. Ticket prices varied widely between the five countries.",
-        "China recorded 1,180 million admissions and operated 82,000 screens, twice the American number of screens. India sold 980 million tickets with only 9,500 screens, so each Indian screen served around seven times as many admissions as a screen in China.",
-        "The United States attracted 820 million admissions at an average of $10.80, the highest ticket price in the table and exactly six times the Indian figure. France sold 180 million tickets at $7.40 each. Nigeria sold only 12 million tickets, even though its average ticket price of $2.10 was lower than those in France and the United States."
-      ], "154 words");
+        "The table gives cinema admissions, average ticket prices and the number of screens in five countries in 2023.",
+        "Overall, China had the largest audience and the most screens, while Nigeria had the fewest admissions and screens. Ticket prices differed considerably, with the United States charging the highest average price and India the lowest.",
+        "China recorded 1,180 million admissions and had 82,000 screens, more than twice the number in the United States. India had the second largest audience, with 980 million admissions, although it had only 9,500 screens. The United States recorded 820 million admissions and 40,000 screens, so its audience was smaller than those of China and India, but it had far more screens than India.",
+        "France and Nigeria had much smaller audiences. France recorded 180 million admissions and had 2,100 screens, while Nigeria recorded only 12 million admissions, with 320 screens. Prices also varied widely: an average ticket cost US$10.80 in the United States, exactly six times the Indian price of US$1.80. France charged US$7.40 and China US$5.90, whereas a ticket in Nigeria cost US$2.10, only slightly more than in India."
+      ], "182 words");
 
 
     const n0 = sample(7, "Poverty by family type",
@@ -600,11 +594,11 @@
           ["All households", "11", "1,837"]
         ]),
       [
-        "The table shows the number of people living in poverty in different family types in Australia in 1999, both as a percentage and in thousands.",
-        "Sole-parent families had the highest poverty rate, but couples with children accounted for the largest number of poor people. Aged couples were the least likely to be poor.",
-        "One in five people in a sole-parent family, or 21%, lived in poverty, more than five times the rate for aged couples at 4%. Single aged people and couples without children sat in between, at 6% and 7% respectively.",
-        "The picture changes when numbers rather than rates are compared. Couples with children made up 933,000 of the 1,837,000 people in poverty, slightly more than half the total, although their rate was only 12%. Sole-parent families, despite the highest rate, contained 232,000 people, about an eighth of the total. Across all households the poverty rate was 11%, roughly one person in nine."
-      ], "154 words");
+        "The table shows the proportion and number of people living in poverty in different types of family in Australia in 1999.",
+        "People in sole-parent families were the most likely to live in poverty, but couples with children made up the largest number of people in poverty. Aged couples had the lowest rate, and the two aged groups contained the smallest numbers.",
+        "The highest rate was for sole-parent families, where 21% of people lived in poverty, more than five times the rate for aged couples, at 4%, the lowest figure in the table. Couples with children had the second highest rate, at 12%, followed by couples without children, at 7%, and single aged people, at 6%. Across all households, the rate was 11%.",
+        "The order differed when actual numbers were compared. Couples with children accounted for 933,000 of the 1,837,000 people in poverty, slightly more than half of the total. Sole-parent families contained 232,000 people, a similar number to the 211,000 in couples without children. By contrast, only 54,000 single aged people and 48,000 people in aged couples lived in poverty, the two smallest figures."
+      ], "184 words");
     return page("Table",
       "A table gives several categories and several measures at once. The skill is selection: find the highest, the lowest and the one exception, then group the rest so the report reads as prose rather than a list of cells.",
       [e0, s1, s2, s3, s4, s5, n0],
@@ -618,17 +612,17 @@
   /* ---------------- Process ---------------- */
 
   function processDiagram(){
-    const s1 = sample(1, "Bottled water",
+    const s1 = sample(1, "Bottled drinking water",
       "The diagram below shows the stages by which bottled drinking water is produced.",
       fig("assets/task1/process-bottled-water.svg",
         "Process diagram of the six stages of bottled water production, from extraction to distribution",
         "Bottled water production: six stages"),
       [
-        "The diagram outlines the six numbered stages involved in producing bottled drinking water.",
-        "Water is taken from a natural spring at the start and ends up in crates of bottles delivered to shops. Once it has been sterilised, it is never exposed to the air again.",
-        "First, water is extracted from a natural spring and passed through sand filtration, which removes particles. In the third stage, the mineral content of the water is adjusted and checked.",
-        "Next, the water is sterilised with ultraviolet light. It is then filled into bottles, which are sealed and labelled, and the bottles are packed into crates. In the final stage, the crates are distributed to shops. The first three stages prepare the water for bottling, while the last three cover sterilisation, packaging and delivery. The diagram also notes that the water is never exposed to the air after sterilisation. Each stage has a number, from one at the spring to six at distribution."
-      ], "159 words");
+        "The diagram shows how drinking water is taken from a natural source and prepared for sale in bottles.",
+        "Overall, the process begins at a natural spring and ends with crates of filled bottles being delivered to shops. The water is first cleaned and checked, and it is then sterilised before it is bottled and packed for distribution.",
+        "At the first stage, water is extracted from the spring. It is then passed through sand filtration, a stage in which particles are removed from the water. After filtration, the mineral content is adjusted, and the water is checked before it moves to the next part of the process. These early stages therefore deal only with the water itself, before any bottles are filled.",
+        "The prepared water is next sterilised with ultraviolet light. Once this treatment is complete, the water is filled into bottles, and each bottle is sealed and labelled. The finished bottles are then packed into crates in groups for transport. Finally, the crates are distributed to shops, where the bottled water is ready for sale to customers."
+      ], "177 words");
 
     const s2 = sample(2, "How bees make honey",
       "The diagram below illustrates how bees produce honey.",
@@ -636,11 +630,11 @@
         "Process diagram of the seven stages by which bees produce honey",
         "How bees produce honey: seven stages"),
       [
-        "The diagram follows the seven stages by which bees make honey.",
-        "The process starts with the construction of a hive and ends once water has evaporated from the nectar and honey has formed. No heat or machinery is used at any stage.",
-        "First, the bees build a hive made up of wax cells. They then leave the hive to search for flowers and collect nectar, which they carry back to the hive.",
-        "Once the nectar has been brought back, it is placed in the cells. The bees then fan the filled cells with their wings. This allows the water in the nectar to evaporate, and when enough water has gone the nectar thickens into honey. The process has seven numbered stages in total, moving from the wax cells of the hive through foraging and fanning to the finished honey, and all of them are carried out by the bees themselves. The first four stages take place outside the cells, while the last three occur inside the hive."
-      ], "167 words");
+        "The diagram explains how bees turn nectar collected from flowers into honey inside their hive.",
+        "In general, the bees carry out every part of the process themselves, from building the hive to filling its wax cells. The main change takes place at the end, when water leaves the nectar and it thickens into honey.",
+        "First, the bees build a hive that is made up of wax cells. They then leave the hive in search of flowers, from which nectar is collected. After the nectar has been gathered, it is carried back to the hive by the bees. This return journey brings the raw material for honey from the flowers to the cells where it will be stored.",
+        "Back inside the hive, the nectar is placed in the wax cells. The bees then fan the filled cells with their wings, moving air across the nectar. As a result, water in the nectar evaporates. When enough of this water has gone, the nectar thickens and becomes honey, which completes the process shown in the diagram."
+      ], "173 words");
 
     const s3 = sample(3, "Recycling glass bottles",
       "The diagram below shows the process by which glass bottles are recycled.",
@@ -648,23 +642,23 @@
         "Process diagram of the six stages of glass bottle recycling",
         "Glass bottle recycling: six stages"),
       [
-        "The diagram shows the six stages of recycling glass bottles, from collection at home to delivery to shops.",
-        "Bottles are collected from homes at the beginning and returned to shops as new, filled bottles at the end. Crushed glass needs a lower temperature to melt than raw materials.",
-        "First, empty bottles are collected from households and taken to a recycling plant. They are then sorted by colour, washed to remove any remaining contents and crushed into small pieces known as cullet.",
-        "Next, the cullet is melted in a furnace at 1,500°C. The molten glass is then moulded into new bottles. In the final stage, these bottles are filled and sent to shops. The diagram notes that crushed glass needs a lower temperature to melt than raw materials. The six numbered stages cover collection, sorting, washing and crushing, melting, moulding, and finally filling and distribution. The whole process therefore turns used bottles back into new ones, using six linked stages."
-      ], "159 words");
+        "The diagram describes how used glass bottles are recycled and returned to shops as new filled bottles.",
+        "Overall, empty bottles collected from homes are cleaned, crushed and melted at a recycling plant before they are formed into new bottles. The process therefore ends in shops, with newly made bottles that have been filled for sale.",
+        "The process starts when empty bottles are collected from households and taken to a recycling plant. At the plant, the bottles are sorted by colour before they move on to be washed. They are then washed to remove any contents that remain inside them. After washing, the clean bottles are crushed into small pieces, which are known as cullet.",
+        "The cullet is next melted in a furnace at 1,500°C, turning the solid pieces back into liquid glass. This molten glass is then moulded into the shape of new bottles. Once the bottles have been formed, they are filled and sent to shops. The glass has therefore completed a full cycle, from an empty used bottle to a new filled one."
+      ], "175 words");
 
-    const s4 = sample(4, "Olive oil",
+    const s4 = sample(4, "Olive oil production",
       "The diagram below shows the stages by which olive oil is produced.",
       fig("assets/task1/process-olive-oil.svg",
         "Process diagram of the six stages of olive oil production",
         "Olive oil production: six stages"),
       [
-        "The diagram outlines the six stages of olive oil production, from picking the fruit to bottling the oil.",
-        "The process starts with harvesting olives and ends with filtered oil being bottled. Nothing is added along the way, and the oil is cold-pressed.",
-        "First, the olives are harvested, either by hand or by machine. Leaves and twigs are then removed, and the fruit is washed in cold water.",
-        "Next, the olives are crushed into a thick paste. In the fifth stage, this paste is pressed to release the oil, and in the final stage the oil is filtered and bottled. The first four stages prepare the olives, while the last two extract and finish the oil. Because the paste is pressed without heating, the product is described as cold-pressed oil. The diagram shows six numbered steps in total, from the olive grove through washing and crushing to pressing, filtering and bottling. The oil is therefore never heated during production."
-      ], "158 words");
+        "The diagram shows how olives are harvested and turned into bottled olive oil.",
+        "Taken as a whole, the process moves from whole fruit in the grove to filtered oil in bottles. The olives are cleaned and crushed before the oil is pressed from the paste, filtered and bottled, with no heating used during pressing.",
+        "First, the olives are harvested, either by hand or by machine. Leaves and twigs are then removed from the picked fruit, and the olives are washed in cold water. This cleaning stage leaves only the fruit ready for the next stage. The washed olives are then crushed until they form a thick paste, which contains the oil that will be released in the next stage.",
+        "The paste is next pressed, and this pressure releases the oil from the crushed fruit. Because no heat is applied at this stage, the oil is cold-pressed. After pressing, the oil is filtered before bottling. It is then put into bottles as the finished product, ready to be sold as olive oil."
+      ], "171 words");
 
     const s5 = sample(5, "Hydroelectric power",
       "The diagram below shows how a hydroelectric power station generates electricity.",
@@ -672,11 +666,11 @@
         "Process diagram of how a hydroelectric power station generates electricity in six stages",
         "Hydroelectric power: six stages"),
       [
-        "The diagram shows how a hydroelectric power station generates electricity.",
-        "The process converts the movement of stored water into electricity in six stages. No fuel is burned, and the water returns to the river below the station.",
-        "First, water is stored in a reservoir behind a dam. It is then released down a tunnel, where the flow turns a turbine. The turbine drives a generator, which produces electricity.",
-        "Next, a transformer raises the voltage of the electricity, and the current is sent to the national grid. The water flows on into the river below and can be stored and used again later. The diagram shows six numbered stages in total, from the reservoir to the national grid. The first three stages depend on the movement of the water itself, while the last three involve producing and transmitting the electricity. The diagram uses six numbered stages to show the flow from the reservoir to the grid."
-      ], "155 words");
+        "The diagram explains how electricity is generated from moving water at a hydroelectric power station.",
+        "In general, water stored behind a dam is released so that its movement can turn a turbine and drive a generator. The voltage of the electricity produced is then raised, and it is sent to the national grid, while the water continues into the river below.",
+        "At the beginning of the process, water is stored in a reservoir behind a dam. The water is then released and flows down a tunnel. The force of this moving water turns a turbine inside the station. As the turbine turns, it drives a generator, and the generator produces electricity from the movement of the water.",
+        "After it has been produced, the electricity passes through a transformer, which raises its voltage. It is then sent from the power station to the national grid for wider distribution. The water follows a different path after turning the turbine. It flows on into the river below the station, completing the journey of the water through the process."
+      ], "175 words");
 
 
     const n1 = sample(6, "How chocolate is made",
@@ -685,23 +679,23 @@
         "Process diagram of the seven stages of chocolate production, from harvesting cocoa pods to wrapping the finished bar",
         "Chocolate production: seven stages"),
       [
-        "The diagram follows the seven stages of chocolate production, from harvesting cocoa pods to wrapping the finished bar.",
-        "The work begins on the farm and finishes in a factory, where the chocolate is prepared and wrapped. No sugar or milk is added until the cocoa butter has been separated from the cocoa solids.",
-        "First, cocoa pods are harvested by hand, and the beans inside are removed and left to ferment. They are then spread out to dry in the sun before being sent to a factory.",
-        "At the factory, the beans are roasted, the shells are removed and the beans are ground into a thick paste. This paste is then pressed so that the cocoa butter and cocoa powder are separated. In the final stage, the butter and powder are mixed with sugar and milk, moulded into bars and wrapped. The seven stages therefore cover harvesting, fermenting, drying, roasting, grinding, pressing, and finally mixing and shaping."
-      ], "156 words");
+        "The diagram shows how cocoa pods harvested on a farm are turned into wrapped bars of chocolate.",
+        "Overall, the early stages take place before the beans reach a factory, where they are roasted, ground and pressed. Sugar and milk are added only near the end, after the cocoa butter and cocoa powder have been separated and are mixed together again.",
+        "First, cocoa pods are harvested by hand, and the beans are taken out of the pods. The beans are then left to ferment, after which they are spread out to dry in the sun. Once the beans are dry, they are sent to a factory for the remaining stages.",
+        "At the factory, the beans are roasted and their shells are removed. The beans are then ground into a thick paste, which is pressed to separate the cocoa butter from the cocoa powder. Next, the butter and powder are mixed with sugar and milk. This mixture is moulded into bars, and the finished bars are wrapped, completing the production of the chocolate."
+      ], "171 words");
 
-    const n2 = sample(7, "Milk and dairy products",
+    const n2 = sample(7, "Milk production and processing",
       "The diagram below shows the stages by which milk is produced and processed for sale.",
       fig("assets/task1/process-milk.svg",
         "Process diagram of the seven stages of milk production, from milking the cows to making butter and cheese from the cream",
         "Milk production: seven stages"),
       [
-        "The diagram shows the seven stages involved in producing and processing milk for sale.",
-        "The first three stages happen on the farm, and the rest take place in a processing plant. Cream separated from the milk is used to make butter and cheese.",
-        "First, the cows are milked twice a day. The milk is then cooled and stored in tanks before a tanker collects it and it is tested.",
-        "At the plant, the milk is pasteurised at 72°C. The cream is then separated from the milk, and the remaining milk is homogenised and bottled. In the final stage, the cream is used to make butter and cheese, which are sold alongside the milk. The diagram notes that the milk is kept refrigerated at every stage after it leaves the farm. The seven stages are numbered in order from milking to the finished dairy products. Butter and cheese are made from the cream rather than being wasted."
-      ], "156 words");
+        "The diagram describes how milk is produced on a farm and processed before it is sold, together with butter and cheese made from its cream.",
+        "The process begins with cows being milked and ends with bottled milk for sale. Cream separated from the milk during processing is used in the final stage to make butter and cheese as separate dairy products.",
+        "On the farm, the cows are milked twice a day. The milk is then cooled and stored in tanks until it is collected. A tanker collects the milk, and the milk is tested before it is processed further. The milk has therefore left the farm before the main processing stages begin.",
+        "At the processing plant, the milk is pasteurised at 72°C. The cream is then separated from the rest of the milk. After separation, the remaining milk is homogenised and put into bottles for sale. Finally, the cream that was removed earlier is used to make butter and cheese, so the process produces bottled milk as well as other dairy products."
+      ], "172 words");
     return page("Process",
       "A process diagram is described in the passive voice and in sequence: first, then, after that, finally. There is no trend language here — what matters is every stage, in order, with the right verbs.",
       [s1, s2, s3, s4, s5, n1, n2],
@@ -716,77 +710,77 @@
 
   function mapChart(){
 
-    const e0 = sample(1, "Nelson, 2000 and today",
+    const e0 = sample(1, "Nelson, 2000 and the present day",
       "The maps below show the city of Nelson in 2000 and the present day.",
       fig("assets/task1/nelson-maps.svg",
         "Two maps of the city of Nelson, in 2000 and today, showing a new hall of residence, a shopping centre, a relocated station with a tram line, a covered market and a pedestrianised road to the port",
         "Nelson in 2000 and today"),
       [
-        "The two maps show how the city of Nelson has changed between 2000 and the present day.",
-        "Nelson has become a busier, more developed city. The centre has stayed in the same place, but open and wooded land from 2000 has been built on, and the city now has a tram line, student housing and a pedestrian route to the port.",
-        "In the north, the university remains on the same site. A hall of residence has been added to the west of it, and the trees to the east have made way for a shopping centre. The old train station on the western edge of the city has gone; a new station now stands just south of the university, and a tram line has been built.",
-        "The market on the west side of the centre has been replaced by a new shop, and a covered market has been built to the east. South of this, the road down to the port, once open to cars, is now for pedestrians only. The port area has gained a restaurant in the south-west and bars and clubs in the south-east, and bike hire is now available in the city centre."
-      ], "197 words");
+        "The two maps compare the city of Nelson in 2000 with the city in the present day.",
+        "Overall, Nelson has become more developed and commercial, with buildings on land that was open or wooded. Student housing, a shopping centre and a new station with a tram line have been added, while the road to the port is now for pedestrians only.",
+        "In the north, the university remains on its site, but a hall of residence has been built to its west and the trees to its east have been replaced by a shopping centre. The old station on the western edge has gone; instead, a new station stands just south of the university, and a tram line has been added.",
+        "In the centre, the market on the west side has been replaced by a new shop, while a covered market has been built to the east. South of this, the road to the port, formerly open to cars, is now for pedestrians only. The port area has gained a restaurant in the south-west and bars and clubs in the south-east, and bike hire is available in the centre."
+      ], "188 words");
 
-    const s1 = sample(1, "A coastal village, 1995 and today",
+    const s1 = sample(1, "A coastal village, 1995 and the present day",
       "The maps below show a coastal village in 1995 and the present day.",
       fig("assets/task1/map-coastal-village.svg",
         "Two maps of a coastal village in 1995 and today, showing new housing, a marina, a hotel and a promenade",
         "The village in 1995 and today"),
       [
-        "The two maps show how a coastal village has changed between 1995 and the present day.",
-        "The village has grown considerably. Farmland has given way to housing, a hotel and a car park, and the harbour has been enlarged to include a marina.",
-        "In 1995, the settlement consisted of a small group of houses inland, a harbour on the coast and a beach nearby. The southern side of the village was farmland.",
-        "Today the housing has expanded southwards across the former farmland, and a new housing estate has been built. The harbour has been enlarged and now includes a marina for leisure boats. A hotel and a car park have also been built close to the beach, and a promenade now runs along the seafront. The harbour remains in the same place, although it now holds far more boats. The beach remains in the same place, but the area around it is now more developed."
-      ], "155 words");
+        "The maps show how a coastal village changed between 1995 and the present day.",
+        "The village has grown considerably and has become more developed for both residents and visitors. Farmland in the south has been replaced by housing, while the harbour and the area near the beach have gained new facilities for leisure and tourism.",
+        "In 1995, the village was a small settlement. It consisted of a small group of houses inland, with a harbour on the coast and a beach nearby, and the southern side of the village was farmland. Since then, housing has expanded southwards across this former farmland, and a new housing estate has been built there.",
+        "The coast has also been developed. The harbour has been enlarged and now includes a marina for leisure boats, so it holds far more boats than before. Close to the beach, a hotel and a car park have been built. A promenade has also been constructed along the seafront. The beach remains in the same place, but the area around it is now more developed."
+      ], "175 words");
 
-    const s2 = sample(2, "Pacific Railway Station",
+    const s2 = sample(2, "Pacific Railway Station, 1998 and the present day",
       "The maps below show Pacific Railway Station in 1998 and now.",
       fig("assets/task1/map-pacific-station.svg",
         "Two maps of Pacific Railway Station in 1998 and today, showing more platforms and new retail space",
         "Pacific Railway Station: 1998 and today"),
       [
-        "The maps show Pacific Railway Station in 1998 and in the present day, comparing its layout and facilities.",
-        "The station has been substantially expanded. It now has more platforms, a larger ticket office and a wider range of shops and food outlets, while the toilets have disappeared.",
-        "In 1998, the station had four platforms and a single ticket office. A café stood beside the platforms, together with one shop and a separate block of toilets.",
-        "Today the number of platforms has risen to seven, and the ticket office has been extended. The café remains, but the toilets have been removed and a supermarket has been built. There is also a new restaurant and a second shop, so the station now has more retail space than before. The station therefore has much more capacity and a wider choice of facilities for passengers. The number of platforms increased by three, and the ticket office is larger than in 1998."
-      ], "157 words");
+        "The two maps compare Pacific Railway Station in 1998 with the station in the present day.",
+        "Overall, the station has been expanded considerably and now serves passengers on a larger scale. It has more platforms and a larger ticket office, together with a wider range of shops and places to eat, although the toilets have been removed.",
+        "In 1998, the station was relatively small. It had four platforms, served by a single ticket office. Beside the platforms there was a café, and the station also contained one shop and a separate block of toilets. There were therefore only two places where passengers could buy food or goods.",
+        "In the present day, the number of platforms has increased from four to seven, an increase of three, and the ticket office has been extended. The café beside the platforms remains, but the block of toilets has been removed. In addition, a supermarket and a second shop have been built, and a new restaurant has opened. Passengers now have a café and a restaurant for food, and a supermarket and two shops for goods."
+      ], "181 words");
 
-    const s3 = sample(3, "An island, 1990 and today",
+    const s3 = sample(3, "An island, 1990 and the present day",
       "The maps below show an island in 1990 and the present day.",
       fig("assets/task1/map-island.svg",
         "Two maps of an island in 1990 and today, showing an airport, hotels, a marina and a golf course replacing forest and a fishing village",
         "The island in 1990 and today"),
       [
-        "The two maps show how an island has changed between 1990 and the present day.",
-        "The island has been transformed from a quiet fishing community into a tourist destination. Most of its forest has given way to hotels, a resort and leisure facilities.",
-        "In 1990, the island had a small fishing village on the coast, served by a pier, and a large area of forest covering much of the island. The beach was undeveloped.",
-        "Today an airport has been built in the north-west, and hotels now occupy much of the northern side that was once forest. A marina has replaced the pier, and a resort and a golf course have been built in the centre of the island. The beach remains, but the natural vegetation has been largely built over. The main change is therefore economic: fishing has given way to tourism. Hotels and leisure facilities now take up much of the land."
-      ], "153 words");
+        "The maps illustrate the changes that have taken place on an island between 1990 and the present day.",
+        "The main change is that the island has changed from a quiet fishing community into a destination for tourists. Most of the forest that once covered the island has been built over, and hotels and leisure facilities now occupy much of the land.",
+        "In 1990, the island was largely undeveloped. A small fishing village stood on the coast and was served by a pier, while a large area of forest covered much of the island. The beach had not been developed at that time.",
+        "In the present day, an airport has been built in the north-west of the island. Hotels now occupy much of the northern side of the island, where there was previously forest, and the fishing village has disappeared. The pier has been replaced by a marina, while a resort and a golf course have been constructed in the centre of the island. The beach remains, although much of the natural vegetation has been built over."
+      ], "176 words");
 
-    const s4 = sample(4, "A town centre, 1980 and today",
+    const s4 = sample(4, "A town centre, 1980 and the present day",
       "The maps below show the centre of a town in 1980 and in the present day.",
       fig("assets/task1/map-town-centre.svg",
         "Two maps of a town centre in 1980 and today, showing a shopping centre and offices replacing a market hall and car park",
         "The town centre in 1980 and today"),
       [
-        "The two maps show the centre of a town in 1980 and in the present day.",
-        "The town centre has become a more commercial district. The market hall and the car park have been replaced by a shopping centre and offices, while the town hall, library and church remain where they were.",
-        "In 1980, the market hall, the town hall and a large open car park stood on the northern side of the main road. South of the road were the library, a row of houses and the church.",
-        "Today the market hall has been replaced by a shopping centre, and offices now stand where the car park used to be. The town hall has not changed. The library and the church are still in place across the road, but the houses have been converted into cafés on the ground floor with flats above. The road still runs through the centre, but the buildings on both sides now serve a wider area."
-      ], "162 words");
+        "The two maps show a town centre in 1980 and in the present day.",
+        "Overall, the town centre has become a more commercial district. Shopping and office buildings have replaced the old market hall and car park, and the former houses have been converted for business and residential use, while the main public buildings have stayed in place.",
+        "In 1980, the northern side of the main road contained the market hall, the town hall and a large open car park. On the southern side of the road, opposite these buildings, there were a library, a row of houses and a church.",
+        "In the present day, the market hall has been replaced by a shopping centre, and offices have been built on the site of the former car park, although the town hall has not changed. Across the road, the library and the church are still in their original positions. The row of houses, however, has been converted into cafés on the ground floor, with flats above them. The main road still runs through the centre, between the buildings on the northern and southern sides."
+      ], "184 words");
 
-    const s5 = sample(5, "A university campus",
+    const s5 = sample(5, "A university campus, 2000 and the present day",
       "The maps below show a university campus in 2000 and in the present day.",
       fig("assets/task1/map-university-campus.svg",
         "Two maps of a university campus in 2000 and today, showing a sports centre, science labs and student housing",
         "The university campus in 2000 and today"),
       [
-        "The two maps show a university campus in 2000 and in the present day.",
-        "The campus has been enlarged and rebuilt. The sports field has become an indoor sports centre, the car park has moved, and new teaching and residential buildings now fill the southern part of the site.",
-        "In 2000, the campus was small and open. The main hall stood in the north-west corner, with the library beside it and a sports field to the east. The southern part of the site contained a car park and a single block of lecture rooms.",
-        "Today the layout is much denser. The library has been extended, and a sports centre has been built where the field used to be. The old lecture rooms have been replaced by science laboratories, and student housing now occupies the former car park. A new car park has been laid out on the eastern edge of the site. Only the main hall is unchanged."
-      ], "158 words");
+        "The maps compare a university campus in 2000 with the same campus in the present day.",
+        "The campus has been enlarged and rebuilt, and its layout is now much denser than it was. Open space and parking in the south have given way to teaching and residential buildings, while indoor sports facilities have replaced the former sports field.",
+        "In 2000, the campus was small and relatively open. The main hall stood in the north-west corner, with the library beside it, and a sports field lay to the east of these buildings. The southern part of the site was less developed: it contained a car park and a single block of lecture rooms.",
+        "Since then, the library has been extended, and a sports centre has been built on the site of the former sports field. Only the main hall has remained unchanged. The old lecture rooms in the south have been replaced by science laboratories, and student housing now occupies the land where the car park used to be. A new car park has been laid out on the eastern edge of the site."
+      ], "183 words");
 
 
     const n0 = sample(7, "Felixstone, 1967 and 2001",
@@ -795,11 +789,11 @@
         "Two maps of Felixstone in 1967 and 2001, showing a golf course replacing farmland, a marina replacing the harbour, new apartments and a car park",
         "Felixstone in 1967 and 2001"),
       [
-        "The maps show how the coastal town of Felixstone developed between 1967 and 2001.",
-        "Felixstone changed from a small fishing and farming settlement into a resort. Farmland was replaced by a golf course, the harbour became a marina, and new apartments and a car park appeared near the beach.",
-        "In 1967, most of the land north of the main road was farmland. A hotel stood near the coast, with a row of shops along the seafront. A pier stood at the eastern end of the beach, and a small harbour lay just beyond it.",
-        "By 2001 the farmland had gone and a golf course occupied the northern side. The shops remained, but several had become restaurants and cafés. The pier was still in place, and the harbour had been enlarged into a marina with moorings for pleasure boats. The most noticeable addition was a group of apartments and a large car park on the land behind the beach."
-      ], "158 words");
+        "The two maps show how the coastal town of Felixstone developed between 1967 and 2001.",
+        "Overall, Felixstone changed from a small fishing and farming settlement into a resort for visitors. Its farmland was replaced by a golf course and its harbour by a marina, while new apartments and parking were added near the beach.",
+        "In 1967, most of the land north of the main road was farmland. Near the coast there was a hotel, with a row of shops along the seafront. A pier stood at the eastern end of the beach, and a small harbour lay just beyond it.",
+        "By 2001, the farmland had disappeared and a golf course occupied the northern side of the town. The row of shops along the seafront remained, although several of them had been converted into restaurants and cafés. The pier was still in place at the eastern end of the beach, but the small harbour beyond it had been enlarged into a marina, with moorings for pleasure boats. Behind the beach, a group of apartments and a large car park had also been built."
+      ], "182 words");
     return page("Map",
       "Map tasks compare two points in time. The report describes what has been added, removed, replaced or extended, using the passive voice and clear location language: to the north, along the coast, behind the harbour.",
       [e0, s1, s2, s3, s4, s5, n0],
@@ -820,11 +814,11 @@
         "Pie chart of preferred transport in Edmonton (car 45%, LRT 35%, bus 10%, taxi 10%) and a table of reasons for car use",
         "Preferred transport and reasons for car use in Edmonton"),
       [
-        "The pie chart shows which form of transport people in Edmonton prefer, and the table gives the reasons why they use a car in the city.",
-        "The car is the most popular choice by some margin and is used mainly for getting to work, although many people would prefer to take the light rail.",
-        "Private cars account for 45% of preferences and the light rail transit (LRT) for 35%, so the two together make up four fifths of those surveyed. Buses and taxis are far behind, with 10% each.",
-        "The table shows that a car is used for more than one purpose, since the percentages total well over 100. Commuting is the most common reason, named by 55% of drivers, followed by business travel at 45% and taking children to school at 40%. Shopping and leisure are mentioned by only 15% each. Read together, the two visuals show that the car is the preferred means of transport and that commuting is the main reason people give for using it."
-      ], "169 words");
+        "The pie chart compares the forms of transport that people in Edmonton prefer, while the table lists the reasons given for using a car in the city.",
+        "Overall, the car is the most preferred form of transport, followed by light rail, while buses and taxis are much less popular. Cars are used mainly for work and family journeys, rather than shopping or leisure.",
+        "In the pie chart, 45% preferred the car, compared with 35% for light rail transit, a difference of ten percentage points. Buses and taxis were each preferred by only 10%, or 20% together, less than half the share for the car. The car was therefore more than four times as popular as either buses or taxis.",
+        "The table describes car use itself, rather than preference. Commuting was the most common reason, at 55%, followed by business travel (45%) and taking children to school (40%). Shopping and leisure were each mentioned by only 15%. As the figures total more than 100%, people clearly gave more than one reason, and the most preferred form of transport was used most often for commuting."
+      ], "183 words");
 
     const s1 = sample(1, "Four towns and their age profile",
       "The bar chart shows the population of four towns in 2024, and the pie chart shows the age profile of residents in 2024.",
@@ -834,13 +828,13 @@
         F.pieSvg({ slices: [["20–64", 54, BLUE], ["Under 20", 24, GREY], ["65+", 22, LIGHT]], r: 74 })
       ]),
       [
-        "The bar chart shows the population of four towns in 2024, and the pie chart gives the age profile of residents in the same year.",
-        "Riverside was the most populous town, while Meadowbank had the smallest population. Across the four towns, people of working age formed the largest age group.",
-        "The bar chart shows that Riverside had 62,000 residents, the highest figure, followed by Hillcrest with 41,000, Laketon with 34,000 and Meadowbank with 19,000. Riverside's population was more than three times that of Meadowbank.",
-        "The pie chart shows that 54% of residents across the four towns were aged 20–64, while children under 20 made up 24% and people aged 65 and over accounted for 22%. The proportion of older residents is therefore almost as large as the proportion of children. Taken together, the charts show that the four towns differ widely in size, while people of working age make up more than half of the combined population."
-      ], "157 words");
+        "The bar chart compares the populations of four towns in 2024, and the pie chart presents the age profile of residents in the same year.",
+        "Riverside was by far the largest town and Meadowbank the smallest. In the age profile shown, working-age residents formed the largest group, while children and older residents had similar shares.",
+        "Riverside had 62,000 residents, well above Hillcrest (41,000) and Laketon (34,000). Meadowbank was much smaller, at 19,000. Riverside was therefore more than three times the size of Meadowbank and larger than Laketon and Meadowbank combined. Hillcrest was also more than twice the size of Meadowbank, although it remained well below Riverside.",
+        "The pie chart gives a single age profile, rather than separate figures for each town. Residents aged 20 to 64 accounted for 54%, more than the other two groups combined. Children under 20 made up 24%, while people aged 65 and over accounted for 22%, a difference of only two percentage points. Town size varied widely, while working-age residents were in the majority in the age profile shown."
+      ], "174 words");
 
-    const s2 = sample(2, "Income and spending",
+    const s2 = sample(2, "Household income in four regions and spending in the South",
       "The bar chart shows average annual household income in four regions in 2023, and the pie chart shows how an average household in the highest-income region spent that income.",
             combo("Average household income by region (bars) and spending in the South (pie)", [
         F.barsSvg({ labels: ["North", "Central", "Coast", "South"], values: [38, 44, 46, 51],
@@ -848,11 +842,11 @@
         F.pieSvg({ slices: [["Housing", 34, BLUE], ["Food", 18, GREY], ["Transport", 14, LIGHT], ["Leisure", 16, GREEN], ["Other", 18, DARK]], r: 70 })
       ]),
       [
-        "The bar chart compares average annual household income in four regions in 2023, and the pie chart shows how an average household in the South, the richest region, spent its money.",
-        "Income was highest in the South and lowest in the North, and housing took the largest single share of spending in the South.",
-        "The South recorded an average income of $51,000, followed by the Coast at $46,000 and Central at $44,000. The North was the poorest region, at $38,000, which is a quarter less than the South. The Coast and Central regions were close enough to be almost indistinguishable, separated by only $2,000.",
-        "In the South, housing accounted for 34% of income, more than food and transport combined at 32%. Food took 18% and leisure 16%, while transport was the smallest named category at 14%. The remaining 18% covered other expenses. Spending on housing was almost twice the amount spent on food."
-      ], "153 words");
+        "The bar chart compares average annual household incomes in four regions in 2023, while the pie chart shows how an average household in the South, the highest-income region, spent its income.",
+        "Overall, households in the South earned considerably more than those in the North, although the Coast and Central regions were close together. In the South, housing took the largest share of spending, at more than food and transport combined.",
+        "Average household income in the South was $51,000 in 2023, compared with $46,000 on the Coast and $44,000 in the Central region. These two regions were separated by only $2,000. The North had the lowest income, at $38,000, which was $13,000 less than in the South, or approximately a quarter lower.",
+        "Housing accounted for 34% of spending by an average household in the South, equal to approximately $17,300 of its $51,000 income. Food and other expenses each took 18%, followed by leisure at 16%. Transport received the smallest share, at 14%. Housing therefore cost almost twice as much as food, and its share was larger than the shares for food and transport together, which totalled 32%."
+      ], "186 words");
 
     const s3 = sample(3, "Car ownership and commuting",
       "The line graph shows car ownership per 1,000 people in two countries between 2000 and 2020, and the bar chart shows how people in Country A travel to work today.",
@@ -868,13 +862,13 @@
           displays: ["58%", "19%", "12%", "7%", "4%"] })
       ]),
       [
-        "The line graph shows the number of cars per 1,000 people in two countries between 2000 and 2020, and the bar chart shows how people in Country A travel to work today.",
-        "Car ownership rose in both countries, with Country A consistently far ahead, and the car remains the main way of getting to work in Country A.",
-        "In Country A, ownership increased from 350 cars per 1,000 people in 2000 to 520 in 2020, a rise of almost 50%. Country B started much lower at 120 and grew more quickly in relative terms, reaching 310 by 2020, although it remained well behind Country A.",
-        "The bar chart shows that 58% of workers in Country A drive to work, while public transport accounts for 31% — 19% by bus and 12% by train. Cycling and walking together make up only 11%. Cars were therefore the most common way of travelling to work in Country A, although public transport carried nearly a third of commuters."
-      ], "164 words");
+        "The line graph compares car ownership per 1,000 people in Country A and Country B between 2000 and 2020, and the bar chart shows the methods used to travel to work in Country A today.",
+        "Car ownership rose in both countries but remained much higher in Country A. The car is also by far the most common method of travelling to work in Country A.",
+        "In 2000, Country A had 350 cars per 1,000 people, compared with 120 in Country B. By 2020, ownership had risen to 520 in Country A, an increase of almost a half, and to 310 in Country B. Country B therefore remained well behind, despite its considerable growth. The gap narrowed slightly, from 230 to 210 cars per 1,000 people.",
+        "The bar chart shows that 58% travel to work by car in Country A. Buses and trains together accounted for 31% of travel to work, at 19% and 12% respectively, while cycling and walking made up only 11% combined. Car use was almost double public transport use, in line with the high ownership level in the line graph."
+      ], "183 words");
 
-    const s4 = sample(4, "Library visits and reasons",
+    const s4 = sample(4, "Library visits and reasons for visiting",
       "The bar chart shows the number of visits to one public library in four years, and the pie chart shows why people visited in 2024.",
             combo("Library visits (bars) and reasons for visiting in 2024 (pie)", [
         F.barsSvg({ labels: ["2010", "2015", "2020", "2024"], values: [1.2, 1.6, 1.1, 1.9],
@@ -882,11 +876,11 @@
         F.pieSvg({ slices: [["Borrowing books", 46, BLUE], ["Study space", 28, GREY], ["Events", 14, LIGHT], ["Internet", 12, GREEN]], r: 74 })
       ]),
       [
-        "The bar chart shows the number of visits to one public library in 2010, 2015, 2020 and 2024, and the pie chart gives the reasons people visited in 2024.",
-        "Visits increased over the period except for a fall in 2020, and most people came to borrow books or to use the library as a place to study.",
-        "The library received 1.2 million visits in 2010 and 1.6 million in 2015, an increase of a third. Numbers dropped to 1.1 million in 2020, the lowest figure shown, before rising to 1.9 million in 2024, almost a fifth more than in 2015.",
-        "In 2024, borrowing books was the main reason for a visit, given by 46% of users. A further 28% came to study or work in the building, so almost three quarters of visits were for these two purposes. Events accounted for 14% and internet access for 12%. Taken together, the charts show that visits recovered strongly after 2020 and that borrowing books remained the main reason for visiting."
-      ], "168 words");
+        "The bar chart shows how many visits one public library received in four separate years, while the pie chart gives the reasons for visiting in 2024.",
+        "Visits rose over the period as a whole, despite a clear fall in the third year shown. In the final year, most people visited to borrow books or to use the study space.",
+        "The library received 1.2 million visits in 2010, rising by a third to 1.6 million in 2015. Visits then fell to 1.1 million in 2020, the lowest figure shown. By 2024, however, they had risen sharply to 1.9 million, almost a fifth higher than in 2015. It was also 58% higher than in 2010.",
+        "In 2024, the busiest year shown, borrowing books was the main reason for visiting, at 46%. A further 28% came to use the study space, so these two purposes accounted for almost three quarters of visits. Events and internet access were much less common, at 14% and 12% respectively. Borrowing alone accounted for more visits than events and internet access combined."
+      ], "174 words");
 
     const s5 = sample(5, "Unemployment and work patterns",
       "The line graph shows the unemployment rate in two countries between 2005 and 2025, and the pie chart shows how workers in Country A were employed in 2025.",
@@ -900,14 +894,14 @@
         F.pieSvg({ slices: [["Full-time", 62, BLUE], ["Part-time", 24, GREY], ["Self-employed", 14, GREEN]], r: 70 })
       ]),
       [
-        "The line graph shows the unemployment rate in two countries between 2005 and 2025, and the pie chart shows how workers in Country A were employed in 2025.",
-        "Unemployment in Country B was higher than in Country A at every point, although both countries followed a similar path, rising after 2005 and falling steadily after 2010. In Country A, most workers had full-time jobs.",
-        "In Country A the rate stood at 5.2% in 2005, peaked at 8.4% in 2010 and then declined to 4.0% by 2025. Country B began at 9.1%, reached 11.6% in 2010 and fell to 6.4% at the end of the period, a drop of more than five percentage points.",
-        "The pie chart shows that 62% of workers in Country A were employed full-time in 2025, while 24% worked part-time and 14% were self-employed. Part-time and self-employed work together accounted for more than a third of the workforce. Taken together, the charts show that unemployment fell in both countries after 2010 while full-time work remained the most common form of employment in Country A."
-      ], "177 words");
+        "The line graph compares unemployment rates in Country A and Country B from 2005 to 2025, while the pie chart gives a breakdown of employment types among workers in Country A in the final year.",
+        "Overall, unemployment rose at first and then fell steadily in both countries, but it remained higher in Country B throughout. In Country A, most workers were employed full-time in the final year.",
+        "In 2005, unemployment stood at 5.2% in Country A and 9.1% in Country B. Both rates peaked in 2010, at 8.4% and 11.6% respectively, before falling to 4.0% and 6.4% by 2025. From their peaks, the rate fell by 4.4 percentage points in Country A and by 5.2 points in Country B. The gap therefore narrowed, although Country B still had the higher rate.",
+        "In 2025, 62% of workers in Country A were employed full-time. Part-time workers accounted for 24%, while 14% were self-employed, so full-time work was more common than the other two types combined. It was also more than double the part-time share. Country A therefore ended the period with lower unemployment and a mainly full-time workforce."
+      ], "186 words");
 
 
-    const n0 = sample(7, "Adult education survey",
+    const n0 = sample(7, "Reasons for adult courses and who paid",
       "The bar chart shows the main reasons adults gave for taking a course, by age group, and the pie chart shows who paid for it.",
       combo("Reasons for taking a course, by age group (bars) and who paid (pie)", [
         F.groupedBarsSvg({ h: 240, yMax: 60, yStep: 20,
@@ -921,11 +915,11 @@
         F.pieSvg({ slices: [["The student", 55, BLUE], ["The employer", 30, GREEN], ["The government", 15, GREY]], r: 70 })
       ]),
       [
-        "The bar chart shows why adults in three age groups took a course, and the pie chart shows who paid for it.",
-        "Personal interest became more important with age, while qualifications mattered less, and most learners paid for their own courses.",
-        "Among people under 30, gaining a qualification was the most common reason, given by 45%, with 30% naming interest in the subject and 25% saying the course helped in their current job. For the 30–49 group the balance shifted: interest led at 40%, qualifications fell to 35%, and job relevance stayed at 25%.",
-        "The oldest group showed the clearest difference. Interest in the subject was chosen by 60%, four times the share who mentioned qualifications (15%), while 25% again cited their job. The pie chart shows that students paid 55% of the cost themselves, employers covered 30% and the government only 15%. The shift towards interest was steady across the three age groups rather than sudden."
-      ], "157 words");
+        "The bar chart compares the main reasons given by adults in three age groups for taking a course, while the pie chart shows who paid for the course.",
+        "Interest in the subject became more important with age, while gaining qualifications became less important. Most learners paid for their own courses, with employers and the government paying for smaller shares of learners.",
+        "Among adults under 30, gaining qualifications was the most common reason, at 45%, followed by interest in the subject at 30%. For those aged 30 to 49, interest led at 40% and qualifications fell to 35%. Help with the current job was given by 25% in both groups.",
+        "The oldest group showed the clearest contrast: 60% of adults aged 50 and over chose interest in the subject, four times the 15% who chose qualifications, while the current job remained at 25%. The pie chart is not divided by age, but 55% of learners paid for themselves, compared with 30% paid for by employers and 15% by the government. Employers therefore paid for twice as many learners as the government."
+      ], "180 words");
     return page("Two charts",
       "Some tasks pair two visuals that must be read together. Decide what each one contributes, link the key figures, and avoid describing the first chart completely before starting the second.",
       [e0, s1, s2, s3, s4, s5, n0],
