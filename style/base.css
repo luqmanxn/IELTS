@@ -36,9 +36,10 @@ nav{
 }
 body.light nav{background:transparent}
 .logo{
-  font-size:17px;
-  font-weight:600;
-  letter-spacing:-.022em;
+  font-family:"Instrument Serif","Iowan Old Style",Georgia,serif;
+  font-size:21px;
+  font-weight:400;
+  letter-spacing:.01em;
   text-decoration:none;
 }
 #themeToggle{
@@ -59,10 +60,11 @@ body.light nav{background:transparent}
 /* Hero */
 #hero{padding:104px 20px 16px;text-align:center}
 #hero h1{
-  font-size:clamp(34px,5vw,50px);
-  line-height:1.05;
-  font-weight:700;
-  letter-spacing:-.045em;
+  font-family:"Instrument Serif","Iowan Old Style",Georgia,serif;
+  font-size:clamp(46px,6.5vw,68px);
+  line-height:1;
+  font-weight:400;
+  letter-spacing:.01em;
 }
 .subtitle{
   margin:8px auto 0;
