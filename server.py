@@ -78,7 +78,7 @@ REQUEST_TIMEOUT = 75          # seconds per model call
 MAX_TOKENS = 500              # a 300-character brief needs little room
 RETRY_TOKENS = 4096           # only if reasoning swallowed the whole budget
 
-PIECE_VERSION = 4             # bump to retire editions written by older rules
+PIECE_VERSION = 5             # bump to retire editions written by older rules
 MAX_CHARS = 300               # headline + body together, hard cap, never exceeded
 MIN_CHARS = 270               # headline + body: never below this, never over 300
 TARGET_MIN = 280
@@ -168,7 +168,7 @@ TOPICS = {
         "skip": r"entertainment|steam|esports|album|studio launch|game launch",
         "limit": 16,
         "brief": (
-            "Take ONE Stoic principle from the material and test it against a real situation: what is in our control, what is not, and where the doctrine runs out. Quote only what the material quotes exactly. No preaching, no self-help, no list of habits."
+            "Take ONE Stoic principle from the material and show it at work in the situation the material actually describes: who the person is, what happened first, and what the principle changed. Never reverse the order of events to manufacture a limit or failure of the doctrine. If the material is a novel or a named character, say so. Quote only what the material quotes exactly. No preaching, no self-help, no list of habits."
         ),
     },
     "finance": {
@@ -286,6 +286,8 @@ Banned words and phrases: delve, tapestry, testament, landscape (figurative), "i
 Facts
 - The source material is the only record of what happened. Never invent figures, quotes, names, dates or events. Any number you use must appear in the material or the market snapshot.
 - Name a thinker, a study or a named concept only when the material names it. A wrong attribution ruins the brief.
+- Identify people exactly as the material identifies them. A fictional character, an inmate, a namesake or a person in a novel, film or memoir is not the famous person who shares the name: write "inmate Zeno" or "Traylor's Zeno", never a bare "Zeno" that reads as the philosopher. If the material is fiction, the brief says it is fiction.
+- Preserve chronology and cause. What happened before a principle was adopted cannot be presented as that principle's limit or failure, and a consequence must not be rewritten as a cause. The judgement may argue with the material; it may not reverse it.
 - Never mention sources, an AI, a model, a summary, or that this was written to a character count.
 - Never present an old event or study as this week's news. Date what you use.
 - When two sources disagree, that is the story: say so in the space you have.
@@ -1446,6 +1448,87 @@ def normalise(text):
     return re.sub(r"\s+", " ", str(text or "")).strip().lower()
 
 
+
+# Words that are capitalised by position or convention, not names to verify.
+NAME_STOP = {
+    "the", "a", "an", "in", "on", "at", "by", "for", "yet", "but", "and", "if",
+    "when", "after", "before", "this", "that", "it", "its", "he", "she", "they",
+    "we", "you", "i", "monday", "tuesday", "wednesday", "thursday", "friday",
+    "saturday", "sunday", "january", "february", "march", "april", "may",
+    "june", "july", "august", "september", "october", "november", "december",
+    "british", "english", "american", "european",
+}
+
+
+def piece_names(piece):
+    """Capitalised names the brief uses, headline included.
+
+    Sentence-opening words are skipped in the body (position capitalises
+    them); in the headline every capitalised word after the first counts,
+    and the first counts too unless it is an ordinary word.
+    """
+    names = []
+    headline = piece["headline"].split()
+    for index, token in enumerate(headline):
+        word = token.strip(".,;:!?()\u201c\u201d\"'")
+        if word[:1].isupper() and word.lower() not in NAME_STOP and len(word) > 2:
+            names.append(word)
+    text = " ".join(piece["body"])
+    for match in re.finditer(r"[A-Z][a-z]{2,}(?:['\u2019]s)?", text):
+        before = text[:match.start()].rstrip()
+        if not before or before[-1] in ".!?":
+            continue                      # capitalised by position only
+        word = match.group(0).rstrip("'s\u2019s")
+        if word.lower() not in NAME_STOP:
+            names.append(word)
+    return names
+
+
+def grounding_problems(piece, context):
+    """Names must come from the material, identified as the material does.
+
+    This is the check whose absence published a brief in which Zeno, an
+    inmate in Jeff Traylor's novel, read as Zeno the philosopher beating a
+    man to death, with the doctrine blamed for violence that preceded it.
+    """
+    problems = []
+    material = dossier(context) + "\n" + (context.get("markets") or "")
+    material_low = material.lower()
+    whole = (piece["headline"] + " " + " ".join(piece["body"])).strip()
+
+    invented = [name for name in piece_names(piece)
+                if name.lower() not in material_low]
+    if invented:
+        problems.append("names: %s do not appear in the material; use only the "
+                        "people and places the sources name"
+                        % ", ".join(sorted(set(invented))[:4]))
+
+    # A person the material labels a character, inmate or namesake must be
+    # qualified in the brief, and fiction must be called fiction.
+    for name in sorted(set(piece_names(piece))):
+        labelled = re.search(
+            r"(?:inmate|prisoner|character|fictional|novel[^.]{0,60})\s+"
+            + re.escape(name) + r"\b"
+            r"|\b" + re.escape(name) + r"\b[^.]{0,60}"
+            r"(?:main character|fictional character|inmate|prisoner|named for)",
+            material, re.I)
+        if not labelled:
+            continue
+        qualified = re.search(
+            r"(?:inmate|prisoner|fictional|character|novel|memoir|book)"
+            r"[^.]{0,40}\b" + re.escape(name) + r"\b"
+            r"|\b" + re.escape(name) + r"\b[^.]{0,30}"
+            r"(?:inmate|prisoner|character)",
+            whole, re.I)
+        if not qualified:
+            problems.append(
+                "identity: the material's %s is a character or inmate, not the "
+                "famous namesake; identify them as the material does "
+                "(for example 'inmate %s') and call fiction fiction"
+                % (name, name))
+    return problems
+
+
 def audit_piece(piece, context):
     """Everything a brief needs before publishing, written as instructions."""
     text = " ".join(piece["body"])
@@ -1486,6 +1569,7 @@ def audit_piece(piece, context):
     if not particular:
         problems.append("generic: no name, number, place or date from the material; "
                         "anchor the brief in one concrete particular")
+    problems.extend(grounding_problems(piece, context))
     odd = unsupported_numbers(whole, context)
     if odd:
         problems.append("figures: %s do not appear in the material; use only the sources' numbers"
@@ -1509,8 +1593,10 @@ def quality_messages(context, piece, problems):
     body = "\n\n".join(piece["body"])
     prompt = """Desk: %s
 
-This draft is factually grounded but not yet good enough. Fix exactly these faults and nothing
-else. Keep every fact, figure, name and date that is already there, keep the argument, and keep
+This draft failed the magazine audit. Fix exactly these faults and nothing else.
+Keep only facts, figures, names and dates the source material below supports,
+identify people as the material identifies them, preserve the order of events,
+and keep
 headline and body together within 280–295 characters, never below 270 or over 300:
 
 %s
@@ -1627,7 +1713,7 @@ def write_edition(topic_key):
     # account's data policy costs no tokens. Revision passes are the only extra
     # calls, and only a draft that came back in one piece earns one.
     revisions = {"left": MAX_REVISIONS}
-    polish = {"left": 1}
+    polish = {"left": 6}
 
     def spend_revision():
         if revisions["left"] <= 0 or time_left() < 45:
@@ -1678,9 +1764,10 @@ def write_edition(topic_key):
 
             piece, remaining = polish_piece(piece, context, value, model, spend_polish,
                                             started + WRITE_BUDGET)
-            if any(note.startswith("figures") for note in remaining):
+            if remaining:
                 failures.append(MagazineError(
-                    "The draft kept figures the sources do not support.", 502, "unsupported"))
+                    "The draft failed the magazine audit: %s" % "; ".join(remaining),
+                    502, "unsupported"))
                 drafts_failed += 1
                 continue
 
@@ -1754,7 +1841,7 @@ def shared_ready():
 
 
 def shared_key(topic_key):
-    return "ielts:magazine:v4:%s" % topic_key
+    return "ielts:magazine:v5:%s" % topic_key
 
 
 def shared_call(command):

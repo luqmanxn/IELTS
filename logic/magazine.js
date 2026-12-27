@@ -1,6 +1,6 @@
 /* IELTS — Magazine. Seven desks. Each one reads today's wires in full, then writes itself. */
 (function (IELTS) {
-  const STORE = "mz-v5";
+  const STORE = "mz-v6";
   const TIMEOUT_MS = 300000;
   const LIFE_MS = 24 * 60 * 60 * 1000;   /* one edition lives for 24 hours */
 
@@ -88,7 +88,7 @@
     /* Only the current form: headline + body within 300 characters. */
     const chars = String(piece.headline || "").trim().length +
       piece.body.join(" ").trim().length;
-    if (piece.v !== 4 || chars < 270 || chars > 300) {
+    if (piece.v !== 5 || chars < 270 || chars > 300) {
       try { localStorage.removeItem(mirrorKey(topic)); } catch (error) {}
       return null;
     }
