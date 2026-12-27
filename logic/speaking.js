@@ -14,23 +14,23 @@
         "qa": [
           [
             "Where are you from, and where do you live now?",
-            "I'm originally from Berlin, but I live in Section E, Anhalt now. It's a beautiful place. It's surrounded by mountains, and the people there are very hospitable."
+            "I'm originally from Berlin, but I'm living in Section E, Anhalt at the moment. It's a beautiful place, surrounded by mountains, and the people there are very hospitable. What I like most is that it feels calm, so it's a comfortable place for a student to live."
           ],
           [
             "Do you work, or are you a student? What do you study?",
-            "I'm a student here. I study cybersecurity at a Fachhochschule."
+            "I'm a student. I study cybersecurity at a Fachhochschule, so most of my week is spent on my classes and my studies. It's a technical subject, and it needs both theory and practical skills, which is one of the reasons I find it challenging."
           ],
           [
             "How do you usually start your day?",
-            "I usually start my day with the most important things. The first thing is Fajr prayer, at around 5 a.m."
+            "I usually start my day with the most important things. The first thing I do is Fajr prayer, at around 5 a.m. Starting early in this way helps me feel calm and organised, and then I can plan the rest of my day more clearly."
           ],
           [
             "What do you find most challenging as a cybersecurity student?",
-            "The biggest challenge for me is that we mostly learn theory at university, but the job market needs practical skills and problem-solving. I sometimes worry about what I'll do in the market, because I don't get much time in the hostel or in my free time to learn practical skills. It will be hard to enter the job market with theory only."
+            "The biggest challenge for me is that we mostly learn theory at university. Although theory is important, the job market needs practical skills and problem-solving, not just knowledge from books. I sometimes worry about what I'll do in the market, because I don't get enough time in the hostel or in my free time to learn practical skills. If I finish my degree with theory only, it will be hard to enter the job market, so I want to spend more time practising real skills on my own."
           ],
           [
             "What do you do in your free time?",
-            "Most of the time, I watch movies and series. I also go hiking and visit new places with my friends. The journey becomes beautiful whenever we're together, wherever we go."
+            "Most of the time, I watch movies and series, especially when I want to relax. But I also enjoy going hiking and visiting new places with my friends. For me, the journey itself becomes beautiful whenever we're together, wherever we go, because the company matters as much as the place."
           ]
         ]
       },
@@ -39,7 +39,7 @@
         "qa": [
           [
             "Describe a place you like visiting in nature.",
-            "There's a place called Mangara, in Swat. It's high up in the mountains, and it's surrounded by other mountains. But the place is not the only reason I love it. The company is just as important. Whenever I visit this place with my friends, it feels like the healing part of my month.</p><p>I usually visit every month or two. We hike for a day to reach this place, and when we arrive, we prepare a place to sleep and spend one night there. We also prepare a place for a barbecue, and we cook different dishes together.</p><p>The best part is that it brings all of us together, especially old friends. We don't just go there to see the mountains; we go there to spend time together. For me, that's the main reason for the visit. It brings us closer and gives real meaning to our friendship."
+            "One place I really like visiting is Mangara, in Swat. It's high up in the mountains, and wherever you look, there are other mountains around you. When you reach there, you feel completely away from normal daily life. But the scenery is not the only reason I love this place. The company is just as important. Whenever I visit Mangara with my friends, it feels like the healing part of my month, because it gives me a break from my routine and proper time with people who are close to me.</p><p>I usually visit every month or two. We hike for a day to reach the place, so the journey is part of the experience, not just a way to get there. When we arrive, we prepare a place to sleep and spend one night there. We also prepare an area for a barbecue, and we cook different dishes together. Cooking and eating together is one of the most enjoyable parts of the trip, because everyone takes part and nobody is in a hurry.</p><p>The best part, though, is that the trip brings all of us together, especially old friends. We don't just go there to see the mountains; we go there to spend real time together. For me, that is the main reason for the visit. It brings us closer and gives real meaning to our friendship, and that is why I always look forward to the next visit."
           ]
         ]
       },
@@ -48,27 +48,27 @@
         "qa": [
           [
             "Why do some people feel lonely even when they are surrounded by people?",
-            "Because many people are stuck in a nine-to-five routine. They only work for one goal, and every day is the same. In the end, that same daily routine can make a person feel lonely, even when other people are around them."
+            "I think one main reason is that many people are stuck in a nine-to-five routine. They spend most of their time working for one goal, and every day follows the same pattern. They may be around colleagues or other people, but that is not the same as having a close relationship. If a person has nobody who really understands or supports them, they can still feel lonely, even in a busy place."
           ],
           [
             "How can loneliness affect people's relationships?",
-            "When people are lonely, they can get attached very easily to anyone who gives them a little attention, even if they don't really know that person well. Most of the time, they feel depressed, and they can't make good progress towards their goals. That makes everyday life harder for them."
+            "When people are lonely, they can get attached very easily to anyone who gives them a little attention, even if they don't really know that person well. The problem is that trust takes time, so this kind of attachment can become unhealthy. Lonely people also often feel depressed, and they may not make good progress towards their goals. In the end, that makes everyday life harder for them."
           ],
           [
             "Should governments do more to help people feel connected?",
-            "Yes, I agree that the government should try to connect people. It would increase happiness in society, and a happier society can be more productive. A happy person at work will usually produce better results, while a lonely person will find it harder to be productive in any company."
+            "Yes, I agree that governments should try to connect people. For example, they can create public spaces, like parks and community areas, where people can meet naturally and spend time together. This would increase happiness in society, and a happier society can be more productive. A happy person at work will usually produce better results, while a lonely person will find it harder to be productive in any company."
           ],
           [
             "Can green spaces improve people's mental health?",
-            "Yes, I believe they can. Places like parks and forests give people somewhere to walk or run, and they can also sit together and talk about their situation. For a while, they feel disconnected from their nine-to-five routine. For me, nature is connected to God, so being in nature feels like being connected to God. After a bad day, it feels healing. I don't have technical evidence for this, but sitting in nature or being with animals always feels beautiful to me."
+            "Yes, I believe they can. Places like parks and forests give people somewhere to walk or run, and they can also sit together and talk about their situation. For a while, they feel disconnected from their nine-to-five routine and from the pressure of daily life. For me personally, nature is connected to God, so being in nature feels like being connected to God. After a bad day, it feels healing. I don't have technical evidence for this, but sitting in nature or being with animals always feels beautiful to me."
           ],
           [
             "What can people do to maintain a healthy lifestyle?",
-            "They should start their day early and begin with the most important things they care about. They should also keep a specific time for exercise. Social activities are important too, especially activities that are not about work. And entertainment should be healthy, without bad sides like alcohol or drugs."
+            "I think a healthy lifestyle starts with a good daily routine. People should start their day early and begin with the most important things they care about. They should also keep a specific time for exercise, because physical health needs regular effort, not just good intentions. Social activities are important too, especially activities that are not about work. And entertainment should be healthy, without bad sides like alcohol or drugs. In this way, people can look after both their body and their mind."
           ],
           [
             "Do all cities have enough natural spaces?",
-            "It depends on the city. Most cities don't have enough natural spaces."
+            "It depends on the city, but in my opinion, most cities don't have enough natural spaces. In many places, most of the land is used for buildings and roads, so there is very little room left for parks or trees. This is a problem because people need somewhere to walk, relax and meet other people. If city planning ignores nature, people's health and social life can suffer. Even small parks can make a real difference, so cities should protect the green spaces they have and create new ones where possible."
           ]
         ]
       }
