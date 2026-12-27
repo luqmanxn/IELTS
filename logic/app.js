@@ -352,5 +352,25 @@
     try { localStorage.setItem(THEME_KEY, light ? "light" : "dark"); } catch (error) {}
   });
 
+  /* On phones, hide the top bars while scrolling down; show them on scroll up. */
+  let lastY = window.scrollY;
+  let ticking = false;
+  function onScroll() {
+    const y = Math.max(window.scrollY, 0);
+    if (y <= 96) {
+      document.body.classList.remove("nav-hidden");
+      lastY = y;
+    } else if (Math.abs(y - lastY) > 4) {
+      document.body.classList.toggle("nav-hidden", y > lastY);
+      lastY = y;
+    }
+    ticking = false;
+  }
+  window.addEventListener("scroll", function () {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(onScroll);
+  }, { passive: true });
+
   render(false);
 })();
