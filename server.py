@@ -80,8 +80,8 @@ RETRY_TOKENS = 4096           # only if reasoning swallowed the whole budget
 
 PIECE_VERSION = 4             # bump to retire editions written by older rules
 MAX_CHARS = 300               # headline + body together, hard cap, never exceeded
-MIN_CHARS = 220               # below this it is a slogan, not a brief
-TARGET_MIN = 260
+MIN_CHARS = 270               # headline + body: never below this, never over 300
+TARGET_MIN = 280
 TARGET_MAX = 295
 
 SOURCE_COUNT = 6              # top stories read in full per desk
@@ -270,7 +270,7 @@ TOPICS = {
 SYSTEM = """You write one brief for a small magazine, in the taste of The Economist: dry, exact, and impossible to mistake for a press release.
 
 The form
-- Headline and body together: at most 300 characters, counting every letter, space and punctuation mark. Aim for 260 to 295. Never exceed 300.
+- Headline and body together: at most 300 characters, counting every letter, space and punctuation mark. Aim for 280 to 295. Never below 270, never exceed 300.
 - The headline is at most nine words, no puns, no question mark, and it makes a claim, not a label.
 - The body is one paragraph of two or three sentences. Sentence one: the concrete fact, with a name, number, place or date from the material. Sentence two: why it happened or what it means. Sentence three, if it earns its place: the judgement, the consequence, or the dry turn.
 - British spelling. Plain words, sharp active verbs. Vary sentence length. No exclamation marks, no bullet points, no headings inside the body.
@@ -1054,7 +1054,7 @@ This is your evidence. Work from its facts and its numbers, not from memory.
 
 %s
 
-Length: headline and body together at most 300 characters, counting spaces and punctuation. Aim for 260 to 295 characters: two or three sentences, one paragraph, one relevant development, one concrete particular from the material, one judgement. The server counts every character and sends back anything over 300, anything generic, and any figure the material does not support.
+Length: headline and body together at most 300 characters, counting spaces and punctuation. Aim for 280 to 295 characters, never below 270: two or three sentences, one paragraph, one relevant development, one concrete particular from the material, one judgement. The server counts every character and sends back anything over 300, anything generic, and any figure the material does not support.
 
 Return JSON only, in this shape:
 {
@@ -1511,7 +1511,7 @@ def quality_messages(context, piece, problems):
 
 This draft is factually grounded but not yet good enough. Fix exactly these faults and nothing
 else. Keep every fact, figure, name and date that is already there, keep the argument, and keep
-headline and body together within 260–295 characters, never over 300:
+headline and body together within 280–295 characters, never below 270 or over 300:
 
 %s
 

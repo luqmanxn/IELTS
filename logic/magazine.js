@@ -88,7 +88,7 @@
     /* Only the current form: headline + body within 300 characters. */
     const chars = String(piece.headline || "").trim().length +
       piece.body.join(" ").trim().length;
-    if (piece.v !== 4 || chars < 220 || chars > 300) {
+    if (piece.v !== 4 || chars < 270 || chars > 300) {
       try { localStorage.removeItem(mirrorKey(topic)); } catch (error) {}
       return null;
     }
