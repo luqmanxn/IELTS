@@ -85,10 +85,10 @@
   function localPiece(topic) {
     const piece = read(mirrorKey(topic));
     if (!piece || !piece.body || !piece.body.length) return null;
-    /* Only the current form: headline + body within 300 characters. */
-    const chars = String(piece.headline || "").trim().length +
-      piece.body.join(" ").trim().length;
-    if (piece.v !== 5 || chars < 270 || chars > 300) {
+    /* Only the current form: the whole piece, headline and body, 270–300 words. */
+    const words = (String(piece.headline || "").trim() + " " + piece.body.join(" "))
+      .split(/\s+/).filter(Boolean).length;
+    if (piece.v !== 6 || words < 270 || words > 300) {
       try { localStorage.removeItem(mirrorKey(topic)); } catch (error) {}
       return null;
     }

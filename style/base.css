@@ -87,10 +87,12 @@ body.light nav{background:transparent}
 }
 body.light .top-area{background:transparent}
 
-/* On phones, scroll down hides the nav bar and the section buttons. */
+/* On phones, scroll down hides the nav bar and the section buttons. Scroll up
+   brings back only the buttons; the nav bar returns at the top of the page. */
 @media(max-width:880px){
   body.nav-hidden nav{transform:translateY(-100%)}
-  body.nav-hidden .top-area{transform:translateY(calc(-100% - 56px))}
+  body.nav-hidden .top-area{top:0}
+  body.bar-hidden .top-area{transform:translateY(calc(-100% - 56px))}
 }
 .level-pills{
   display:flex;

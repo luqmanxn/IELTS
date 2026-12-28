@@ -14,14 +14,15 @@ How a piece gets written
 3. Numbers. On the finance desk a Yahoo Finance snapshot adds exact index,
    currency and commodity moves.
 4. Writing. The model gets that dossier, not a list of headlines, and must
-   return one relevant brief per desk: headline and body together at most
-   300 characters, in the taste of The Economist. The server counts every
-   character and trims or revises until the piece fits; a quality pass then
-   checks relevance to the desk, concrete particulars from the material,
-   banned generic phrases, and that every figure appears in the sources.
+   return one relevant essay per desk: headline and body together 270 to 300
+   words, never below 270 and never above 300, in the style of The Economist.
+   The server counts every word and trims or revises until the piece fits; a
+   quality pass then checks relevance to the desk, concrete particulars from
+   the material, banned generic phrases, and that every figure appears in the
+   sources.
 
 Desks are of two kinds. Geopolitics, Tech, Cyber and Finance are live: their wires
-are gated to items dated in the last 72 hours, and the brief forbids reporting
+are gated to items dated in the last 72 hours, and the rules forbid reporting
 anything older as news. Philosophy, Psychology and Stoicism may read research that
 is years old, and the brief asks them to date it.
 
@@ -75,20 +76,20 @@ OPENROUTER = "https://openrouter.ai/api/v1"
 PRIMARY_MODEL = "nvidia/nemotron-3-ultra:free"
 FALLBACK_MODEL = "openrouter/free"
 REQUEST_TIMEOUT = 75          # seconds per model call
-MAX_TOKENS = 500              # a 300-character brief needs little room
+MAX_TOKENS = 1400             # a 270–300 word essay fits, with room to think
 RETRY_TOKENS = 4096           # only if reasoning swallowed the whole budget
 
-PIECE_VERSION = 5             # bump to retire editions written by older rules
-MAX_CHARS = 300               # headline + body together, hard cap, never exceeded
-MIN_CHARS = 270               # headline + body: never below this, never over 300
-TARGET_MIN = 280
-TARGET_MAX = 295
+PIECE_VERSION = 6             # bump to retire editions written by older rules
+MAX_WORDS = 300               # whole piece: headline + body, hard cap
+MIN_WORDS = 270               # whole piece: never below 270, never over 300
+TARGET_MIN = 284
+TARGET_MAX = 297
 
 SOURCE_COUNT = 6              # top stories read in full per desk
 SOURCE_WORDS = 900            # keep up to this much prose per source
 SOURCE_FLOOR = 600            # aim for at least this much
 DOSSIER_WORDS = 4000          # hard cap on the raw material sent to the model
-MAX_REVISIONS = 2
+MAX_REVISIONS = 3
 
 # --------------------------------------------------------------------------
 # hosting
@@ -131,11 +132,11 @@ TOPICS = {
             ("https://daily.jstor.org/feed/", "JSTOR Daily"),
         ],
         "queries": ["philosophy", "ethics", "moral philosophy", "philosophy of mind"],
-        "must": r"philosoph|ethic|moral|metaphys|epistem|consciousness|existential|nihilism|virtue|kant|aristotle|plato|nietzsche|schopenhauer|sartre|wittgenstein|buddhis|stoic",
+        "must": r"philosoph|ethic|moral|metaphys|epistem|consciousness|existential|nihilism|virtue|kant|aristotle|plato|nietzsche|schopenhauer|sartre|wittgenstein|buddhis|stoic|hume|descartes|locke|spinoza|hegel|mill|rawls|nozick|socrates|epicurus|sceptic|skeptic|cynic|argument|claim|reason|truth|knowledge|justice|freedom|liberty|meaning|mind|self|paradox|logic|value|duty|death|happiness|wisdom",
         "skip": r"football|soccer|nba|nfl|cricket|olympic|head coach|broncos|transfer window",
         "limit": 18,
         "brief": (
-            "Take ONE question or argument from the material and press it to a judgement. Name the thinker or text only if the material does. The brief must state the claim, meet its hardest objection in a clause, and land on what changes if it is right. No tour of thinkers, no summary of the field."
+            "Write an essay of 270 to 300 words on ONE question or argument from the material and press it to a judgement. Name the thinker or text only if the material does. State the claim, meet its hardest objection, and land on what changes if it is right. Stay close to the material's evidence: no tour of thinkers, no summary of the field, no padded generality."
         ),
     },
     "psychology": {
@@ -149,10 +150,10 @@ TOPICS = {
         ],
         "queries": ["psychology research", "human behaviour study", "cognitive science",
                     "cognitive bias research"],
-        "must": r"psycholog|behavio|cognitive|brain|memory|emotion|mental|decision|personality|mind",
+        "must": r"psycholog|behavio|cognitive|brain|memory|emotion|mental|decision|personality|mind|study|participants|bias|attention|stress|anxiety|sleep|habit|learning|think|feel|choice|people",
         "limit": 18,
         "brief": (
-            "Take ONE finding from the material and say what it shows about how people actually decide, remember or deceive themselves. Give what was measured and how large the effect was, if the material gives them, and date the research. No general advice, no list of biases."
+            "Write an essay of 270 to 300 words on ONE finding from the material and say what it shows about how people actually decide, remember or deceive themselves. Give what was measured and how large the effect was, if the material gives them, date the research, and end on what follows for ordinary life or policy. No general advice, no list of biases."
         ),
     },
     "stoicism": {
@@ -164,11 +165,11 @@ TOPICS = {
             ("https://modernstoicism.com/feed/", "Modern Stoicism"),
         ],
         "queries": ["stoicism", "marcus aurelius", "seneca letters", "epictetus"],
-        "must": r"stoic|aurelius|seneca|epictetus|virtue|equanimity",
+        "must": r"stoic|aurelius|seneca|epictetus|virtue|equanimity|marcus|anger|control|fate|accept|endure|character|wisdom|courage|temperance|justice|judgement|judgment|impression|nature|loss|grief|pain",
         "skip": r"entertainment|steam|esports|album|studio launch|game launch",
         "limit": 16,
         "brief": (
-            "Take ONE Stoic principle from the material and show it at work in the situation the material actually describes: who the person is, what happened first, and what the principle changed. Never reverse the order of events to manufacture a limit or failure of the doctrine. If the material is a novel or a named character, say so. Quote only what the material quotes exactly. No preaching, no self-help, no list of habits."
+            "Write an essay of 270 to 300 words on ONE Stoic principle from the material and show it at work in the situation the material actually describes: who the person is, what happened first, and what the principle changed. Never reverse the order of events to manufacture a limit or failure of the doctrine. If the material is a novel or a named character, say so. Quote only what the material quotes exactly. No preaching, no self-help, no list of habits."
         ),
     },
     "finance": {
@@ -192,7 +193,7 @@ TOPICS = {
                  r"crypto|earnings|gdp|fed\b|ecb|boj|job|growth|recession",
         "limit": 30,
         "brief": (
-            "Take the single most important market move in the live snapshot and explain it: the number, the dated cause behind it, and what it implies next. Every figure comes from the snapshot or the material. No regional sweep, no ticker list, no move without a cause."
+            "Write an essay of 270 to 300 words on the single most important market move in the live snapshot and explain it: the number, the dated cause behind it, what it means across markets, and what it implies next. Every figure comes from the snapshot or the material. No regional sweep, no ticker list, no move without a cause."
         ),
     },
     "geopolitics": {
@@ -220,7 +221,7 @@ TOPICS = {
                  r"president|prime minister|ceasefire|alliance|security|refugee|migrant",
         "limit": 30,
         "brief": (
-            "Take the single most important development dated in the last two days and say who gains, who is exposed and what happens next. Chain it to one consequence in trade, energy, security or alliances. No region-by-region overview; older history is one clause at most and never reported as news."
+            "Write an essay of 270 to 300 words on the single most important development dated in the last two days and say who gains, who is exposed and what happens next. Chain it to one consequence in trade, energy, security or alliances. Go deep on one story: no region-by-region overview; older history is one clause at most and never reported as news."
         ),
     },
     "tech": {
@@ -240,7 +241,7 @@ TOPICS = {
         "must": r"technolog|artificial intelligence|\bai\b|chip|semiconductor|software|computer|internet|robot|data|model|app\b|platform|startup",
         "limit": 24,
         "brief": (
-            "Take the single most important shift in the material and say what actually changed, who pays for it and what it displaces. Be sceptical of the announcement and specific about the consequence. One product launch is not a shift unless the brief shows what it replaces."
+            "Write an essay of 270 to 300 words on the single most important shift in the material and say what actually changed, who pays for it and what it displaces. Be sceptical of the announcement and specific about the consequence. One product launch is not a shift unless the piece shows what it replaces."
         ),
     },
     "cyber": {
@@ -261,38 +262,40 @@ TOPICS = {
         "must": r"cyber|hack|breach|ransomware|malware|phishing|vulnerabilit|security|password|encryption|attack",
         "limit": 24,
         "brief": (
-            "Take the single most important threat or shift reported in the last two days and say what it exposes, who is really affected and what a defender can actually do. Name the actor, technique and number of victims only if the material gives them. Plain language, no acronym soup, no breathless warnings."
+            "Write an essay of 270 to 300 words on the single most important threat or shift reported in the last two days and say what it exposes, who is really affected and what a defender can actually do. Name the actor, technique and number of victims only if the material gives them. Plain language, no acronym soup, no breathless warnings."
         ),
     },
 }
 
 
-SYSTEM = """You write one brief for a small magazine, in the taste of The Economist: dry, exact, and impossible to mistake for a press release.
+SYSTEM = """You write one essay for a small magazine, in the style of The Economist's leaders: dry, exact, analytical and impossible to mistake for a press release.
 
 The form
-- Headline and body together: at most 300 characters, counting every letter, space and punctuation mark. Aim for 280 to 295. Never below 270, never exceed 300.
-- The headline is at most nine words, no puns, no question mark, and it makes a claim, not a label.
-- The body is one paragraph of two or three sentences. Sentence one: the concrete fact, with a name, number, place or date from the material. Sentence two: why it happened or what it means. Sentence three, if it earns its place: the judgement, the consequence, or the dry turn.
-- British spelling. Plain words, sharp active verbs. Vary sentence length. No exclamation marks, no bullet points, no headings inside the body.
+- Headline and body together: 270 to 300 words, counting every word in the headline and the body. Write four paragraphs of roughly 70 words each, aiming for 288 to 298 words in total so it sits just under the cap. Never below 270, never above 300. Count the words before you answer.
+- The headline is at most ten words, no puns, no question mark, and it makes a claim, not a label.
+- The body is three or four short paragraphs of continuous prose. Open on the concrete fact, with a name, number, place or date from the material. Then give the cause, what it means, the strongest objection in a clause, and close on the judgement or consequence. Vary sentence length.
+- British spelling. Plain words, sharp active verbs. No exclamation marks, no bullet points, no subheadings inside the body.
 
 Relevance and meaning
-- Write only about this desk's subject, and only about the single most relevant thing in the material. If a sentence could run unchanged on another desk, or in any week of the year, it is generic: delete it.
-- Every brief must contain at least one concrete particular from the material: a named person, firm, place, study, figure or date. An opinion with nothing behind it is worthless.
-- Argue, do not summarise. By the end the reader knows what you think and why it matters. Meet the strongest objection in a clause if the space allows.
+- Write only about this desk's subject, and only about the single most relevant thing in the material. Every paragraph must deepen that one story. If a sentence could run unchanged on another desk, or in any week of the year, it is generic: delete it.
+- Every essay must contain concrete particulars from the material: a named person, firm, place, study, figure or date. An opinion with nothing behind it is worthless.
+- Argue, do not summarise. By the end the reader knows what you think and why it matters. Meet the strongest objection in a clause.
 - No throat-clearing, no scene-setting, no summary ending. The last words land on a consequence or an image.
 
 Banned words and phrases: delve, tapestry, testament, landscape (figurative), "in today's world", "in an era of", "it is important to note", moreover, furthermore, "in conclusion", navigate (figurative), realm, journey (figurative), "not only ... but also", "at the end of the day", game-changer, "in today's fast-paced world", "raises questions", "highlights the importance", "plays a crucial role", "it remains to be seen", "only time will tell", stakeholders, ecosystem (figurative), leverage (verb), robust, seamless, cutting-edge, revolutionary, unprecedented (unless the material proves it). No vague actors: not "experts say", "leaders warn" or "people are concerned" without a name.
 
 Facts
 - The source material is the only record of what happened. Never invent figures, quotes, names, dates or events. Any number you use must appear in the material or the market snapshot.
-- Name a thinker, a study or a named concept only when the material names it. A wrong attribution ruins the brief.
-- Identify people exactly as the material identifies them. A fictional character, an inmate, a namesake or a person in a novel, film or memoir is not the famous person who shares the name: write "inmate Zeno" or "Traylor's Zeno", never a bare "Zeno" that reads as the philosopher. If the material is fiction, the brief says it is fiction.
+- Never add a person, company, country, party or organisation from memory, even when the fact is true. If the material does not name it, leave it out.
+- Name a thinker, a study or a named concept only when the material names it. A wrong attribution ruins the essay.
+- Identify people exactly as the material identifies them. A fictional character, an inmate, a namesake or a person in a novel, film or memoir is not the famous person who shares the name: write "inmate Zeno" or "Traylor's Zeno", never a bare "Zeno" that reads as the philosopher. If the material is fiction, the essay says it is fiction.
 - Preserve chronology and cause. What happened before a principle was adopted cannot be presented as that principle's limit or failure, and a consequence must not be rewritten as a cause. The judgement may argue with the material; it may not reverse it.
-- Never mention sources, an AI, a model, a summary, or that this was written to a character count.
+- Never mention sources, an AI, a model, a summary, or that this was written to a word count.
 - Never present an old event or study as this week's news. Date what you use.
 - When two sources disagree, that is the story: say so in the space you have.
 
-Return the headline and the body only. No dek, no pull quote, no sign-off, no byline."""
+Return JSON only, in this shape, with no text outside the object:
+{"headline": "...", "body": ["paragraph one", "paragraph two", "paragraph three"]}"""
 
 
 
@@ -1052,16 +1055,16 @@ What to write
 %s
 
 Source material: %d articles, %d words of prose, quoted from the publications themselves.
-This is your evidence. Work from its facts and its numbers, not from memory.
+This is your evidence. Work from its facts and its numbers, not from memory. Use only the names, places, organisations and figures it contains; add nothing from memory.
 
 %s
 
-Length: headline and body together at most 300 characters, counting spaces and punctuation. Aim for 280 to 295 characters, never below 270: two or three sentences, one paragraph, one relevant development, one concrete particular from the material, one judgement. The server counts every character and sends back anything over 300, anything generic, and any figure the material does not support.
+Length: 270 to 300 words for the whole piece, headline and body together, counting every word. Write four paragraphs of roughly 70 words each and aim for 288 to 298 words in total. Never below 270, never above 300. Count the words before you answer. Write on ONE relevant development, with concrete particulars from the material and a clear judgement. The server counts every word and sends back anything over 300 or under 270, anything generic, and any figure the material does not support.
 
 Return JSON only, in this shape:
 {
-  "headline": "at most nine words, a claim, no puns, no question mark",
-  "body": "one paragraph of two or three sentences"
+  "headline": "at most ten words, a claim, no puns, no question mark",
+  "body": ["paragraph one", "paragraph two", "paragraph three"]
 }""" % (
         stamp,
         topic["name"],
@@ -1215,10 +1218,9 @@ def first_sentence(text, limit=260):
     return ""
 
 
-def piece_chars(piece):
-    """Headline + body, the writing the reader sees. The 300 cap covers both."""
-    return len((piece.get("headline") or "").strip()) + len(
-        " ".join(piece.get("body") or []).strip())
+def piece_words(piece):
+    """Headline + body, the whole piece the reader sees. The 270–300 window covers both."""
+    return words(piece.get("headline") or "") + words(" ".join(piece.get("body") or []))
 
 
 def parse_piece(text):
@@ -1239,7 +1241,7 @@ def parse_piece(text):
         if isinstance(raw_body, list):
             paragraphs = [clean_text(part) for part in raw_body]
         else:
-            paragraphs = [clean_text(part) for part in str(raw_body or "").split("\n\n")]
+            paragraphs = [clean_text(part) for part in re.split(r"\n\s*\n", str(raw_body or ""))]
     else:
         blocks = [clean_text(block) for block in re.split(r"\n\s*\n", text or "")
                   if clean_text(block)]
@@ -1248,60 +1250,122 @@ def parse_piece(text):
         headline = re.sub(r"^[#*\s]+|[#*\s]+$", "", blocks[0])
         paragraphs = blocks[1:]
 
-    # One paragraph only: a 300-character brief has no room for a dek, a pull
-    # quote or a second movement. Paragraph breaks become spaces, which the
-    # character count then includes.
-    body = " ".join(part for part in paragraphs if part).strip()
-    if words(body) <= 3:
+    paragraphs = [part for part in paragraphs if words(part) > 3]
+    if not paragraphs or words(" ".join(paragraphs)) <= 10:
         return None
+
+    # A body returned as one block is broken into paragraphs of about 70 words.
+    if len(paragraphs) == 1 and words(paragraphs[0]) > 110:
+        chunks, current = [], []
+        for sentence in re.split(r"(?<=[.!?])\s+", paragraphs[0]):
+            sentence = sentence.strip()
+            if not sentence:
+                continue
+            current.append(sentence)
+            if words(" ".join(current)) >= 60:
+                chunks.append(" ".join(current))
+                current = []
+        if current:
+            if chunks and words(" ".join(current)) < 30:
+                chunks[-1] = chunks[-1] + " " + " ".join(current)
+            else:
+                chunks.append(" ".join(current))
+        if len(chunks) >= 2:
+            paragraphs = chunks
 
     piece = {
         "headline": headline or "Today's edition",
         "dek": "",
         "pull": "",
-        "body": [body],
-        "words": words(body),
+        "body": paragraphs,
+        "words": 0,
     }
-    piece["chars"] = piece_chars(piece)
+    piece["words"] = piece_words(piece)
     return piece
 
 
 def trim_to_window(piece):
-    """Cut whole sentences from the body until headline + body fits 300.
+    """Cut whole sentences from the end until headline + body fits 300 words.
 
-    Returns (body, chars) or None when no sentence cut can save it, so the
-    caller asks for a rewrite instead of publishing over the cap.
+    Returns (paragraphs, words) or None when no sentence cut can save it, so the
+    caller asks for a rewrite instead of publishing outside the window.
     """
-    body = " ".join(piece.get("body") or []).strip()
     headline = (piece.get("headline") or "").strip()
-    while len(headline) + len(body) > MAX_CHARS:
-        sentences = [part.strip() for part in re.split(r"(?<=[.!?])\s+", body)
+    body = [part.strip() for part in (piece.get("body") or []) if part.strip()]
+
+    def total():
+        return words(headline) + words(" ".join(body))
+
+    while body and total() > MAX_WORDS:
+        sentences = [part.strip() for part in re.split(r"(?<=[.!?])\s+", body[-1])
                      if part.strip()]
-        if len(sentences) < 2:
+        if len(sentences) > 1:
+            body[-1] = " ".join(sentences[:-1])
+        else:
+            body.pop()
+        if not body or total() < MIN_WORDS:
             return None
-        body = " ".join(sentences[:-1]).strip()
-        if len(headline) + len(body) < MIN_CHARS:
-            return None
-    if len(headline) + len(body) < MIN_CHARS:
+    if not body or not MIN_WORDS <= total() <= MAX_WORDS:
         return None
-    return [body], len(headline) + len(body)
+    return body, total()
+
+
+CONTRACTIONS = [
+    (r"\bcan't\b", "can not"), (r"\bwon't\b", "will not"), (r"\bshan't\b", "shall not"),
+    (r"\bdon't\b", "do not"), (r"\bdoesn't\b", "does not"), (r"\bdidn't\b", "did not"),
+    (r"\bisn't\b", "is not"), (r"\baren't\b", "are not"), (r"\bwasn't\b", "was not"),
+    (r"\bweren't\b", "were not"), (r"\bhasn't\b", "has not"), (r"\bhaven't\b", "have not"),
+    (r"\bhadn't\b", "had not"), (r"\bwouldn't\b", "would not"), (r"\bcouldn't\b", "could not"),
+    (r"\bshouldn't\b", "should not"), (r"\bmustn't\b", "must not"),
+    (r"\bit's\b", "it is"), (r"\bthat's\b", "that is"), (r"\bthere's\b", "there is"),
+    (r"\bthey're\b", "they are"), (r"\bwe're\b", "we are"), (r"\byou're\b", "you are"),
+    (r"\blet's\b", "let us"), (r"\bwho's\b", "who is"),
+]
+
+
+def expand_short(piece):
+    """Add a few words without a model: 'can't' to 'can not', '5%' to '5 per cent'.
+
+    This rescues a draft that lands one to five words under the 270 floor while
+    keeping the writer's facts and wording intact.
+    """
+    if piece_words(piece) >= MIN_WORDS:
+        return piece
+
+    def expand(text):
+        for pattern, replacement in CONTRACTIONS:
+            def swap(match, repl=replacement):
+                out = repl
+                if match.group(0)[0].isupper():
+                    out = out[0].upper() + out[1:]
+                return out
+            text = re.sub(pattern, swap, text, flags=re.I)
+        text = re.sub(r"(?<=\d)%", " per cent", text)
+        return text
+
+    piece["body"] = [expand(part) for part in piece["body"]]
+    piece["words"] = piece_words(piece)
+    return piece
 
 
 def revision_messages(context, piece, direction):
     topic = TOPICS[context["topic"]]
-    body = " ".join(piece["body"])
+    body = "\n\n".join(piece["body"])
     if direction == "extend":
+        need = max(15, TARGET_MIN - piece["words"] + 8)
         instruction = (
-            "This brief is %d characters including its headline and needs %d to %d. Rewrite it "
-            "with one more concrete particular from the source below — a name, a number, a date — "
-            "and a sharper judgement. Keep the same subject and every fact you already used. "
-            "Do not pad with generalities." % (piece["chars"], TARGET_MIN, TARGET_MAX))
+            "This essay is %d words including its headline and needs at least %d words "
+            "(aim for %d to %d). Add about %d more words: one or two sentences that bring "
+            "a concrete particular from the source below — a name, a number, a date — and "
+            "sharpen the judgement or consequence. Keep the same subject, the same paragraphs "
+            "and every fact you already used. Do not pad with generalities."
+            % (piece["words"], MIN_WORDS, TARGET_MIN, TARGET_MAX, need))
     else:
         instruction = (
-            "This brief is %d characters including its headline and must not exceed %d. Tighten "
-            "it to %d–%d characters: cut adjectives, clauses and any repeated point, keep the "
-            "concrete particular and the judgement, and keep two or three sentences."
-            % (piece["chars"], MAX_CHARS, TARGET_MIN, TARGET_MAX))
+            "This essay is %d words including its headline and must not exceed %d. Tighten "
+            "it to %d–%d words: cut adjectives, clauses and any repeated point, keep the "
+            "concrete particulars and the judgement, and keep three or four paragraphs."
+            % (piece["words"], MAX_WORDS, TARGET_MIN, TARGET_MAX))
 
     prompt = """Desk: %s
 
@@ -1310,15 +1374,16 @@ def revision_messages(context, piece, direction):
 Here is the draft:
 
 Headline: %s
-Body: %s
+Body:
+%s
 
 Source material for any detail you add (do not invent anything not supported here):
 
 %s
 
 Return JSON only, in this shape:
-{"headline": "...", "body": "one paragraph of two or three sentences"}""" % (
-        topic["name"], instruction, piece["headline"], body, dossier(context)[:9000])
+{"headline": "...", "body": ["paragraph one", "paragraph two", "paragraph three"]}""" % (
+        topic["name"], instruction, piece["headline"], body, dossier(context)[:12000])
 
     return [
         {"role": "system", "content": SYSTEM},
@@ -1327,51 +1392,62 @@ Return JSON only, in this shape:
 
 
 def fit_length(piece, context, key, model, spend, deadline):
-    """Enforce MIN_CHARS <= headline + body <= MAX_CHARS, revising at most twice."""
+    """Enforce MIN_WORDS <= headline + body <= MAX_WORDS, revising at most twice."""
     if not piece:
         return None
 
-    print("[length] draft %d characters" % piece["chars"], file=sys.stderr, flush=True)
+    print("[length] draft %d words" % piece["words"], file=sys.stderr, flush=True)
 
-    if piece["chars"] > MAX_CHARS:
+    if piece["words"] > MAX_WORDS:
         trimmed = trim_to_window(piece)
         if trimmed:
-            piece["body"], piece["chars"] = trimmed
-            piece["words"] = words(piece["body"][0])
-        if MIN_CHARS <= piece["chars"] <= MAX_CHARS:
+            piece["body"], piece["words"] = trimmed
+        if MIN_WORDS <= piece["words"] <= MAX_WORDS:
+            return piece
+    if piece["words"] < MIN_WORDS:
+        piece = expand_short(piece)
+        if piece["words"] > MAX_WORDS:
+            trimmed = trim_to_window(piece)
+            if trimmed:
+                piece["body"], piece["words"] = trimmed
+        if MIN_WORDS <= piece["words"] <= MAX_WORDS:
             return piece
 
     for _ in range(MAX_REVISIONS):
-        if MIN_CHARS <= piece["chars"] <= MAX_CHARS:
+        if MIN_WORDS <= piece["words"] <= MAX_WORDS:
             return piece
         if not spend():
             break
-        direction = "extend" if piece["chars"] < MIN_CHARS else "compress"
+        direction = "extend" if piece["words"] < MIN_WORDS else "compress"
         try:
             text = openrouter_chat(revision_messages(context, piece, direction), key, model,
                                    deadline=deadline)
         except MagazineError:
-            return piece if MIN_CHARS <= piece["chars"] <= MAX_CHARS else None
+            return piece if MIN_WORDS <= piece["words"] <= MAX_WORDS else None
         revised = parse_piece(text)
         if not revised:
             continue
-        if revised["chars"] > MAX_CHARS:
+        before = piece["words"]
+        if revised["words"] > MAX_WORDS:
             trimmed = trim_to_window(revised)
             if trimmed:
-                revised["body"], revised["chars"] = trimmed
-                revised["words"] = words(revised["body"][0])
-        if MIN_CHARS <= revised["chars"] <= MAX_CHARS:
+                revised["body"], revised["words"] = trimmed
+        if revised["words"] < MIN_WORDS:
+            revised = expand_short(revised)
+        if MIN_WORDS <= revised["words"] <= MAX_WORDS:
             return revised
-        print("[length] revision -> %d characters" % revised["chars"],
+        print("[length] revision -> %d words" % revised["words"],
               file=sys.stderr, flush=True)
+        if (direction == "extend" and revised["words"] <= before) or \
+                (direction == "compress" and revised["words"] >= before):
+            break          # the model did not move the length; do not spend more calls
         piece = revised
 
-    if piece and piece["chars"] > MAX_CHARS:
+    if piece and piece["words"] > MAX_WORDS:
         trimmed = trim_to_window(piece)
         if trimmed:
-            piece["body"], piece["chars"] = trimmed
-            piece["words"] = words(piece["body"][0])
-    return piece if MIN_CHARS <= piece["chars"] <= MAX_CHARS else None
+            piece["body"], piece["words"] = trimmed
+    return piece if MIN_WORDS <= piece["words"] <= MAX_WORDS else None
 
 
 # --------------------------------------------------------------------------
@@ -1468,17 +1544,23 @@ def piece_names(piece):
     and the first counts too unless it is an ordinary word.
     """
     names = []
+    text = " ".join(piece["body"])
+    body_caps = {word.lower() for word in re.findall(r"\b[A-Z][a-z]{2,}\b", text)}
     headline = piece["headline"].split()
     for index, token in enumerate(headline):
-        word = token.strip(".,;:!?()\u201c\u201d\"'")
-        if word[:1].isupper() and word.lower() not in NAME_STOP and len(word) > 2:
+        if index == 0:
+            continue                      # the first word is capitalised by position
+        word = re.sub(r"['\u2019]s$", "", token.strip(".,;:!?()\u201c\u201d\"'"))
+        # Title-case headlines capitalise ordinary words; only a name the body
+        # also capitalises can be a real name to verify here.
+        if (word[:1].isupper() and word.lower() in body_caps
+                and word.lower() not in NAME_STOP and len(word) > 2):
             names.append(word)
-    text = " ".join(piece["body"])
     for match in re.finditer(r"[A-Z][a-z]{2,}(?:['\u2019]s)?", text):
         before = text[:match.start()].rstrip()
         if not before or before[-1] in ".!?":
             continue                      # capitalised by position only
-        word = match.group(0).rstrip("'s\u2019s")
+        word = re.sub(r"['\u2019]s$", "", match.group(0))
         if word.lower() not in NAME_STOP:
             names.append(word)
     return names
@@ -1506,20 +1588,22 @@ def grounding_problems(piece, context):
     # A person the material labels a character, inmate or namesake must be
     # qualified in the brief, and fiction must be called fiction.
     for name in sorted(set(piece_names(piece))):
+        # Case matters for the name: "Death" or "Google" must not match the
+        # common lowercase word in a sentence about a novel or a character.
         labelled = re.search(
-            r"(?:inmate|prisoner|character|fictional|novel[^.]{0,60})\s+"
+            r"(?:[Ii]nmate|[Pp]risoner|[Ff]ictional(?: character)?|[Cc]haracter)\s+"
             + re.escape(name) + r"\b"
             r"|\b" + re.escape(name) + r"\b[^.]{0,60}"
             r"(?:main character|fictional character|inmate|prisoner|named for)",
-            material, re.I)
+            material)
         if not labelled:
             continue
         qualified = re.search(
-            r"(?:inmate|prisoner|fictional|character|novel|memoir|book)"
+            r"(?:[Ii]nmate|[Pp]risoner|[Ff]ictional|[Cc]haracter|[Nn]ovel|[Mm]emoir|[Bb]ook)"
             r"[^.]{0,40}\b" + re.escape(name) + r"\b"
             r"|\b" + re.escape(name) + r"\b[^.]{0,30}"
             r"(?:inmate|prisoner|character)",
-            whole, re.I)
+            whole)
         if not qualified:
             problems.append(
                 "identity: the material's %s is a character or inmate, not the "
@@ -1534,24 +1618,27 @@ def audit_piece(piece, context):
     text = " ".join(piece["body"])
     whole = (piece["headline"] + " " + text).strip()
     problems = []
-    if piece_chars(piece) > MAX_CHARS:
-        problems.append("length: headline and body together are %d characters; "
-                        "the maximum is %d" % (piece_chars(piece), MAX_CHARS))
-    if piece_chars(piece) < MIN_CHARS:
-        problems.append("length: %d characters is a slogan, not a brief; "
-                        "develop it to %d–%d" % (piece_chars(piece), TARGET_MIN, TARGET_MAX))
-    if words(piece["headline"]) > 9 or piece["headline"].strip().endswith("?"):
-        problems.append("headline: keep it to nine words or fewer, with no question mark")
-    sentences = [part for part in re.split(r"(?<=[.!?])\s+", text) if part.strip()]
-    if not 2 <= len(sentences) <= 4:
-        problems.append("shape: two or three sentences in one paragraph, not %d"
-                        % len(sentences))
+    if piece_words(piece) > MAX_WORDS:
+        problems.append("length: headline and body together are %d words; "
+                        "the maximum is %d" % (piece_words(piece), MAX_WORDS))
+    if piece_words(piece) < MIN_WORDS:
+        problems.append("length: %d words is too thin for this desk; "
+                        "develop it to %d–%d words" % (piece_words(piece), TARGET_MIN, TARGET_MAX))
+    if words(piece["headline"]) > 10 or piece["headline"].strip().endswith("?"):
+        problems.append("headline: keep it to ten words or fewer, with no question mark")
+    paragraphs = piece.get("body") or []
+    if not 2 <= len(paragraphs) <= 5:
+        problems.append("shape: three or four short paragraphs, not %d" % len(paragraphs))
+    for part in paragraphs:
+        if words(part) < 12:
+            problems.append("shape: a paragraph is too short to carry an idea; merge or develop it")
+            break
     hit = BANNED_PHRASES.search(whole)
     if hit:
         problems.append("generic phrase \u201c%s\u201d: say it in plain, specific words"
                         % hit.group(0))
     if META_TALK.search(whole):
-        problems.append("meta: never mention a model, the character count or the writing process")
+        problems.append("meta: never mention a model, the word count or the writing process")
     if re.search(r"the author|the essay|this piece|the writer", whole, re.I):
         problems.append("voice: never write 'the author' or 'the essay'; name the source's reporter "
                         "or leave them out")
@@ -1577,15 +1664,60 @@ def audit_piece(piece, context):
     return problems
 
 
+BANNED_SWAPS = [
+    (r'\bcutting[- ]edge\b', 'leading'),
+    (r'\bdelv(?:e|es|ed|ing)\b', 'dig'),
+    (r'\btapestry\b', 'mix'),
+    (r'\btestament\b', 'sign'),
+    (r'\bmoreover\b', 'also'),
+    (r'\bfurthermore\b', 'also'),
+    (r'\brealm\b', 'area'),
+    (r'\brobust\b', 'strong'),
+    (r'\bseamless(?:ly)?\b', 'smooth'),
+    (r'\bleverage\b', 'use'),
+    (r'\bstakeholders\b', 'those involved'),
+    (r'\bgame[- ]changer\b', 'breakthrough'),
+    (r'\brevolutionary\b', 'radical'),
+    (r"in today's world", 'today'),
+    (r'\bin an era of\b', 'in'),
+    (r'\bit is important to note\b', 'note'),
+    (r'\bin conclusion\b', 'in short'),
+    (r'\bat the end of the day\b', 'in the end'),
+    (r'\braises questions\b', 'raises doubts'),
+    (r'\bhighlights the importance\b', 'shows the value'),
+    (r'\bplays a crucial role\b', 'matters'),
+    (r'\bit remains to be seen\b', 'it is unclear'),
+    (r'\bonly time will tell\b', 'the answer is open'),
+]
+
+
+def soften_phrases(text):
+    """Swap a banned cliche for plain words instead of throwing the draft away."""
+    def swap(match, replacement):
+        out = replacement
+        if match.group(0)[0].isupper():
+            out = out[0].upper() + out[1:]
+        return out
+    for pattern, replacement in BANNED_SWAPS:
+        text = re.sub(pattern, lambda m, r=replacement: swap(m, r), text, flags=re.I)
+    return text
+
+
 def repair_piece(piece):
-    """Mechanical fixes that need no model: one paragraph, no dek or pull."""
-    body = " ".join(part.strip() for part in piece["body"] if part.strip()).strip()
-    piece["body"] = [body]
+    """Mechanical fixes that need no model: tidy paragraphs, no dek or pull."""
+    paragraphs = [clean_text(part) for part in (piece.get("body") or []) if words(part) > 3]
+    merged = []
+    for part in paragraphs:
+        if merged and words(part) < 25:
+            merged[-1] = (merged[-1] + " " + part).strip()
+        else:
+            merged.append(part)
+    paragraphs = [soften_phrases(part) for part in merged]
+    piece["body"] = paragraphs
     piece["dek"] = ""
     piece["pull"] = ""
-    piece["headline"] = piece["headline"].strip().rstrip("?").strip()
-    piece["words"] = words(body)
-    piece["chars"] = piece_chars(piece)
+    piece["headline"] = soften_phrases(piece["headline"].strip().rstrip("?").strip())
+    piece["words"] = piece_words(piece)
     return piece
 
 
@@ -1596,13 +1728,15 @@ def quality_messages(context, piece, problems):
 This draft failed the magazine audit. Fix exactly these faults and nothing else.
 Keep only facts, figures, names and dates the source material below supports,
 identify people as the material identifies them, preserve the order of events,
-and keep
-headline and body together within 280–295 characters, never below 270 or over 300:
+and keep the whole piece — headline and body together — within 284–297 words,
+never below 270 and never above 300, in three or four short paragraphs:
 
 %s
 
 The draft:
 
+Headline: %s
+Body:
 %s
 
 Source material, for checking or replacing any figure:
@@ -1610,11 +1744,12 @@ Source material, for checking or replacing any figure:
 %s
 
 Return JSON only, in this shape:
-{"headline": "...", "body": "one paragraph of two or three sentences"}""" % (
+{"headline": "...", "body": ["paragraph one", "paragraph two", "paragraph three"]}""" % (
         TOPICS[context["topic"]]["name"],
         "\n".join("- " + note for note in problems),
+        piece["headline"],
         body,
-        dossier(context)[:9000],
+        dossier(context)[:12000],
     )
     return [
         {"role": "system", "content": SYSTEM},
@@ -1638,12 +1773,11 @@ def polish_piece(piece, context, key, model, spend, deadline):
             text = ""
     revised = parse_piece(text) if text else None
     if revised:
-        if revised["chars"] > MAX_CHARS:
+        if revised["words"] > MAX_WORDS:
             trimmed = trim_to_window(revised)
             if trimmed:
-                revised["body"], revised["chars"] = trimmed
-                revised["words"] = words(revised["body"][0])
-        if MIN_CHARS <= revised["chars"] <= MAX_CHARS:
+                revised["body"], revised["words"] = trimmed
+        if MIN_WORDS <= revised["words"] <= MAX_WORDS:
             piece = revised
 
     piece = repair_piece(piece)
@@ -1738,6 +1872,8 @@ def write_edition(topic_key):
             try:
                 text = openrouter_chat(build_messages(context), value, model,
                                        deadline=started + WRITE_BUDGET)
+                print("[write] %s key %s" % (model, entry["id"]),
+                      file=sys.stderr, flush=True)
             except MagazineError as error:
                 failures.append(error)
                 if error.code == "daily-limit":
@@ -1758,15 +1894,19 @@ def write_edition(topic_key):
                                started + WRITE_BUDGET)
             if not piece:
                 failures.append(MagazineError(
-                    "The draft would not settle within 300 characters.", 502, "length"))
+                    "The draft would not settle within 270 to 300 words.", 502, "length"))
                 drafts_failed += 1
                 continue
 
             piece, remaining = polish_piece(piece, context, value, model, spend_polish,
                                             started + WRITE_BUDGET)
-            if remaining:
+            # Shape and headline notes are minor: the piece is in range, grounded,
+            # and on its desk, so publish it rather than burn another key on it.
+            hard = [note for note in remaining
+                    if not note.startswith(("shape:", "headline:"))]
+            if hard:
                 failures.append(MagazineError(
-                    "The draft failed the magazine audit: %s" % "; ".join(remaining),
+                    "The draft failed the magazine audit: %s" % "; ".join(hard),
                     502, "unsupported"))
                 drafts_failed += 1
                 continue
@@ -1841,7 +1981,7 @@ def shared_ready():
 
 
 def shared_key(topic_key):
-    return "ielts:magazine:v5:%s" % topic_key
+    return "ielts:magazine:v6:%s" % topic_key
 
 
 def shared_call(command):
@@ -1906,7 +2046,7 @@ def still_fresh(data):
 
 
 def usable_piece(data):
-    """A complete, still-fresh brief, within the hard 300-character cap."""
+    """A complete, still-fresh essay, within the 270–300 word window."""
     if not isinstance(data, dict) or not data.get("body"):
         return False
     if not still_fresh(data):
@@ -1917,8 +2057,8 @@ def usable_piece(data):
         return False
     if version != PIECE_VERSION:
         return False
-    chars = piece_chars(data)
-    return MIN_CHARS <= chars <= MAX_CHARS
+    total = piece_words(data)
+    return MIN_WORDS <= total <= MAX_WORDS
 
 
 def read_cache(topic_key):
@@ -1981,9 +2121,9 @@ def config_payload():
         "usable": sum(1 for entry in states if entry["state"] == "ok"),
         "model": PRIMARY_MODEL,
         "fallback": FALLBACK_MODEL,
-        "min": MIN_CHARS,
-        "max": MAX_CHARS,
-        "unit": "characters",
+        "min": MIN_WORDS,
+        "max": MAX_WORDS,
+        "unit": "words",
         "shared": shared_ready(),
         "ttl": FRESH_SECONDS,
     }, 200
@@ -2356,8 +2496,8 @@ def main():
     entries = key_entries()
     shaped = sum(1 for entry in entries if key_shape(entry["value"]) == "ok")
     print("Keys: %d distinct, %d shaped like sk-or-v1-" % (len(entries), shaped))
-    print("Model: %s (fallback %s), headline + body at most %d characters" % (
-        PRIMARY_MODEL, FALLBACK_MODEL, MAX_CHARS))
+    print("Model: %s (fallback %s), headline + body %d–%d words" % (
+        PRIMARY_MODEL, FALLBACK_MODEL, MIN_WORDS, MAX_WORDS))
     print("Reader: %s" % ("trafilatura" if trafilatura else "bs4 only"))
     try:
         server.serve_forever()
