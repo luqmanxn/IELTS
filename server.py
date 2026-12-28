@@ -271,7 +271,7 @@ TOPICS = {
 SYSTEM = """You write one essay for a small magazine, in the style of The Economist's leaders: dry, exact, analytical and impossible to mistake for a press release.
 
 The form
-- Headline and body together: 270 to 300 words, counting every word in the headline and the body. Write four paragraphs of roughly 70 words each, aiming for 288 to 298 words in total so it sits just under the cap. Never below 270, never above 300. Count the words before you answer.
+- Headline and body together: 270 to 300 words after trimming. Write four paragraphs of roughly 78 words each, aiming for 300 to 310 words in total; the server removes whole sentences to land inside the window, so slightly over is safe. Never write fewer than 285 words. Count as you go.
 - The headline is at most ten words, no puns, no question mark, and it makes a claim, not a label.
 - The body is three or four short paragraphs of continuous prose. Open on the concrete fact, with a name, number, place or date from the material. Then give the cause, what it means, the strongest objection in a clause, and close on the judgement or consequence. Vary sentence length.
 - British spelling. Plain words, sharp active verbs. No exclamation marks, no bullet points, no subheadings inside the body.
@@ -1059,7 +1059,7 @@ This is your evidence. Work from its facts and its numbers, not from memory. Use
 
 %s
 
-Length: 270 to 300 words for the whole piece, headline and body together, counting every word. Write four paragraphs of roughly 70 words each and aim for 288 to 298 words in total. Never below 270, never above 300. Count the words before you answer. Write on ONE relevant development, with concrete particulars from the material and a clear judgement. The server counts every word and sends back anything over 300 or under 270, anything generic, and any figure the material does not support.
+Length: the final piece must be 270 to 300 words, headline and body together, counting every word. Write four paragraphs of roughly 78 words each and aim for 300 to 310 words in total: the server trims whole sentences to fit, so slightly over is safe, but never write fewer than 285 words. Count the words before you answer. Write on ONE relevant development, with concrete particulars from the material and a clear judgement. The server checks every word and sends back anything generic or any figure the material does not support.
 
 Return JSON only, in this shape:
 {
@@ -1352,14 +1352,13 @@ def revision_messages(context, piece, direction):
     topic = TOPICS[context["topic"]]
     body = "\n\n".join(piece["body"])
     if direction == "extend":
-        need = max(15, TARGET_MIN - piece["words"] + 8)
         instruction = (
-            "This essay is %d words including its headline and needs at least %d words "
-            "(aim for %d to %d). Add about %d more words: one or two sentences that bring "
-            "a concrete particular from the source below — a name, a number, a date — and "
-            "sharpen the judgement or consequence. Keep the same subject, the same paragraphs "
-            "and every fact you already used. Do not pad with generalities."
-            % (piece["words"], MIN_WORDS, TARGET_MIN, TARGET_MAX, need))
+            "This essay is %d words including its headline and is too short; the final piece "
+            "must be 270 to 300 words. Add one full paragraph of about 70 words — one or two "
+            "new sentences with a concrete particular from the source below (a name, a number, "
+            "a date) and a sharper judgement or consequence — so the total reaches at least "
+            "285 words. Keep every fact you already used and do not pad with generalities."
+            % piece["words"])
     else:
         instruction = (
             "This essay is %d words including its headline and must not exceed %d. Tighten "
