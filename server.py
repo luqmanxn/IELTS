@@ -42,6 +42,7 @@ reach the browser.
 
 from __future__ import annotations
 
+import html
 import json
 import os
 import re
@@ -496,6 +497,205 @@ def decode(raw):
 
 
 # --------------------------------------------------------------------------
+# lead images — the source article's own picture, never a generated image
+# --------------------------------------------------------------------------
+
+IMAGE_BAD_RE = re.compile(
+    r"logo|icon|favicon|avatar|sprite|placeholder|spacer|pixel|tracking|"
+    r"advert|banner|promo|social|share|facebook|twitter|instagram|"
+    r"youtube|play\.png|blank\.gif|1x1|noscript", re.I)
+
+IMAGE_STOP = set("""
+    the and for that this with from have has had their they them there these those
+    which were was are not but you your our its his her about into over after before
+    more most some such than then also just like will would can could may might should
+    must says said news one two three first last new now how what when where why who
+    all any each every both few other only own same too very again further once
+""".split())
+
+
+def image_keywords(text, cap=400):
+    low = str(text or "").lower()
+    found = set(re.findall(r"[a-z]{4,}", low))
+    found |= set(re.findall(r"\d{1,4}", low))
+    found -= IMAGE_STOP
+    return set(list(found)[:cap])
+
+
+def clean_img_url(url, base=""):
+    """A usable absolute image address, or empty for logos and trackers."""
+    value = html.unescape(str(url or "")).strip().strip("\"' ")
+    if not value or value.startswith(("data:", "javascript:", "blob:")):
+        return ""
+    if base:
+        value = urllib.parse.urljoin(base, value)
+    parts = urllib.parse.urlparse(value)
+    if parts.scheme not in ("http", "https") or not parts.netloc:
+        return ""
+    path = parts.path or ""
+    low = (path + " " + (parts.query or "")).lower()
+    if IMAGE_BAD_RE.search(low):
+        return ""
+    if re.search(r"\.(?:html?|php|aspx?|jsp|asp)$", path.lower()):
+        return ""
+    query = urllib.parse.parse_qs(parts.query or "")
+    for key in ("w", "width", "wid"):
+        try:
+            if query.get(key) and int(query[key][0]) < 300:
+                return ""
+        except ValueError:
+            pass
+    if not re.search(r"\.(?:jpe?g|png|webp|gif|avif)(?:$|[?#])", path.lower()):
+        # Some sites serve images without a file ending; a page address is
+        # still not an image.
+        if re.search(r"/(?:article|story|news|post|blog)(?:/|$)", path.lower()):
+            return ""
+    return value
+
+
+def image_dict(url, source="", alt=""):
+    if not url:
+        return None
+    return {"url": url, "source": clean_text(source), "alt": clean_text(alt)[:220]}
+
+
+def page_image_ok(page):
+    image = page.get("image") or {}
+    return bool(image.get("from_page"))
+
+
+def rss_image(node, base=""):
+    """The lead picture of a feed item: media:content, enclosure, or an <img>."""
+    candidates = []
+    for element in node.iter():
+        tag = element.tag.rsplit("}", 1)[-1].lower()
+        if tag in ("content", "thumbnail") and element.get("url"):
+            medium = (element.get("medium") or "").lower()
+            if medium in ("", "image"):
+                candidates.append(element.get("url"))
+        elif tag == "enclosure" and element.get("url"):
+            if (element.get("type") or "").startswith("image"):
+                candidates.append(element.get("url"))
+        elif tag == "image" and element.get("href"):
+            candidates.append(element.get("href"))
+    for field in ("{*}encoded", "description"):
+        blob = node.findtext(field) or ""
+        for match in re.finditer(r"<img[^>]+src=[\"']([^\"']+)[\"']", blob, re.I):
+            candidates.append(match.group(1))
+    for candidate in candidates:
+        cleaned = clean_img_url(candidate, base)
+        if cleaned:
+            return cleaned
+    return ""
+
+
+def image_caption(page_html, image_url, base_url=""):
+    """The source's own description of the picture: og:image:alt, then figure."""
+    text = page_html or ""
+    for name in ("og:image:alt", "twitter:image:alt"):
+        for pattern in (
+            r"<meta[^>]+(?:property|name)=[\"']" + name + r"[\"'][^>]*content=[\"']([^\"']+)[\"']",
+            r"<meta[^>]+content=[\"']([^\"']+)[\"'][^>]*(?:property|name)=[\"']" + name + r"[\"']",
+        ):
+            match = re.search(pattern, text, re.I)
+            if match:
+                caption = clean_text(html.unescape(match.group(1)))
+                if caption:
+                    return caption[:220]
+
+    stem = urllib.parse.urlparse(image_url or "").path.rsplit("/", 1)[-1]
+    stem = re.sub(r"\.[a-z0-9]+$", "", stem, flags=re.I)
+    if stem and len(stem) > 6:
+        for figure in re.finditer(r"<figure[\s\S]*?</figure>", text, re.I):
+            block = figure.group(0)
+            if stem.lower() not in block.lower():
+                continue
+            caption = re.search(r"<figcaption[^>]*>([\s\S]*?)</figcaption>", block, re.I)
+            if caption:
+                words_only = clean_text(re.sub(r"<[^>]+>", " ", caption.group(1)))
+                if words_only:
+                    return words_only[:220]
+    return ""
+
+
+def page_image(page_html, base_url):
+    """The lead picture of an article page: og:image first, then the first big image."""
+    text = page_html or ""
+    patterns = (
+        r"<meta[^>]+(?:property|name)=[\"'](?:og:image(?::secure_url)?|twitter:image)[\"'][^>]*content=[\"']([^\"']+)[\"']",
+        r"<meta[^>]+content=[\"']([^\"']+)[\"'][^>]*(?:property|name)=[\"'](?:og:image(?::secure_url)?|twitter:image)[\"']",
+        r"<link[^>]+rel=[\"']image_src[\"'][^>]*href=[\"']([^\"']+)[\"']",
+        r"<link[^>]+href=[\"']([^\"']+)[\"'][^>]*rel=[\"']image_src[\"']",
+    )
+    for pattern in patterns:
+        match = re.search(pattern, text, re.I)
+        if match:
+            cleaned = clean_img_url(match.group(1), base_url)
+            if cleaned:
+                return cleaned, image_caption(text, cleaned, base_url)
+    for scope in (r"<figure[\s\S]*?</figure>", r"<article[\s\S]*?</article>", r"<main[\s\S]*?</main>"):
+        block = re.search(scope, text, re.I)
+        scope_text = block.group(0) if block else ""
+        for match in re.finditer(r"<img[^>]+>", scope_text, re.I):
+            tag = match.group(0)
+            src_match = re.search(r"(?:src|data-src)=[\"']([^\"']+)[\"']", tag, re.I)
+            if not src_match:
+                continue
+            cleaned = clean_img_url(src_match.group(1), base_url)
+            if not cleaned:
+                continue
+            size = re.search(r"(?:width|height)=[\"']?(\d+)", tag, re.I)
+            if size and int(size.group(1)) < 300:
+                continue
+            alt_match = re.search(r"alt=[\"']([^\"']*)[\"']", tag, re.I)
+            alt_text = html.unescape(alt_match.group(1)) if alt_match else ""
+            return cleaned, alt_text or image_caption(text, cleaned, base_url)
+    return "", ""
+
+
+def used_images_today(exclude_topic):
+    """The other desks' pictures from today, so two desks rarely share one."""
+    used = set()
+    try:
+        paths = list(CACHE_DIR.glob("*.json"))
+    except Exception:  # noqa: BLE001
+        return used
+    for path in paths:
+        if path.stem == exclude_topic:
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            continue
+        url = ((data or {}).get("image") or {}).get("url")
+        if url:
+            used.add(url)
+    return used
+
+
+def pick_piece_image(piece, sources, used=None):
+    """The picture of the source the piece really speaks about."""
+    used = used or set()
+    want = image_keywords(" ".join([piece.get("headline", ""), piece.get("dek", "")] +
+                                  list((piece.get("body") or [])[:2])))
+    best, best_score = None, 0
+    for page in sources or []:
+        image = page.get("image") or {}
+        url = image.get("url")
+        if not url or url in used:
+            continue
+        have = image_keywords("%s %s" % (page.get("title", ""),
+                                        (page.get("text") or "")[:4000]))
+        score = len(want & have) + (2 if page_image_ok(page) else 0)
+        if score > best_score:
+            best, best_score = image, score
+    if best:
+        return best
+    return next((page.get("image") for page in sources or []
+                 if page.get("image") and page["image"].get("url") not in used), None)
+
+
+# --------------------------------------------------------------------------
 # stage 1 — wires
 # --------------------------------------------------------------------------
 
@@ -602,6 +802,7 @@ def parse_rss(raw, limit):
             "published": published,
             "published_at": published_at,
             "stamp": stamp.timestamp() if stamp else 0,
+            "image": rss_image(node, link),
         })
         if len(items) >= limit:
             break
@@ -830,6 +1031,11 @@ def read_article(item):
     body, count = trim_prose(body, SOURCE_WORDS)
     if count < 120:
         return None
+    page_img, page_alt = page_image(html, url)
+    lead_image = image_dict(page_img or item.get("image") or "", item.get("source", ""),
+                            page_alt)
+    if lead_image:
+        lead_image["from_page"] = bool(page_img)
     return {
         "title": item["title"],
         "source": item["source"],
@@ -838,6 +1044,8 @@ def read_article(item):
         "published_at": item.get("published_at", ""),
         "text": body,
         "words": count,
+        "image": lead_image,
+        "image_alt": page_alt,
     }
 
 
@@ -996,6 +1204,7 @@ def build_context(topic_key):
             "title": item["title"], "source": item["source"], "url": item["url"],
             "published": item["published"], "text": item["summary"],
             "words": words(item["summary"]), "summary_only": True,
+            "image": image_dict(item.get("image") or "", item["source"], ""),
         } for item in summaries]
         total = sum(page["words"] for page in sources)
 
@@ -1925,6 +2134,8 @@ def write_edition(topic_key):
                     "published": page.get("published", ""),
                     "words": page["words"],
                 } for page in context["sources"]],
+                "image": pick_piece_image(piece, context["sources"],
+                                          used_images_today(topic_key)),
                 "source_words": context["words"],
                 "markets": bool(context["markets"]),
             })
@@ -2098,6 +2309,44 @@ def write_cache(topic_key, piece):
         pass
 
 
+def ensure_piece_image(topic_key, piece):
+    """Give an edition written before images existed its source's lead picture."""
+    if not isinstance(piece, dict) or piece.get("image"):
+        return piece
+    sources = [page for page in (piece.get("sources") or [])
+               if str(page.get("url") or "").startswith("http")][:4]
+    if not sources:
+        return piece
+
+    def fetch(page):
+        try:
+            raw = http_get(page["url"], timeout=8, accept="text/html,application/xhtml+xml")
+            return page_image(decode(raw), page["url"])
+        except Exception:  # noqa: BLE001
+            return "", ""
+
+    with ThreadPoolExecutor(max_workers=len(sources)) as pool:
+        found = list(pool.map(fetch, sources))
+    want = image_keywords(" ".join([piece.get("headline", ""), piece.get("dek", "")] +
+                                  list((piece.get("body") or [])[:2])))
+    best, best_score = None, 0
+    for page, (url, alt) in zip(sources, found):
+        if not url:
+            continue
+        score = len(want & image_keywords(page.get("title", ""))) + 2
+        if score > best_score:
+            candidate = image_dict(url, page.get("source", ""), alt)
+            candidate["from_page"] = True
+            best, best_score = candidate, score
+    if not best:
+        return piece
+    piece = dict(piece)
+    piece["image"] = best
+    piece.pop("cached", None)
+    write_cache(topic_key, piece)
+    return piece
+
+
 def prune_cache(days=7):
     try:
         cutoff = time.time() - days * 86400
@@ -2133,6 +2382,8 @@ def read_payload(topic_key):
     if topic_key not in TOPICS:
         return {"error": "Unknown desk.", "code": "bad-request"}, 400
     piece = read_cache(topic_key)
+    if piece:
+        piece = ensure_piece_image(topic_key, piece)
     return {"topic": topic_key, "date": utc_day(), "piece": piece}, 200
 
 
@@ -2150,7 +2401,7 @@ def write_payload(topic_key, force=False):
         if not force:
             ready = read_cache(topic_key)
             if ready:
-                return ready, 200
+                return ensure_piece_image(topic_key, ready), 200
 
         started = time.time()
         try:

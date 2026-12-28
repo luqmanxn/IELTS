@@ -146,14 +146,49 @@
       ? '<div class="mz-src"><h4>Read for this piece</h4><ul>' + sources + "</ul></div>"
       : "";
 
+    const note = piece.note ? '<p class="mz-note">' + esc(piece.note) + "</p>" : "";
+
+    /* The real lead picture of the main source, under the standfirst. It is
+       never a generated image: each edition shows its own source's picture,
+       with the source named below it. */
+    const altText = piece.image && (piece.image.alt || "").trim()
+      ? piece.image.alt.trim()
+      : "Lead image" + (piece.image && piece.image.source
+          ? " from " + piece.image.source : "");
+    const credit = piece.image && piece.image.source
+      ? "Photo: " + piece.image.source
+      : "";
+    const imageUrl = piece.image && safeUrl(piece.image.url);
+    const image = imageUrl
+      ? '<figure class="mz-art">' +
+          '<img src="' + imageUrl + '" alt="' + esc(altText) +
+          '" loading="lazy" referrerpolicy="no-referrer"' +
+          ' onerror="this.closest(\'figure\').remove()">' +
+          (credit ? '<figcaption><span class="mz-art-src">' +
+            esc(credit) + "</span></figcaption>" : "") +
+          "</figure>"
+      : "";
+
+    /* Word count, caching, model and key stay in the markup for checks, never
+       on the page. */
+    const data = '<div class="mz-data" hidden' +
+      ' data-words="' + Number(piece.words || 0) + '"' +
+      ' data-cached="' + (piece.cached ? "1" : "0") + '"' +
+      (piece.model ? ' data-model="' + esc(piece.model) + '"' : "") +
+      (piece.key ? ' data-key="' + esc(piece.key) + '"' : "") +
+      (piece.source_words ? ' data-source-words="' + Number(piece.source_words) + '"' : "") +
+      "></div>";
+
     const desk = byId[piece.topic];
-    return '<p class="mz-kicker">' + esc(desk ? desk.name : "") +
+    return '<article class="mz-article" lang="en">' +
+      '<p class="mz-kicker">' + esc(desk ? desk.name : "") +
       (desk ? " · " + esc(desk.kind) : "") +
       " · " + dayLabel() + "</p>" +
       '<h3 class="mz-head">' + esc(piece.headline) + "</h3>" +
       (piece.dek ? '<p class="mz-dek">' + esc(piece.dek) + "</p>" : "") +
+      image +
       '<div class="mz-text">' + body + "</div>" +
-      head;
+      note + head + data + "</article>";
   }
 
   /* ---------- drawing ---------- */

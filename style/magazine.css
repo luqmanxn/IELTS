@@ -276,6 +276,167 @@ body.light .mz-status.is-error {
   background: #ff453a;
 }
 
+/* ---------- the piece: one column, like a printed page ---------- */
+
+.mz-article {
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+
+body .detail .mz-article .mz-kicker {
+  margin: 24px 0 0;
+  font-family: "Plus Jakarta Sans", "Helvetica Neue", Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+
+body .detail .mz-article .mz-head {
+  max-width: 24ch;
+  margin: 12px 0 0;
+  font-family: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  font-size: clamp(3rem, 7.2vw, 4.5rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 1px;
+  color: var(--text);
+  text-wrap: balance;
+}
+
+body .detail .mz-article .mz-dek {
+  max-width: 54ch;
+  margin: 14px 0 0;
+  font-family: "Plus Jakarta Sans", "Helvetica Neue", Arial, sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+body .detail .mz-article .mz-text {
+  margin-top: 26px;
+}
+
+body .detail .mz-article .mz-para {
+  margin: 0 0 22px;
+  font-family: "Plus Jakarta Sans", "Helvetica Neue", Arial, sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--text);
+  text-align: left;
+  text-justify: inter-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+
+body .detail .mz-article .mz-pull {
+  margin: 30px 0;
+  padding-left: 20px;
+  border-left: 2px solid var(--blue);
+  font-family: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 1px;
+  color: var(--text);
+  text-align: left;
+  hyphens: none;
+}
+
+/* Lead image: the source article's own picture, between the standfirst and
+   the body. Same shape as the Deutsch Magazin's .mz-art. */
+body .detail .mz-article .mz-art {
+  margin: 26px 0 0;
+  padding: 0;
+}
+
+body .detail .mz-article .mz-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 460px;
+  object-fit: cover;
+  filter: saturate(1.12) contrast(1.04) brightness(1.03);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--fill);
+}
+
+body .detail .mz-article .mz-art figcaption {
+  margin-top: 8px;
+  font-family: "Plus Jakarta Sans", "Helvetica Neue", Arial, sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+body .detail .mz-article .mz-art-src {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* ---------- wires: small and quiet ---------- */
+
+body .detail .mz-article .mz-src {
+  margin-top: 36px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-family: "Plus Jakarta Sans", "Helvetica Neue", Arial, sans-serif;
+}
+
+body .detail .mz-article .mz-src h4 {
+  margin: 0 0 8px;
+  font-family: "Plus Jakarta Sans", "Helvetica Neue", Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+body .detail .mz-article .mz-src li {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+body .detail .mz-article .mz-src li,
+body .detail .mz-article .mz-meta {
+  font-family: "Plus Jakarta Sans", "Helvetica Neue", Arial, sans-serif;
+}
+
+body .detail .mz-article .mz-meta {
+  font-size: 12px;
+}
+
+/* Word count, cache flag, model and key stay in the markup for checks. */
+.mz-data {
+  display: none !important;
+}
+
+.mz-note {
+  margin: 20px 0 0;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-2);
+  border-left: 2px solid var(--line);
+  background: var(--fill);
+  border-radius: 0 6px 6px 0;
+}
+
 @media (max-width: 640px) {
   .mz-bar {
     padding: 12px;
@@ -283,5 +444,37 @@ body.light .mz-status.is-error {
 
   .mz-tools {
     width: 100%;
+  }
+
+  body .detail .mz-article .mz-head {
+    max-width: none;
+    font-size: 3rem;
+    line-height: 1;
+    margin-bottom: 0;
+  }
+
+  body .detail .mz-article .mz-dek {
+    max-width: none;
+  }
+
+  body .detail .mz-article .mz-text {
+    margin-top: 22px;
+  }
+
+  body .detail .mz-article .mz-para {
+    margin-bottom: 20px;
+  }
+
+  body .detail .mz-article .mz-pull {
+    margin: 26px 0;
+    padding-left: 16px;
+  }
+
+  body .detail .mz-article .mz-art {
+    margin-top: 20px;
+  }
+
+  body .detail .mz-article .mz-art img {
+    max-height: 300px;
   }
 }
