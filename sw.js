@@ -1,12 +1,12 @@
 /* Einungen service worker: makes the site installable as a Windows app
    (PWA) and keeps it working offline. Network first, so content is
    never stale; cache is only a fallback. */
-const CACHE = "einungen-v1";
+const CACHE = "einungen-v2";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE).then((cache) =>
-      cache.addAll(["/", "/speaking/", "/manifest.webmanifest", "/assets/icon-192.png", "/assets/icon-512.png"])
+      cache.addAll(["/", "/speaking/", "/manifest.webmanifest", "/assets/icon-512.png"])
     ).then(() => self.skipWaiting())
   );
 });
