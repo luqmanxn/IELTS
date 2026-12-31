@@ -105,6 +105,106 @@
         ]
       }
     ]
+  },
+  {
+    "title": "Interview 2",
+    "parts": [
+      {
+        "name": "Part 1",
+        "qa": [
+          [
+            "Where are you from?",
+            "I'm originally from Berlin, but at the moment I live in Saxony for my university studies. Berlin is my hometown, so I still go back there when I can, especially at weekends or during holidays. Living away from home is not always easy, but it has taught me to be more independent."
+          ],
+          [
+            "Do you work, or are you a student?",
+            "I'm a student in Saxony, and I study cybersecurity at a Fachhochschule. Most of my time is spent on lectures, assignments and quizzes, so student life keeps me quite busy. I also try to build practical security skills outside class, because theory alone is not enough in this field."
+          ],
+          [
+            "Why did you choose to study cybersecurity?",
+            "I chose cybersecurity because digital systems are now part of almost every area of daily life, and they need protection. Privacy is becoming more important as more personal information moves online. In the future, I would like to work on protection systems for both existing technology and new technology that is still being developed."
+          ],
+          [
+            "What do you like most about Berlin?",
+            "What I like most about Berlin is that it is a very international city. When you go out, you meet people from many different countries, with different cultures and personalities. It feels like a hub for international students and businesses. I also love its nature, because many parts feel green, calm and cosy."
+          ],
+          [
+            "What time do you usually get up in the morning?",
+            "I usually start my day with the most important thing, which is Fajr prayer. After that, I work on university assignments or quizzes if I have any. If there is nothing urgent, I study security and privacy to build my own skills. Sometimes I then go for a walk in a garden."
+          ],
+          [
+            "Has your daily routine changed much in recent years?",
+            "Yes, my routine has changed a lot in recent years. Before, I had much more free time, and I used to spend it watching movies and series. Now university life is quite stressful, and I have very little time left after studying. If I get a short break, I usually choose sleep instead of entertainment."
+          ],
+          [
+            "What do you usually do at weekends?",
+            "It depends on the coming week. If I have nothing urgent to do, I go to my hometown, Berlin, meet my family and friends, and make a plan to go hiking together. But if I have assignments or exams coming up, I stay in the hostel and study hard for the next week."
+          ],
+          [
+            "How much time do you spend using a computer each day?",
+            "Honestly, I spend most of my time using technology, especially my laptop. I have organised almost everything on it, from learning material and books to notes and entertainment. In the past, I used my phone more, but it was too addictive because I kept opening Reels or TikTok, so I switched mainly to my laptop."
+          ],
+          [
+            "Do you prefer learning online or in a classroom?",
+            "It depends, but as a cybersecurity student, I often enjoy studying alone, so online learning suits me well. It is easier now because I can use visual explanations and AI tools, and search directly when I have a question. Classroom study can sometimes feel slow or boring, depending on the subject and the teacher."
+          ],
+          [
+            "Is there any new technology you would like to learn to use in the future?",
+            "Yes. We are adopting AI in almost every area, including banking and education, so I would like to learn more about AI security in the future. AI systems can be attacked or manipulated and used for harmful purposes. I want to understand how to protect them before those risks become bigger."
+          ],
+          [
+            "What would you like to do after you finish your studies?",
+            "After I finish my studies, I would first like to work in a company. That would help me build a professional network and learn from people who have more experience in the market. Later, I may think about starting my own company, because a start-up needs strong skills, good technology and the right connections."
+          ]
+        ]
+      },
+      {
+        "name": "Part 2",
+        "qa": [
+          [
+            "Describe a piece of technology that you find useful.",
+            "One piece of technology I find very useful is a tool called Freebuff. It was the first coding agent I ever used, and the most interesting thing about it is that it is free. I first heard about it one day when I was discussing AI tools and coding with one of my classmates. He told me that with Freebuff, you can create websites and applications and design many things locally on your own computer.</p><p>After that conversation, we decided to set up an account on my system and try some ideas together. Since then, I have used it almost every day. I use it for university projects, for personal projects and sometimes just for fun. For example, I have worked on a cybersecurity project to encrypt and decrypt files, another project for learning German, and another one to practise for IELTS. It helps me turn an idea into something real much faster than I could on my own.</p><p>I find it useful for two main reasons. First, it is easy to use, even for someone who is still learning. Second, it is free, which matters a lot for a student. Of course, I still need to understand what I am building, because a tool cannot replace learning. But as a way to experiment, build projects and improve my skills, Freebuff has become one of the most useful pieces of technology in my daily life."
+          ],
+          [
+            "Would you recommend this tool to your friends?",
+            "Yes, I would definitely recommend it to my friends. It can help them with their studies, their assignments and developing new project ideas. Because it is free and easy to use, it is a good starting point for students who want to build something but do not know where to begin."
+          ],
+          [
+            "Do you think you will continue using it in the future?",
+            "Yes, I think I will continue using it for now, especially for my projects. At the same time, I hope better systems and applications will appear in the future. If a stronger tool comes along, I would be happy to try it, because technology in this area is developing very quickly."
+          ]
+        ]
+      },
+      {
+        "name": "Part 3",
+        "qa": [
+          [
+            "How has technology changed the way people study and work?",
+            "Technology has changed both study and work in a big way. For work, it is now much easier to create documents, share them with other people and communicate quickly. Many people can work from home, and some can even work for a company in another country. For students, this is also a very good time, because AI and other digital systems help them learn visually instead of only reading documents. Companies benefit too, because they can advertise their products to a much wider audience."
+          ],
+          [
+            "What are the advantages and disadvantages of using artificial intelligence in education?",
+            "AI has been very helpful for students. They do not only use it to get answers; they can also use it to visualise a topic and dig deeper into anything they want to learn. In that sense, it may be one of the best learning tools of this century. However, there are disadvantages. Many people no longer write emails or documents themselves, and they give important decisions to AI. This can weaken critical thinking and writing skills, so AI should support learning, not do everything."
+          ],
+          [
+            "Do you think people have become too dependent on technology?",
+            "Yes, I think people have become too dependent on technology, and I can give my own example. Since I started using AI agents, I often give them a file and specific instructions instead of creating the document myself. I add screenshots or evidence, but I do not write everything from the beginning. The same happens with emails and long messages: I ask AI to find and correct my errors. This saves time, but I can feel that it is weakening my own writing ability."
+          ],
+          [
+            "What risks does new technology create for people's privacy and security?",
+            "There are serious privacy and security risks. When people use AI, their conversations and data may be used to train or improve the system. For example, if I chat with an AI and give it access to my system, it may know my files, the topics I discuss and even the way I speak. This does not always mean illegal or unauthorised access, but the company still has access to a large amount of personal information, and that is a real privacy problem."
+          ],
+          [
+            "Who should be responsible for protecting people online: governments, companies, or individuals themselves?",
+            "In my opinion, all three are responsible, because they are interconnected. Individuals sometimes have a choice about what to share; for example, they can make a social-media profile private or control whether an AI system remembers previous chats and documents. But companies also collect or train on data without asking clearly, and governments are not creating strong enough policies to control AI development. AI could help cure diseases, but it could also be used to create viruses and cyber attacks, so everyone has a role in protection."
+          ],
+          [
+            "How do you think artificial intelligence will change jobs in the future?",
+            "There is a lot of fear in the job market, and many people worry that AI will steal their jobs. In some areas, companies have already replaced humans with robots or AI systems for repetitive tasks. However, AI also creates disruption that needs human beings to manage it. If AI agents attack banks or education systems, those organisations will need people who can protect them. Usually, unethical people use AI to attack others, and I believe AI will create more jobs than it destroys."
+          ]
+        ]
+      }
+    ]
   }
 ];
 
