@@ -15,47 +15,47 @@
         "qa": [
           [
             "Where are you from, and where do you live now?",
-            "I'm originally from Berlin, but I'm living in Section E, Anhalt at the moment. It's beautiful, with mountains all around it, and the people are really friendly."
+            "I'm originally from Berlin, but I'm living in Section E, Anhalt at the moment. It's beautiful, with mountains all around it, and the people are really friendly. So Berlin is where I'm from, but Anhalt is where I live now as a student."
           ],
           [
             "Do you work, or are you a student? What do you study?",
-            "I'm a student here, studying cybersecurity at a Fachhochschule."
+            "I'm a student, studying cybersecurity at a Fachhochschule. So studying is my main occupation at the moment, not a job. Cybersecurity is the subject I've chosen for my degree, and that is what I spend my time studying."
           ],
           [
             "Why did you choose to study cybersecurity?",
-            "I chose cybersecurity because I want to understand how digital systems work and how they can be protected."
+            "I chose cybersecurity because I want to understand how digital systems work and how they can be protected. We use these systems every day, so protecting them really matters. That is why the subject interests me."
           ],
           [
             "What do you find most challenging as a cybersecurity student?",
-            "The hardest part is that at university we mainly learn theory, but the job market needs practical skills and problem-solving. I don't get time in the hostel or in my free time to learn practical skills, so I sometimes worry about what I'll do in the market."
+            "The hardest part is that at university we mainly learn theory. But the job market needs practical skills and problem-solving, not just theory. I don't get time in the hostel or in my free time to learn practical skills, so I sometimes worry about what I'll do in the market."
           ],
           [
             "What would you like to do after you finish your studies?",
-            "After I finish my studies, I'd like to work in cybersecurity in a practical role."
+            "After I finish my studies, I'd like to work in cybersecurity in a practical role. I want to use what I've learned in real work, not just keep it as theory. That is the direction I see for myself after my degree."
           ],
           [
             "How do you usually start your day?",
-            "I usually start my day with the most important thing, Fajr prayer, at around 5 a.m."
+            "I usually start my day with the most important thing, Fajr prayer, at around five in the morning. That is how my day begins, before anything else. Starting with prayer is important to me, so it always comes first."
           ],
           [
             "What do you do in your free time?",
-            "Most of the time, I spend my free time watching movies and series. We also go hiking and visit new places. The journey becomes beautiful whenever we're together, wherever we go."
+            "Most of the time, I spend my free time watching movies and series. We also go hiking and visit new places together. For me, the journey becomes beautiful whenever we're together, wherever we go. So my free time is a mix of watching things and going out with friends."
           ],
           [
             "How often do you spend time with your friends?",
-            "I spend time with my friends whenever we go hiking or visit new places together."
+            "I spend time with my friends whenever we go hiking or visit new places together. Those trips are when we really get time with each other. Being together is what makes those days special for me."
           ],
           [
             "Do you prefer watching movies at home or at the cinema?",
-            "I prefer watching movies at home. Most of the time, I watch movies and series in my free time."
+            "I prefer watching movies at home. Most of the time, I watch movies and series in my free time, and home is where I usually do that. So for normal movie watching, home is my choice."
           ],
           [
             "Do you prefer studying alone or with other people?",
-            "I prefer studying alone."
+            "I prefer studying alone. When I study on my own, I can go at my own speed and focus on the topic properly. That is simply the way learning works best for me, so I usually choose to study by myself."
           ],
           [
             "How does technology help you with your studies?",
-            "Technology helps me with my studies, especially when I'm learning practical skills."
+            "Technology helps me with my studies, especially when I'm learning practical skills. It makes it easier to understand how something works before I try it myself. So for a technical subject like mine, it is a real help."
           ]
         ]
       },
@@ -64,15 +64,15 @@
         "qa": [
           [
             "Describe a place you like visiting in nature.",
-            "There is a place called Mangara, in Swat. It is at the top of the mountains and surrounded by mountains. The scenery is not the only thing that makes me love this place; the company is also important. Whenever I visit this place with my friends, it's like the healing part of my month.</p><p>I usually visit after one month or two months. We hike for one day to reach this place. We prepare a place to sleep and spend one night there. We also prepare a specific place for a barbecue and cook other dishes there.</p><p>The best part is that it brings us together, all of us friends. That is the main objective of our visit. It brings our old friends close together and gives meaning to our friendship."
+            "There is a place called Mangara, in Swat. It is at the top of the mountains and surrounded by mountains. The scenery is not the only thing that makes me love this place; the company is also important. Whenever I visit this place with my friends, it's like the healing part of my month. That is because the place and the people come together there, and that combination is what makes it special for me.</p><p>I usually visit after one month or two months. We hike for one day to reach this place, so getting there is part of the trip itself. When we arrive, we prepare a place to sleep and spend one night there. We also prepare a specific place for a barbecue and cook other dishes there. So the visit is not just about reaching the place; it is also about the night we spend there together.</p><p>The best part is that it brings us together, all of us friends. That is the main objective of our visit. It brings our old friends close together and gives meaning to our friendship. For me, that is why Mangara is more than just a beautiful place in nature. It is a place where our friendship becomes stronger, and that is the real value of the trip for me personally."
           ],
           [
             "Would you like to visit Mangara again in the future?",
-            "Yes. I usually visit every month or two, and whenever I go there with my friends, it's like the healing part of my month."
+            "Yes, I would. I usually visit every month or two, and whenever I go there with my friends, it's like the healing part of my month. So going back again is something I always want to do."
           ],
           [
             "Do your friends enjoy these trips as much as you do?",
-            "The best part is that the trips bring all of us together, especially old friends."
+            "Yes, I think they do. The best part of the trips is that they bring all of us together, especially old friends. That time together is what makes the trips special for all of us."
           ]
         ]
       },
@@ -81,15 +81,15 @@
         "qa": [
           [
             "Why do some people feel lonely even when they are surrounded by people?",
-            "A person can be stuck in a nine-to-five pattern, working only for a specific goal. When the same daily routine repeats again and again, that can feel like loneliness."
+            "I think one reason is that a person can be stuck in a nine-to-five pattern, working only for a specific goal. When the same daily routine repeats again and again, life can start to feel empty. A person may be around people all day, but that is not the same as really connecting with them. For example, someone can spend the whole day at work and still go home feeling alone. So loneliness is not really about how many people are near you. It is about whether you feel close to anyone."
           ],
           [
             "How can loneliness affect people's relationships?",
-            "When people are lonely, they can get attached very easily to anyone who gives them a little attention. They may not know the person really deeply, but they still get attached because they are lonely. Most of the time, they are really depressed."
+            "When people are lonely, they can get attached very easily to anyone who gives them a little attention. They may not know the person really deeply, but they still get attached because they are lonely. Most of the time, they are really depressed, and that makes relationships even harder. For example, a lonely person may depend too much on one friend or partner. In the end, that kind of attachment can damage the relationship instead of making it stronger."
           ],
           [
             "Should governments do more to help people feel connected?",
-            "Yes, I agree that the government should try to connect people. It would increase happiness in society, and that happiness would also make society more productive. A happy person in a company will produce better results, while a lonely person will not."
+            "Yes, I agree that the government should try to connect people. If people feel connected, it would increase happiness in society. And that happiness would also make society more productive. For example, a happy person in a company will produce better results. A lonely person, on the other hand, will find that much harder. So helping people connect is good for people themselves and for society as a whole, not just for one single person."
           ],
           [
             "Can green spaces improve people's mental health?",
@@ -97,11 +97,11 @@
           ],
           [
             "What can people do to maintain a healthy lifestyle?",
-            "They should start their day early, with the most important things they care about. They should have a specific time for exercise, and social connections or activities that are not just about their work. Their entertainment should also be healthy, without harmful things like alcohol or drugs."
+            "They should start their day early, with the most important things they care about. They should have a specific time for exercise, because the body needs regular movement. They also need social connections or activities that are not just about their work. Their entertainment should be healthy too, without harmful things like alcohol or drugs. For example, spending time with friends or being active outdoors is a better way to relax. In this way, people look after both their body and their mind."
           ],
           [
             "Do all cities have enough natural spaces?",
-            "It depends on the city. Most cities don't have natural spaces."
+            "It depends on the city, but most cities don't have enough natural spaces. In many cities, buildings and roads take most of the space. That means people have fewer places to walk, relax or meet each other outside. For example, if there is no park nearby, people may spend almost all their time indoors. Over time, that can affect both their health and their social life. So cities should protect the green spaces they have and create more where they can."
           ]
         ]
       }
@@ -115,11 +115,11 @@
         "qa": [
           [
             "Where are you from?",
-            "I'm from Berlin, but I currently live in Saxony for my university studies."
+            "I'm from Berlin, but I currently live in Saxony for my university studies. So Berlin is my home city, and Saxony is where I live as a student. That is the situation at the moment."
           ],
           [
             "Do you work, or are you a student?",
-            "I'm a student in Saxony, studying cybersecurity at a Fachhochschule."
+            "I'm a student in Saxony, studying cybersecurity at a Fachhochschule. So studying is what I do at the moment, not a job. Cybersecurity is the subject of my degree, and that is what I spend my time studying."
           ],
           [
             "Why did you choose to study cybersecurity?",
@@ -131,11 +131,11 @@
           ],
           [
             "What time do you usually get up in the morning?",
-            "I usually get up at around 5 a.m. for Fajr prayer."
+            "I usually get up at around five in the morning for Fajr prayer. That is the first and most important part of my morning. After that, my day properly begins, and I move on to the rest of my routine."
           ],
           [
             "Has your daily routine changed much in recent years?",
-            "Yes, my routine has changed a lot in recent years. Before, I had much more free time, and I used to spend it watching movies and series. Now university life is quite stressful, and I have very little time left after studying. If I get a short break now, I'd usually rather sleep than watch something."
+            "Yes, my routine has changed a lot in recent years. Before, I had much more free time, and I used to spend it watching movies and series. Now university life is stressful, and I have very little time left after studying. If I get a short break now, I'd usually rather sleep than watch something."
           ],
           [
             "What do you usually do at weekends?",
@@ -143,7 +143,7 @@
           ],
           [
             "How much time do you spend using a computer each day?",
-            "Honestly, I spend most of my time using technology, especially my laptop. I have categorised everything on it, from learning to entertainment, and my books and notes are also organised on it."
+            "Honestly, I spend most of my time using technology, especially my laptop. I have categorised everything on it, from learning to entertainment. My books and notes are also organised on it, so it is the main device I use every day."
           ],
           [
             "Do you prefer learning online or in a classroom?",
@@ -164,15 +164,15 @@
         "qa": [
           [
             "Describe a piece of technology that you find useful.",
-            "I would like to talk about a tool called Freebuff. It is the first coding agent I ever used, and the most interesting part is that it is free. One day, I was discussing AI tools and coding with one of my classmates, and he mentioned Freebuff Code, where you can create websites and applications and design many things locally on your computer.</p><p>Then we decided to set up an account on my system and created some ideas to work on. After that, I started using it daily, for my university projects, for fun, and for many other projects. For example, I have a cybersecurity project to encrypt and decrypt my files, another project for learning German, and another project to practise for IELTS. So I use it for different kinds of projects, not just for one thing.</p><p>That is why I find it very useful. The first thing is that it is easy to use, and the second thing is that it is free. Because it is easy and free, I can use it every day for my projects, and that is the main reason I like it."
+            "I would like to talk about a tool called Freebuff. It is the first coding agent I ever used, and the most interesting part is that it is free. One day, I was discussing AI tools and coding with one of my classmates. He mentioned Freebuff Code, where you can create websites and applications and design many things locally on your computer. That conversation is how I first found out about it.</p><p>Then we decided to set up an account on my system and created some ideas to work on. After that, I started using it daily. I use it for my university projects, for fun, and for many other projects. For example, I have a cybersecurity project to encrypt and decrypt my files. I also have another project for learning German, and another project to practise for IELTS. So I use it for different kinds of projects, not just for one thing.</p><p>That is why I find it very useful. The first thing is that it is easy to use. The second thing is that it is free. Because it is easy and free, I can use it every day for my projects. That is the main reason I like it, and it has become part of my daily work and my daily life as a student here now."
           ],
           [
             "Would you recommend this tool to your friends?",
-            "Yes, I would recommend it to my friends, of course. It will help them in their studies, doing assignments or developing new project ideas."
+            "Yes, I would recommend it to my friends, of course. It will help them in their studies, doing assignments or developing new project ideas. Because it is easy to use, they can start using it without much difficulty."
           ],
           [
             "Do you think you will continue using it in the future?",
-            "Yes, maybe I would like to continue working with this project. I hope there will be better systems or applications coming up."
+            "Yes, maybe I would like to continue working with this project. I hope there will be better systems or applications coming up in the future. If better tools appear, that would only make this kind of work easier."
           ]
         ]
       },
@@ -181,7 +181,7 @@
         "qa": [
           [
             "How has technology changed the way people study and work?",
-            "Technology has really changed the way people communicate and work. It is now really easy to create documents, share them with others and communicate. Nowadays it is really easy to work from home, or you can also work from another country. For students, AI and other digital systems make it really easy to learn things visually, not just by reading documents, but by visualising the specific topic they are learning."
+            "Technology has really changed the way people communicate and work. It is now really easy to create documents, share them with others and communicate. Nowadays it is really easy to work from home, or you can also work from another country. That means work is no longer tied to one place. For students, AI and other digital systems make it really easy to learn things visually. They do not just read documents; they can visualise the specific topic they are learning. So both studying and working have become much more flexible."
           ],
           [
             "What are the advantages and disadvantages of using artificial intelligence in education?",
@@ -193,11 +193,11 @@
           ],
           [
             "What risks does new technology create for people's privacy and security?",
-            "There are some serious risks for privacy and security. When people use AI, their chats and data may be used to train the system or make it better. For example, if I chat with an AI and give it access to my computer, it may know my files, what I talk about and even how I speak. That doesn't always mean the access is illegal, but the company still has a lot of personal information about me, and that's a real privacy problem."
+            "There are some serious risks for privacy and security. When people use AI, their chats and data may be used to train the system or make it better. For example, if I chat with an AI and give it access to my computer, it may know my files. It may also know what I talk about and even how I speak. That doesn't always mean the access is illegal. But the company still has a lot of personal information about me, and that's a real privacy problem."
           ],
           [
             "Who should be responsible for protecting people online: governments, companies, or individuals themselves?",
-            "I think all three are responsible, because they're all connected. People sometimes have a choice about what they share; for example, they can make a social media profile private or decide whether an AI remembers old chats and documents. But companies also collect data or train on it without asking clearly, and governments aren't doing enough to control how AI develops. AI could help cure diseases, but it could also be used to create viruses and carry out cyber attacks, so everyone has a part to play."
+            "I think all three are responsible, because they're all connected. People sometimes have a choice about what they share. For example, they can make a social media profile private or decide whether an AI remembers old chats and documents. But companies also collect data or train on it without asking clearly. And governments aren't doing enough to control how AI develops. AI could help cure diseases, but it could also be used to create viruses and carry out cyber attacks, so everyone has a part to play."
           ],
           [
             "How do you think artificial intelligence will change jobs in the future?",
