@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Speaking — IELTS interviews checked sentence by sentence for natural spoken English.">
   <title>Speaking · Einungen</title>
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#000000">
+  <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" href="../assets/favicon.svg?v=2" type="image/svg+xml">
   <link rel="shortcut icon" href="../assets/favicon.svg?v=2" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png?v=2">
@@ -93,5 +94,6 @@
     toggle.textContent = document.body.classList.contains('light') ? '☀' : '☾';
   });
 </script>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("../sw.js")})}</script>
 </body>
 </html>

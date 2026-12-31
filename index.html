@@ -9,7 +9,8 @@
        Leave it empty when server.py serves the page itself. -->
   <meta name="magazine-api" content="https://einungen.vercel.app">
   <title>Einungen</title>
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#000000">
+  <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-title" content="Einungen">
   <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
   <link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png?v=2">
@@ -75,5 +76,6 @@
   <script src="logic/writing-review.js?v=1"></script>
 <script src="logic/speaking.js?v=26"></script>
 <script src="logic/app.js?v=21"></script>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js")})}</script>
 </body>
 </html>
