@@ -26,7 +26,7 @@
           ],
           [
             "What do you find most challenging as a cybersecurity student?",
-            "The biggest challenge for me is that we mostly learn theory at university. Theory is important, of course, but jobs need practical skills and problem-solving, not just knowledge from books. I do worry about that sometimes, because I don't get much free time to practise those skills. If I finish my degree with only theory, finding work will be hard, so I want to practise more on my own."
+            "The hardest part for me is that we mostly learn theory at university, while cybersecurity also needs practical skills and problem-solving. I don't get much free time to practise those skills on my own, so I sometimes worry that my practical side is weaker than my theory."
           ],
           [
             "What would you like to do after you finish your studies?",
@@ -38,11 +38,11 @@
           ],
           [
             "What do you do in your free time?",
-            "Most of the time, I watch movies and series, especially when I want to relax. But I also enjoy going hiking and visiting new places with my friends. For me, being with my friends is what makes a trip special, wherever we go. The company matters just as much as the place."
+            "In my free time, I mostly watch movies and series when I want to relax. I also enjoy hiking and visiting new places with my friends. Those trips are a good break from studying, and being outdoors with people I like is probably my favourite way to spend free time."
           ],
           [
             "How often do you spend time with your friends?",
-            "I try to see my friends regularly, because otherwise student life is just studying and the same routine every day. Sometimes we watch movies or series, and sometimes we go hiking or visit new places. For me, what we do matters less than being together and taking a real break."
+            "I try to see my friends quite regularly, although not every day because studying takes most of my time. Whenever I get some free time, I prefer to spend it with them rather than stay alone. It gives me a proper break and stops student life from becoming only study and routine."
           ],
           [
             "Do you prefer watching movies at home or at the cinema?",
@@ -84,11 +84,11 @@
           ],
           [
             "How can loneliness affect people's relationships?",
-            "When people are lonely, they can get attached very easily to anyone who gives them a little attention, even if they don't really know that person well. The problem is that trust takes time, so this kind of attachment can become unhealthy. Lonely people often feel depressed too, and it can be harder for them to move forward with their goals. In the end, everyday life just becomes harder for them."
+            "Loneliness can make people get attached very easily to anyone who gives them a little attention, even if they don't know that person well. The problem is that trust takes time, so this kind of attachment can become unhealthy. It can also make normal relationships harder, because a lonely person may expect too much from other people or feel depressed and pull away from them. So loneliness does not only make people sad; it can also change the way they behave with friends, family and partners."
           ],
           [
             "Should governments do more to help people feel connected?",
-            "Yes, I agree that governments should try to connect people. For example, they can build public spaces, like parks and community areas, where people can meet and spend time together. That would make people happier, and happier people usually work better too. Someone who feels good at work will normally do a better job, while a lonely person will find it much harder to focus and get things done."
+            "Yes, I think governments should do more to help people feel connected. For example, they can build public spaces, like parks and community areas, where people can meet and spend time together. Places like that make it easier for neighbours and lonely people to talk, join activities and feel part of society. Governments cannot make friendships for people, but they can create the places and activities where real connections can start."
           ],
           [
             "Can green spaces improve people's mental health?",
@@ -100,7 +100,7 @@
           ],
           [
             "Do all cities have enough natural spaces?",
-            "It depends on the city, but in my opinion, most cities don't have enough natural spaces. In many places, most of the land is used for buildings and roads, so there is very little room left for parks or trees. This is a problem because people need somewhere to walk, relax and meet other people. If cities are built without thinking about nature, people's health and social life can suffer. Even small parks can make a real difference, so cities should protect the green spaces they have and build new ones where they can."
+            "It depends on the city, but in my opinion, most cities don't have enough natural spaces. In many places, most of the land is used for buildings and roads, so there is very little room left for parks or trees. People need somewhere to walk, relax and meet others, so cities should protect their green spaces and build new ones where they can. Even small parks can make a real difference to daily life in a city."
           ]
         ]
       }
@@ -114,23 +114,23 @@
         "qa": [
           [
             "Where are you from?",
-            "I'm from Berlin originally, but I'm living in Saxony at the moment for university. Berlin is my hometown, so I still go back there when I can, especially at weekends or during holidays. Living away from home isn't always easy, but it's taught me to be more independent."
+            "I'm from Berlin originally, and it's still my hometown. I live in Saxony at the moment for university, but I go back to Berlin when I can, especially at weekends or during holidays. So Berlin is home for me, even though I'm studying somewhere else right now."
           ],
           [
             "Do you work, or are you a student?",
-            "I'm a student in Saxony, and I study cybersecurity at a Fachhochschule. Most of my time goes on lectures, assignments and quizzes, so student life keeps me pretty busy. I also try to build practical security skills outside class, because theory on its own isn't enough in this field."
+            "I'm a student, not working at the moment. I study full-time in Saxony, so most of my time goes on lectures, assignments and quizzes. Student life keeps me pretty busy during the week, and studying is basically my main job right now."
           ],
           [
             "Why did you choose to study cybersecurity?",
-            "I chose cybersecurity because we now use digital systems in almost every part of daily life, so they need to be protected. Privacy is also becoming more important because so much personal information is online now. In the future, I'd like to work on ways to protect people's privacy, both with today's technology and with new technology that's still coming."
+            "I chose cybersecurity because we now use digital systems in almost every part of daily life, so they need to be protected. Privacy is also becoming more important because so much personal information is online now. I'd like to help protect people's privacy as technology keeps changing."
           ],
           [
             "What do you like most about Berlin?",
-            "What I like most about Berlin is that it is a very international city. When you go out, you meet people from many different countries, with different cultures and personalities. You get a lot of international students and businesses there, so the city feels very open. I also love how green it is, because many parts of the city feel calm and cosy."
+            "What I like most about Berlin is that it's a very international city. When you go out, you meet people from many different countries, with different cultures and personalities, so it feels very open. I also love how green it is, because many parts of the city feel calm and cosy."
           ],
           [
             "What time do you usually get up in the morning?",
-            "I usually get up for Fajr prayer, because that's the most important part of my morning. After that, I work on any university assignments or quizzes I have. If there's nothing urgent, I study security and privacy to improve my own skills. Sometimes I go for a walk afterwards to clear my head."
+            "I usually get up at around 5 a.m. for Fajr prayer, because that's the most important part of my morning. After that, I start my university work if I have assignments or quizzes. If there's nothing urgent, I study for a while and sometimes go for a walk to clear my head."
           ],
           [
             "Has your daily routine changed much in recent years?",
@@ -142,15 +142,15 @@
           ],
           [
             "How much time do you spend using a computer each day?",
-            "Honestly, I spend most of my time using technology, especially my laptop. Almost everything is on it—my study material, books, notes and entertainment. I used to use my phone more, but it was too addictive because I kept opening Reels or TikTok, so now I mainly use my laptop."
+            "Honestly, I spend most of the day on my laptop. I use it for studying, reading my notes and books, and also for entertainment. Almost everything I need is on it, so I probably spend more time on my computer than on any other device."
           ],
           [
             "Do you prefer learning online or in a classroom?",
-            "It depends, but as a cybersecurity student, I often enjoy studying alone, so online learning suits me well. It's easier for me because I can watch visual explanations, use AI tools, and look things up straight away when I have a question. In a classroom, lessons can sometimes feel slow or boring, depending on the subject and the teacher."
+            "I prefer learning online, because as a cybersecurity student I often enjoy studying alone. It's easier for me to watch visual explanations, use AI tools, and look things up straight away when I have a question. In a classroom, lessons can sometimes feel slow or boring, depending on the subject and the teacher."
           ],
           [
             "Is there any new technology you would like to learn to use in the future?",
-            "Yes. AI is now being used in almost every area, including banking and education, so I'd like to learn more about AI security in the future. AI systems can be attacked or manipulated and used to harm people. I want to understand how to protect them before the risks get even bigger."
+            "Yes, I'd like to learn more about AI, especially the tools used for AI security. AI is now being used in areas like banking and education, but these systems can also be attacked or manipulated. I want to understand how to use and protect them before the risks get even bigger."
           ],
           [
             "What would you like to do after you finish your studies?",
@@ -180,11 +180,11 @@
         "qa": [
           [
             "How has technology changed the way people study and work?",
-            "Technology has changed the way people study and work a lot. At work, it's now much easier to create documents, share them with others and communicate quickly. Many people can work from home, and some can even work for a company in another country. For students, it's also a great time, because AI and other digital tools can show them things visually instead of just making them read documents. Companies benefit too, because they can advertise their products to far more people."
+            "Technology has changed the way people study and work a lot. At work, it's now much easier to create documents, share them with others and communicate quickly, and many people can work from home or even for a company in another country. For students, AI and other digital tools can show ideas visually instead of just making them read documents. So both study and work have become faster, more flexible and less tied to one place."
           ],
           [
             "What are the advantages and disadvantages of using artificial intelligence in education?",
-            "AI has been very helpful for students. They don't just use it to get answers; they can also see a topic visually and go deeper into anything they want to learn. In that way, it might be one of the best learning tools we have today. But there are disadvantages too. A lot of people don't write emails or documents themselves anymore, and they let AI make important decisions for them. Over time, that can make their thinking and writing weaker, so AI should help with learning, not do everything."
+            "AI has been very helpful for students. They don't just use it to get answers; they can also see a topic visually and go deeper into anything they want to learn. But there are disadvantages too. If students let AI write everything and make decisions for them, their own thinking and writing can become weaker. So AI should help with learning, not do everything. Used in the right way, it is a strong learning tool; used for every task, it can stop students from learning properly."
           ],
           [
             "Do you think people have become too dependent on technology?",
